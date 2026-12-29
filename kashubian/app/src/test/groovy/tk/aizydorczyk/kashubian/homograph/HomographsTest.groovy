@@ -17,6 +17,8 @@ import tk.aizydorczyk.kashubian.TestConfig
 import tk.aizydorczyk.kashubian.entry.impl.command.SeedKashubianEntries
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 
+import static tk.aizydorczyk.kashubian.entry.out.events.KashubianEntryApplicationEventKt.EVENT_CONTRACT_VERSION
+
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.AFTER_TEST_METHOD
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.BEFORE_TEST_METHOD
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
@@ -175,10 +177,12 @@ class HomographsTest extends BaseTest {
                        entryId: entryId, meaningIds: [meaningId], homographNumber: homographNumber,
                        auditingInformation: [userName: "seeded",
                                             executionTime: "2026-12-20T00:00:00"]]
+        // the version is named, not typed: this fixture is a log this build itself would write,
+        // and only its payload is what the spec is about (D5)
         jdbc.update("""insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
                        values (nextval('event_id_sequence'), 'CREATE_ENTRY', ?::jsonb,
-                               'seeded', timestamp '2026-12-20 00:00:00', 4)""",
-                JsonOutput.toJson(payload))
+                               'seeded', timestamp '2026-12-20 00:00:00', ?)""",
+                JsonOutput.toJson(payload), EVENT_CONTRACT_VERSION)
     }
 
     private List<Integer> numbersOf(Long... ids) {

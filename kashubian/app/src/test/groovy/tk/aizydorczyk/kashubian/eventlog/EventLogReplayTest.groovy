@@ -18,6 +18,8 @@ import tk.aizydorczyk.kashubian.entry.impl.command.SeedKashubianEntries
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 
+import static tk.aizydorczyk.kashubian.entry.out.events.KashubianEntryApplicationEventKt.EVENT_CONTRACT_VERSION
+
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.AFTER_TEST_METHOD
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.BEFORE_TEST_METHOD
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -115,11 +117,13 @@ class EventLogReplayTest extends BaseTest {
     def "an event of a type this build does not know stops the recovery instead of being skipped"() {
         given: "a real write, and a log that goes on to name an operation this build has never heard of"
         createEntry(entryFixtureBody())
+        // the version of the fixtures below is named, not typed: they are logs this build would
+        // write itself, so they cannot state by hand the number that build writes (D2 of EVENT_LOG_PLAN.md)
         jdbc.execute("""
             insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
             values (nextval('event_id_sequence'), 'RENAME_ENTRY',
                     '{"entryId": 1, "newWord": "whatever"}',
-                    'tester', timestamp '2026-01-01 00:00:00', 4)
+                    'tester', timestamp '2026-01-01 00:00:00', ${EVENT_CONTRACT_VERSION})
         """)
 
         when: "the entries are gone and the startup recreation runs"
@@ -153,7 +157,7 @@ class EventLogReplayTest extends BaseTest {
                        "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
                        "meanings": [{"translation": {"polish": "nic"},
                                      "definition": {"polish": "nic"}}]}}',
-                    'tester', timestamp '2026-01-01 00:00:00', 4)
+                    'tester', timestamp '2026-01-01 00:00:00', ${EVENT_CONTRACT_VERSION})
         """)
 
         when:
@@ -187,7 +191,7 @@ class EventLogReplayTest extends BaseTest {
                        "entryId": 7, "meaningIds": [7], "homographNumber": 1,
                        "auditingInformation": {"userName": "inside-the-payload",
                                               "executionTime": "2025-01-01T00:00:00"}}',
-                    'in-the-columns', timestamp '2026-01-01 00:00:00', 4)
+                    'in-the-columns', timestamp '2026-01-01 00:00:00', ${EVENT_CONTRACT_VERSION})
         """)
 
         when: "the startup recreation runs"
