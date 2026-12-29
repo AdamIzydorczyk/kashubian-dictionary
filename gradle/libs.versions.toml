@@ -3,6 +3,10 @@
 # P2 (REFACTOR_PLAN.md) bumped everything to the newest release available on 2026-12-29.
 
 [versions]
+# the JDK every module's toolchain and the CI/Docker images use (REFACTOR_PLAN.md §D2)
+java = "25"
+# keep the wrapper and the build of every checkout on one Gradle version
+gradle = "9.9.0"
 kotlin = "2.5.0"
 spring-boot = "4.2.1"
 # Gradle plugin and flyway-core are the same version now (no more 8.5.13/9.2.0 split).

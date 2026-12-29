@@ -218,6 +218,17 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
 * **P3 — module skeleton.** Create `kashubian/…` tree, empty sources, settings includes with
   the architecture comment, per-module `build.gradle.kts` with the edge list; app boots with
   the old code still in one legacy source set (temporarily included).
+  <!-- P3 execution notes: -->
+  - the legacy source set was moved (`git mv src → kashubian/app/src`) with the whole working
+    build into `:kashubian:app`; the root keeps only conventions (plugins `apply false`,
+    toolchain from `libs.versions.java`, `archivesName` scheme, wrapper from `libs.versions.gradle`);
+  - Flyway/jOOQ plugins are NOT `apply false` at the root: that hoists the Flyway engine into
+    the root plugin classloader, and Flyway 13 finds its database plugins by SPI **on that
+    loader** — the applying module's `buildscript` `flyway-database-postgresql` then sits in a
+    child loader → "No Flyway database plugin found". They are applied only in the module that
+    runs them;
+  - Boot jar is now `kashubian/app/build/libs/kashubian-app.jar` (Dockerfile updated);
+    empty modules already carry the §2 edge list so P4 only moves code.
 * **P4 — move by slice (additive).** shared → config → infrastructure → persistence (incl.
   jooq/flyway plugin configs and migration resources) → entry out/impl. GraphQL schema slices
   move to module resources and app merges them via `spring.graphql.schema.locations`. After
