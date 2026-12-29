@@ -25,6 +25,10 @@ bin/
 out/
 !**/src/main/**/out/
 !**/src/test/**/out/
+# `out/` above is what IntelliJ builds into. The port side of these modules is a
+# *source* directory named `out` (`kashubian/modules/*/out/src/…`), so it is never
+# ignored — the rule once swallowed 31 Kotlin files that belong in history.
+!kashubian/modules/**/out/
 
 ### NetBeans ###
 /nbproject/private/
