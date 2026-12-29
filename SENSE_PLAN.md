@@ -19,15 +19,18 @@
 | definition rows vs **distinct** definition texts | 44 759 vs **41 316** |
 | exact-duplicate definition groups (≥2 meanings share one text verbatim) | **2 358 groups / 5 711 meanings → 3 353 redundant copies** |
 | …of which the group also shares the **same Polish translation** | **1 599 groups**; 919 of them are exact `(definition, translation)` pairs across **different headwords** — the conservative merge core |
+| ↳ *corrected by P2:* keyed by (definition, `normalized_polish`) the same corpus gives **921 groups / 2 027 senses / 1 106 copies**, and with the part of speech added **914 / 2 009 / 1 095**; row 4 above counted pairs inside a definition group, not groups. §3 P2 has the table | |
 | …of which only the definition matches (different translations) | 759 groups — identical text is **not** proof of identity |
 | near-duplicates beyond verbatim (case/whitespace/dot normalization) | +20 groups — the duplicates are copies, not formatting noise |
 | extreme groups | `Imię męskie.` ×**273**, `Imię żeńskie.` ×**199**, `Długi i gruby kij…`+`pałka` ×12 (bònnik, dãbówka, karkùlëca…) |
 | relations currently sitting **on** duplicated senses | **5 488 examples, 1 258 proverbs, 426 quotes, 174 idioms, 5 711 translation rows, 1 811 synonym links** — each kept per copy |
 | two meanings **inside one entry** with identical definitions | **187** groups; empty-string definitions: **91**; empty translation rows: **248** |
+| ↳ *corrected by P2:* all 187 pairs have **different** translations, which is why D2, not the merge, decides them (see §3 P2). "Empty translation rows" means rows whose `polish` is blank: **251**; no row is empty in every column. P3 counts from that | |
 | homograph pairs with identical definitions / same-word same-POS groups | 1 (`spódkã`, already in `../db/homograph-3-identical-definition.csv`) / 16 |
 | `translation` | 44 508 Polish / 1 English / 12 German / 0 Ukrainian; **4 325 rows comma-pack several target words** in one cell; the four indexes named `translation_normalized_*` are built on the **raw** columns — `normalized_polish`, the one the `BY_NORMALIZED` criteria query uses, has **no index at all** and none uses `text_pattern_ops` (the defect V1_0_11 fixed for headwords) |
 | Polish→Kashubian fan-out (why the reverse dictionary is cheap) | 36 054 distinct Polish words, median **1** entry per word, max 15 |
 | `synonym` | 3 768 edges; only 1 213 stored mutually; 1 duplicate pair, 1 link whose two ends normalize to the same word; `antonym` 72; `hyperonym_id` **24** rows, depth 1 — the hierarchy is dead code today |
+| ↳ *not reproduced by P2:* 0 synonym/antonym edges join a sense to itself, 0 join two senses of one entry, 62 join two homographs of one headword (real edges), 1 929 join senses sharing a translation (tier-2 material). What the merge drops is only what identity makes impossible — §3 P2 | |
 | `other` (see-also) | 17 097 rows; 5 duplicate pairs; **46 link to an entry that already normalizes the same**; the most common notes are literally the target headword (`miono`→`jimiã` ×123, `chłop` ×77…) — spelling variants travel as prose |
 | sense order | **no order/rank column exists anywhere** (only `form_slot_paradigm.ordering`); sense 1./2./3. is implicit in id order |
 | headword markup | `*`-prefixed ×229, punctuation ×144; `normalized_word` shared by different words ×526 (HOMOGRAPH_PLAN §0) |
@@ -194,6 +197,84 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   * Assertions: distinct-sense count equals the computed expectation; no entry lost a *meaning it
     expressed* (every (old definition text, entry) pair survives through its link); synonym
     self-links = 0; duplicate edges = 0.
+  * *Correction as applied* (measured by applying the migration to the dump's copy; the queries are
+    `scripts/sense-review.sh --keys`, and the same numbers are in the migration's header):
+    * **the key, and what it finds.** Tier 1 = verbatim `pl` definition text + the entry's part of
+      speech + the sense's `normalized_polish`, over senses the key can read as one meaning (one
+      definition row, one POS, one translation row, non-blank). Counted that way:
+      `A. definition text only` 2 358 groups / 5 711 senses / 3 353 copies;
+      `B. + translation` 921 / 2 027 / 1 106;
+      `C. + part of speech` **914 / 2 009 / 1 095 ← merged**. §0's row 4 (1 599 groups, 919 pairs)
+      does not reproduce under any of these readings — it counted pairs *inside* a definition group,
+      not groups keyed by (definition, translation); the merge works from B/C. Only the 91
+      blank-definition senses are dropped by the guards, which is where the two counts agree.
+    * **D6 (class senses) is not applied, and §3's "within-entry duplicates merge first" is not
+      unambiguous.** Both were measured before deciding, and the owner chose "skip, queue for the
+      editor" on 2026-12-29:
+      * `Imię męskie.` is 273 senses over 269 entries and `Imię żeńskie.` 199 over 197, and each of
+        those senses carries *its own entry's* Polish name as its translation (Adóm→Adam,
+        Òlëwiô→Oliwia). One shared class sense would pile 272 translations on one sense and break
+        the reverse dictionary P3/P5 are built on; `findEntriesByTranslation(adam)` would return all
+        273. Those 466 entries have four other sense-links between them, so there is no "member
+        sense" to hang a hypernym edge on either. The other D6 classes are not verbatim classes at
+        all: 39 senses across 26 distinct `Wieś w powiecie…` / `Nazwisko rodowe…` texts.
+      * all 187 within-entry pairs have **different** translations under one definition text, so the
+        key never takes a pair as a unit — and the merge dropped **zero** links, which is the same
+        fact in the corpus's own numbers. Merging a pair would fold two target words into one sense
+        and delete a numbered sense a reader sees. D2's "identical text is not proof of identity" is
+        the rule that fits the data; §3's bullet does. (24 senses that sat in such a group were
+        absorbed into an identical sense *of another entry*; 359 senses in 173 within-entry groups
+        are left, and the CSV flags them.)
+      * Consequence for P6/P7: the class texts (470 senses over the two verbatim labels — two of the
+        472 were ordinary tier-1 copies and merged like any other) and those 173 within-entry groups
+        are in `../db/sense-merge-candidates.csv` with a `class-label` / `same-entry` flag, and the
+        767 synonym edges that became self-links (below) are pairs of entries that *are* synonyms —
+        the reader sees them as "linked by these other entries" (P6) and the editor as picker
+        candidates.
+    * **What the merge actually did on the dump's copy.** 44 759 → **43 664** senses (1 095 removed
+      across 914 groups); links **44 759 unchanged** — no group ever spanned two meanings of one
+      entry, so no link collapsed and no position moved (all positions renumbered anyway, dense
+      `1..n`, n ≤ 11, zero duplicate `(entry, sense)` pairs). 41 316 distinct definition texts
+      unchanged; 43 664 definition rows, one per sense; zero senses without a definition or a link;
+      the tier-1 key now finds **0** groups. 1 225 examples, 28 idioms, 221 proverbs and 120 quotes
+      moved onto the sense that stays; the dedup removed 325 examples, 19 idioms, 14 proverbs, 24
+      quotes — 319/16/13/24 of which the corpus *already* repeated under one single sense, which is
+      why the migration reports the two numbers apart. None of them carried a note (asserted).
+      `synonym` 3 768 → 2 785: **767 edges became a sense pointing at itself** (two entries whose
+      "synonym" was one identical sense) and 216 repeated a pair; `antonym` 72 unchanged. Both
+      tables now carry D3's rules — `CHECK (sense_id <> synonym_id)` and a
+      `UNIQUE (sense_id, synonym_id)` — so this cannot come back. `hyperonym_id` stays at **24 edges**: one
+      pointed a sense at itself and went, and one copy's edge moved to the sense that stayed — the
+      migration's own loudness block caught that case (its first version dropped the edge) and gained
+      a rule from it. Origins: 1 885 → 1 862, with 6 groups holding two different etymologies
+      (the earliest is kept) and 13 groups spelling the translation two ways; both counts are
+      reported by the migration and the groups are in the CSV.
+    * **§0's "empty translation rows: 248" is not what the table holds**: zero `translation` rows
+      are empty in every column; 251 rows have a blank `polish`. P3 counts from that.
+    * The review lists come from `scripts/sense-review.sh`; its `--keys` mode prints the table
+      quoted above. One query, two states of the corpus: against the **merged** copy it is the
+      editor's queue — `../db/sense-merge-candidates.csv`, **4 095 rows** over 1 609 definition
+      texts and 3 867 senses, marked `translation-differs` (4 071) or `pos-differs` (24), and
+      flagged `class-label` (472 rows), `same-entry` (383) or `multi-linked-sense` (362). Against
+      the **unmerged** copy the same query adds the groups the merge takes as `merged-by-tier-1`
+      with the sense each keeps — the audit of the decision, **5 711 rows**, written to
+      `../db/audit/` so the two files cannot be confused. The script says which of the two it is
+      writing, and decides from what the schema *is* (the unique synonym-pair index), not from the
+      Flyway history, which only records what was meant to be applied.
+      `../db/sense-empty-definitions.csv` is 91 rows, unchanged by the merge, each with its entry's
+      note, word forms and translation as context. Columns are documented in the script's header.
+  * Measured after applying it to the dump's copy: the §4 data acceptance for P2 — zero groups
+    sharing (definition, translation, POS); every (entry, definition text) and every
+    (entry, example/idiom/proverb/quote) pair still reachable through a link; every synonym/antonym
+    edge that did not become one sense still joins the same two senses. *§4's "distinct definition
+    texts == sense count" is not a P2 property* — it is what remains after the editor works the
+    tier-2 CSV (1 609 texts, 3 867 senses still shared). It belongs to the end of P7.
+  * **No spec and no Kotlin: P2 is only the migration.** Nothing in the read model or the store
+    changes, because P1 already made them address senses through the link. The migration's own
+    loudness block does run in every test database (Flyway runs it there on an empty corpus, where
+    each check is trivially true — which is the empty-corpus case the deploy must also survive);
+    what it *decides* is exercised only against the corpus, and the record of that is its notices,
+    quoted above.
 * **P3 — translations into rows + indexes (migration `V1_0_20__translation_rows.sql`).**
   * Split per D4: language column, one target word per row, comma-split with the review CSV;
     drop empty rows; compute `normalized_text` with the same `normalize()` rules as the search
@@ -289,3 +370,8 @@ localized_text.content` plus a case/whitespace-normalized control pass; the tran
 finding via `pg_indexes`; relation counts by joining the relation FKs to the duplicate groups; the
 `other`-variant pattern by grouping note text. The queries are kept at
 `/home/aizy/Projects/kashubian/db/audits/kas-audit{,-2,-3,4}.sql` alongside this plan.
+
+P2's numbers are measured the same way but in the committed, re-runnable form:
+`dictionary/scripts/sense-review.sh --keys` (the A/B/C key table) and the same script's two list
+modes, against a restore of `../db/kas-prod-2026-12-28.dump` at schema 1.0.18 and at 1.0.19. Where
+those numbers disagree with a row of §0, the row is corrected in place.
