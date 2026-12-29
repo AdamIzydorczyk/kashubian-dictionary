@@ -29,5 +29,5 @@ internal class KashubianEntryQuestionsImpl(private val dsl: DSLContext) : Kashub
 
     override fun notExistsMeaningByEntryIdAndMeaningId(entryId: Long, meaningId: Long): Boolean =
             !dsl.fetchExists(dsl.selectOne().from(MEANING)
-                    .where(MEANING.ID.eq(meaningId).and(MEANING.KASHUBIAN_ENTRY_ID.eq(entryId))))
+                    .where(MEANING.ID.eq(meaningId).and(MEANING.ENTRY_ID.eq(entryId))))
 }

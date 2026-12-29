@@ -334,6 +334,8 @@ class WordFormsTest extends BaseTest {
         def rowsBeforeRecovery = rowsOf(1L)
 
         when: "the entries are gone - `kashubian_entry` cascades to `word_form`, so its forms went with them"
+        // the senses of those entries are not below them any more (`V1_0_18__sense.sql`)
+        jdbc.execute("TRUNCATE sense CASCADE")
         jdbc.execute("TRUNCATE kashubian_entry CASCADE")
         jdbc.execute("""
             select setval(c.oid, 1, false)

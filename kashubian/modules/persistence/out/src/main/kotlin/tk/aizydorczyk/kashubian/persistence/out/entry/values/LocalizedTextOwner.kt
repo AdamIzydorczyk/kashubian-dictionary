@@ -14,7 +14,9 @@ package tk.aizydorczyk.kashubian.persistence.out.entry.values
  */
 enum class LocalizedTextOwner(val table: String) {
     KASHUBIAN_ENTRY("kashubian_entry"),
-    MEANING("meaning"),
+    // the definition belongs to the sense, not to the entry's link to it (SENSE_PLAN.md D1);
+    // since V1_0_18 no table named `meaning` owns any text
+    SENSE("sense"),
     OTHER("other"),
     IDIOM("idiom"),
     PROVERB("proverb"),

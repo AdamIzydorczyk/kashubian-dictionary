@@ -37,6 +37,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.MEANING_I
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.OTHER_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.PROVERB_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.QUOTE_ID_SEQUENCE
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.SENSE_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.SYNONYM_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.ANTONYM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.EXAMPLE
@@ -47,11 +48,11 @@ import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.MEANING
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.OTHER
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.PROVERB
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.QUOTE
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.SENSE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.SYNONYM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.TRANSLATION
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.WORD_FORM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.records.KashubianEntryRecord
-import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.records.MeaningRecord
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
 
 /**
@@ -62,12 +63,28 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * (the schema's `on delete cascade` foreign keys clean up below a removed meaning/entry).
  * Ids come from the schema's sequences by name.
  *
+ * Since `V1_0_18__sense.sql` a meaning is two rows: the `sense` (the meaning itself — its
+ * definition, origin, hypernym, and everything that hangs off it) and the `meaning` link
+ * ("this entry has this sense, at this position"). A draft still describes one meaning, and
+ * this store writes the pair: the sense first (its definition rows are owned by it, and the
+ * deferred sense-insert invariant asks about them at commit), then the link at the entry's next
+ * position. Until D8's write path makes a sense addressable on its own, the store keeps the
+ * ids paired — one id from `meaning_id_sequence` serves both rows, exactly as the migration
+ * left them — so every id a client or the event log recorded still addresses the same meaning.
+ * The store's *updates* never rely on that pairing: a paired row's sense is resolved through
+ * its link, which is the only truth once a sense is shared.
+ *
+ * A meaning link left without a sense to show needs nothing here: the deferred
+ * `meaning_after_delete_unlink_sense` trigger removes the sense when its last link goes, and
+ * the schema cascades and deletes everything below the sense (D7's "may be deleted with the
+ * link" rule, stated where it must be).
+ *
  * A note or a definition is not a column: it is one `localized_text` row per language, owned by
  * (owner table, owner id, field). [writeLocalizedText] is the only way those rows are written —
  * replace the field's rows for the row you just wrote, the same way [writeTranslation] replaces
- * a meaning's translation. Removing an owner row needs nothing here: the
- * `<table>_delete_localized_text_trigger` triggers of `V1_0_8__localized_text.sql` remove its
- * text, including below a cascade.
+ * a sense's translation. Removing an owner row needs nothing here: the
+ * `<table>_delete_localized_text_trigger` triggers of `V1_0_8__localized_text.sql` (and its
+ * `sense` successor trigger, added by `V1_0_18`) remove its text, including below a cascade.
  *
  * A paradigm is not a jsonb column either: it is one `word_form` row per slot, the headword
  * included as the `word` slot of it (D6) — its `word`/`normalized_word` columns stay the source.
@@ -151,15 +168,14 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                 update = { id, d -> updateOther(id, d) },
                 delete = { ids -> dsl.deleteFrom(OTHER).where(OTHER.ID.`in`(ids)).execute() })
 
-        val storedMeaningIds = dsl.childIds(MEANING, MEANING.ID, MEANING.KASHUBIAN_ENTRY_ID, entryId)
+        val storedMeaningIds = dsl.childIds(MEANING, MEANING.ID, MEANING.ENTRY_ID, entryId)
         val newMeanings = draft.meanings
         val resultIds = ArrayList<Long>()
 
         // same positional pairing as the original reconciliation: min(size) pairs update,
         // the surplus of one side is deleted or inserted
         newMeanings.zip(storedMeaningIds).forEach { (meaningDraft, meaningId) ->
-            updateMeaning(meaningId, entryId, meaningDraft)
-            reconcileMeaningContents(meaningId, meaningDraft)
+            reconcileMeaningContents(updateMeaning(meaningId, meaningDraft), meaningDraft)
             resultIds += meaningId
         }
         if (storedMeaningIds.size > newMeanings.size) {
@@ -186,10 +202,13 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
     override fun moveIdSequencesPastStoredIds() {
         // every id this store takes from a sequence: a recovery wrote those ids as data, so the
         // sequences have to be told where the data ends before anything writes again. The
-        // translation's id *is* its meaning's, and the sound file's its entry's, so their
-        // sequences are not in use here.
+        // translation's id *is* its sense's, and the sound file's its entry's, so their
+        // sequences are not in use here. The sense's ids are, until D8 pairs them differently,
+        // the links' ids from `meaning_id_sequence` — its own sequence is still moved past the
+        // recovered data, so the first unpaired write cannot collide with a restored id.
         dsl.moveSequencePastStoredIds(KASHUBIAN_ENTRY_ID_SEQUENCE, KASHUBIAN_ENTRY, KASHUBIAN_ENTRY.ID)
         dsl.moveSequencePastStoredIds(MEANING_ID_SEQUENCE, MEANING, MEANING.ID)
+        dsl.moveSequencePastStoredIds(SENSE_ID_SEQUENCE, SENSE, SENSE.ID)
         dsl.moveSequencePastStoredIds(OTHER_ID_SEQUENCE, OTHER, OTHER.ID)
         dsl.moveSequencePastStoredIds(IDIOM_ID_SEQUENCE, IDIOM, IDIOM.ID)
         dsl.moveSequencePastStoredIds(PROVERB_ID_SEQUENCE, PROVERB, PROVERB.ID)
@@ -200,23 +219,58 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         dsl.moveSequencePastStoredIds(LOCALIZED_TEXT_ID_SEQUENCE, LOCALIZED_TEXT, LOCALIZED_TEXT.ID)
     }
 
-    private fun insertMeaning(entryId: Long, draft: MeaningDraft, id: Field<Long>): Long =
-            dsl.insertInto(MEANING)
-                    .set(MEANING.ID, id)
-                    .set(MEANING.KASHUBIAN_ENTRY_ID, entryId)
-                    .setMeaningFields(draft)
-                    .returning(MEANING.ID)
-                    .fetchOne()!!.getId()
-                    .also { writeLocalizedText(LocalizedTextOwner.MEANING, it, LocalizedTextField.DEFINITION, draft.definition) }
-
-    private fun updateMeaning(meaningId: Long, entryId: Long, draft: MeaningDraft) {
-        dsl.update(MEANING)
-                .set(MEANING.KASHUBIAN_ENTRY_ID, entryId)
-                .setMeaningFields(draft)
-                .where(MEANING.ID.eq(meaningId))
+    /**
+     * One meaning, written as its two rows: the sense first (its `id` comes from the same id
+     * field the link will carry — the pair the schema and every recorded id still assume),
+     * then the link to the entry at that entry's next position. Returns the pair's id: the
+     * meaning id the aggregate answers with.
+     */
+    private fun insertMeaning(entryId: Long, draft: MeaningDraft, id: Field<Long>): Long {
+        val pairedId = insertSense(draft, id)
+        val position = dsl.select(DSL.max(MEANING.POSITION))
+                .from(MEANING)
+                .where(MEANING.ENTRY_ID.eq(entryId))
+                .fetchOne(0, Int::class.java) ?: 0
+        dsl.insertInto(MEANING)
+                .set(MEANING.ID, pairedId)
+                .set(MEANING.ENTRY_ID, entryId)
+                .set(MEANING.SENSE_ID, pairedId)
+                .set(MEANING.POSITION, (position + 1).toShort())
                 .execute()
-        writeLocalizedText(LocalizedTextOwner.MEANING, meaningId, LocalizedTextField.DEFINITION, draft.definition)
+        return pairedId
     }
+
+    private fun insertSense(draft: MeaningDraft, id: Field<Long>): Long =
+            dsl.insertInto(SENSE)
+                    .set(SENSE.ID, id)
+                    .set(SENSE.ORIGIN, draft.origin)
+                    .set(SENSE.HYPERONYM_ID, draft.hyperonym)
+                    .returning(SENSE.ID)
+                    .fetchOne()!!.getId()
+                    .also { writeLocalizedText(LocalizedTextOwner.SENSE, it, LocalizedTextField.DEFINITION, draft.definition) }
+
+    /**
+     * The meaning this link addresses, at its stored position: the sense it points at is updated
+     * through the link — never through the pair's id equality, which is an implementation
+     * detail of this pass and stops holding the moment a sense is shared (D1).
+     */
+    private fun updateMeaning(meaningId: Long, draft: MeaningDraft): Long {
+        val senseId = senseIdOf(meaningId)
+        dsl.update(SENSE)
+                .set(SENSE.ORIGIN, draft.origin)
+                .set(SENSE.HYPERONYM_ID, draft.hyperonym)
+                .where(SENSE.ID.eq(senseId))
+                .execute()
+        writeLocalizedText(LocalizedTextOwner.SENSE, senseId,
+                LocalizedTextField.DEFINITION, draft.definition)
+        return senseId
+    }
+
+    private fun senseIdOf(meaningId: Long): Long =
+            dsl.select(MEANING.SENSE_ID)
+                    .from(MEANING)
+                    .where(MEANING.ID.eq(meaningId))
+                    .fetchOne(0, Long::class.java)!!
 
     private fun org.jooq.InsertSetMoreStep<KashubianEntryRecord>.setEntryFields(
         draft: KashubianEntryDraft, homographNumber: Int) = set(
@@ -265,56 +319,48 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         return (highest ?: 0) + 1
     }
 
-    private fun org.jooq.InsertSetMoreStep<MeaningRecord>.setMeaningFields(draft: MeaningDraft) = set(
-            MEANING.ORIGIN, draft.origin)
-            .set(MEANING.HYPERONYM_ID, draft.hyperonym)
-
-    private fun org.jooq.UpdateSetMoreStep<MeaningRecord>.setMeaningFields(draft: MeaningDraft) = set(
-            MEANING.ORIGIN, draft.origin)
-            .set(MEANING.HYPERONYM_ID, draft.hyperonym)
-
-    private fun reconcileMeaningContents(meaningId: Long, draft: MeaningDraft) {
+    private fun reconcileMeaningContents(senseId: Long, draft: MeaningDraft) {
         reconcile(draft.quotes,
-                oldIds = { dsl.childIds(QUOTE, QUOTE.ID, QUOTE.MEANING_ID, meaningId) },
-                insert = { insertQuote(meaningId, it) },
+                oldIds = { dsl.childIds(QUOTE, QUOTE.ID, QUOTE.SENSE_ID, senseId) },
+                insert = { insertQuote(senseId, it) },
                 update = { id, d -> updateQuote(id, d) },
                 delete = { ids -> dsl.deleteFrom(QUOTE).where(QUOTE.ID.`in`(ids)).execute() })
         reconcile(draft.antonyms,
-                oldIds = { dsl.childIds(ANTONYM, ANTONYM.ID, ANTONYM.MEANING_ID, meaningId) },
-                insert = { insertAntonym(meaningId, it) },
+                oldIds = { dsl.childIds(ANTONYM, ANTONYM.ID, ANTONYM.SENSE_ID, senseId) },
+                insert = { insertAntonym(senseId, it) },
                 update = { id, d -> updateAntonym(id, d) },
                 delete = { ids -> dsl.deleteFrom(ANTONYM).where(ANTONYM.ID.`in`(ids)).execute() })
         reconcile(draft.synonyms,
-                oldIds = { dsl.childIds(SYNONYM, SYNONYM.ID, SYNONYM.MEANING_ID, meaningId) },
-                insert = { insertSynonym(meaningId, it) },
+                oldIds = { dsl.childIds(SYNONYM, SYNONYM.ID, SYNONYM.SENSE_ID, senseId) },
+                insert = { insertSynonym(senseId, it) },
                 update = { id, d -> updateSynonym(id, d) },
                 delete = { ids -> dsl.deleteFrom(SYNONYM).where(SYNONYM.ID.`in`(ids)).execute() })
         reconcile(draft.examples,
-                oldIds = { dsl.childIds(EXAMPLE, EXAMPLE.ID, EXAMPLE.MEANING_ID, meaningId) },
-                insert = { insertExample(meaningId, it) },
+                oldIds = { dsl.childIds(EXAMPLE, EXAMPLE.ID, EXAMPLE.SENSE_ID, senseId) },
+                insert = { insertExample(senseId, it) },
                 update = { id, d -> updateExample(id, d) },
                 delete = { ids -> dsl.deleteFrom(EXAMPLE).where(EXAMPLE.ID.`in`(ids)).execute() })
         reconcile(draft.proverbs,
-                oldIds = { dsl.childIds(PROVERB, PROVERB.ID, PROVERB.MEANING_ID, meaningId) },
-                insert = { insertProverb(meaningId, it) },
+                oldIds = { dsl.childIds(PROVERB, PROVERB.ID, PROVERB.SENSE_ID, senseId) },
+                insert = { insertProverb(senseId, it) },
                 update = { id, d -> updateProverb(id, d) },
                 delete = { ids -> dsl.deleteFrom(PROVERB).where(PROVERB.ID.`in`(ids)).execute() })
         reconcile(draft.idioms,
-                oldIds = { dsl.childIds(IDIOM, IDIOM.ID, IDIOM.MEANING_ID, meaningId) },
-                insert = { insertIdiom(meaningId, it) },
+                oldIds = { dsl.childIds(IDIOM, IDIOM.ID, IDIOM.SENSE_ID, senseId) },
+                insert = { insertIdiom(senseId, it) },
                 update = { id, d -> updateIdiom(id, d) },
                 delete = { ids -> dsl.deleteFrom(IDIOM).where(IDIOM.ID.`in`(ids)).execute() })
-        writeTranslation(meaningId, draft.translation)
+        writeTranslation(senseId, draft.translation)
     }
 
-    private fun insertChildren(meaningId: Long, draft: MeaningDraft) {
-        draft.proverbs.forEach { insertProverb(meaningId, it) }
-        draft.idioms.forEach { insertIdiom(meaningId, it) }
-        draft.quotes.forEach { insertQuote(meaningId, it) }
-        draft.examples.forEach { insertExample(meaningId, it) }
-        draft.synonyms.forEach { insertSynonym(meaningId, it) }
-        draft.antonyms.forEach { insertAntonym(meaningId, it) }
-        writeTranslation(meaningId, draft.translation)
+    private fun insertChildren(senseId: Long, draft: MeaningDraft) {
+        draft.proverbs.forEach { insertProverb(senseId, it) }
+        draft.idioms.forEach { insertIdiom(senseId, it) }
+        draft.quotes.forEach { insertQuote(senseId, it) }
+        draft.examples.forEach { insertExample(senseId, it) }
+        draft.synonyms.forEach { insertSynonym(senseId, it) }
+        draft.antonyms.forEach { insertAntonym(senseId, it) }
+        writeTranslation(senseId, draft.translation)
     }
 
     /**
@@ -340,13 +386,13 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         }
     }
 
-    /** A translation's id *is* its meaning's id (one-to-one by construction). */
-    private fun writeTranslation(meaningId: Long, draft: TranslationDraft?) {
-        dsl.deleteFrom(TRANSLATION).where(TRANSLATION.ID.eq(meaningId)).execute()
+    /** A translation's id *is* its sense's id (one-to-one by construction). */
+    private fun writeTranslation(senseId: Long, draft: TranslationDraft?) {
+        dsl.deleteFrom(TRANSLATION).where(TRANSLATION.ID.eq(senseId)).execute()
         draft?.let { t ->
             dsl.insertInto(TRANSLATION)
-                    .set(TRANSLATION.ID, meaningId)
-                    .set(TRANSLATION.MEANING_ID, meaningId)
+                    .set(TRANSLATION.ID, senseId)
+                    .set(TRANSLATION.SENSE_ID, senseId)
                     .set(TRANSLATION.POLISH, t.polish)
                     .set(TRANSLATION.NORMALIZED_POLISH, t.normalizedPolish)
                     .set(TRANSLATION.ENGLISH, t.english)
@@ -439,11 +485,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.OTHER, id, LocalizedTextField.NOTE, draft.note)
     }
 
-    private fun insertProverb(meaningId: Long, draft: ProverbDraft): Long =
+    private fun insertProverb(senseId: Long, draft: ProverbDraft): Long =
             dsl.insertInto(PROVERB)
                     .set(PROVERB.ID, nextIdField(PROVERB_ID_SEQUENCE))
                     .set(PROVERB.PROVERB_, draft.proverb)
-                    .set(PROVERB.MEANING_ID, meaningId)
+                    .set(PROVERB.SENSE_ID, senseId)
                     .returning(PROVERB.ID)
                     .fetchOne()!!.getId()
                     .also { writeLocalizedText(LocalizedTextOwner.PROVERB, it, LocalizedTextField.NOTE, draft.note) }
@@ -453,11 +499,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.PROVERB, id, LocalizedTextField.NOTE, draft.note)
     }
 
-    private fun insertIdiom(meaningId: Long, draft: IdiomDraft): Long =
+    private fun insertIdiom(senseId: Long, draft: IdiomDraft): Long =
             dsl.insertInto(IDIOM)
                     .set(IDIOM.ID, nextIdField(IDIOM_ID_SEQUENCE))
                     .set(IDIOM.IDIOM_, draft.idiom)
-                    .set(IDIOM.MEANING_ID, meaningId)
+                    .set(IDIOM.SENSE_ID, senseId)
                     .returning(IDIOM.ID)
                     .fetchOne()!!.getId()
                     .also { writeLocalizedText(LocalizedTextOwner.IDIOM, it, LocalizedTextField.NOTE, draft.note) }
@@ -467,11 +513,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.IDIOM, id, LocalizedTextField.NOTE, draft.note)
     }
 
-    private fun insertQuote(meaningId: Long, draft: QuoteDraft): Long =
+    private fun insertQuote(senseId: Long, draft: QuoteDraft): Long =
             dsl.insertInto(QUOTE)
                     .set(QUOTE.ID, nextIdField(QUOTE_ID_SEQUENCE))
                     .set(QUOTE.QUOTE_, draft.quote)
-                    .set(QUOTE.MEANING_ID, meaningId)
+                    .set(QUOTE.SENSE_ID, senseId)
                     .returning(QUOTE.ID)
                     .fetchOne()!!.getId()
                     .also { writeLocalizedText(LocalizedTextOwner.QUOTE, it, LocalizedTextField.NOTE, draft.note) }
@@ -481,11 +527,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.QUOTE, id, LocalizedTextField.NOTE, draft.note)
     }
 
-    private fun insertExample(meaningId: Long, draft: ExampleDraft): Long =
+    private fun insertExample(senseId: Long, draft: ExampleDraft): Long =
             dsl.insertInto(EXAMPLE)
                     .set(EXAMPLE.ID, nextIdField(EXAMPLE_ID_SEQUENCE))
                     .set(EXAMPLE.EXAMPLE_, draft.example)
-                    .set(EXAMPLE.MEANING_ID, meaningId)
+                    .set(EXAMPLE.SENSE_ID, senseId)
                     .returning(EXAMPLE.ID)
                     .fetchOne()!!.getId()
                     .also { writeLocalizedText(LocalizedTextOwner.EXAMPLE, it, LocalizedTextField.NOTE, draft.note) }
@@ -495,11 +541,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.EXAMPLE, id, LocalizedTextField.NOTE, draft.note)
     }
 
-    private fun insertSynonym(meaningId: Long, draft: SynonymDraft): Long =
+    private fun insertSynonym(senseId: Long, draft: SynonymDraft): Long =
             dsl.insertInto(SYNONYM)
                     .set(SYNONYM.ID, nextIdField(SYNONYM_ID_SEQUENCE))
                     .set(SYNONYM.SYNONYM_ID, draft.synonym)
-                    .set(SYNONYM.MEANING_ID, meaningId)
+                    .set(SYNONYM.SENSE_ID, senseId)
                     .returning(SYNONYM.ID)
                     .fetchOne()!!.getId()
                     .also { writeLocalizedText(LocalizedTextOwner.SYNONYM, it, LocalizedTextField.NOTE, draft.note) }
@@ -509,11 +555,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.SYNONYM, id, LocalizedTextField.NOTE, draft.note)
     }
 
-    private fun insertAntonym(meaningId: Long, draft: AntonymDraft): Long =
+    private fun insertAntonym(senseId: Long, draft: AntonymDraft): Long =
             dsl.insertInto(ANTONYM)
                     .set(ANTONYM.ID, nextIdField(ANTONYM_ID_SEQUENCE))
                     .set(ANTONYM.ANTONYM_ID, draft.antonym)
-                    .set(ANTONYM.MEANING_ID, meaningId)
+                    .set(ANTONYM.SENSE_ID, senseId)
                     .returning(ANTONYM.ID)
                     .fetchOne()!!.getId()
                     .also { writeLocalizedText(LocalizedTextOwner.ANTONYM, it, LocalizedTextField.NOTE, draft.note) }

@@ -1,0 +1,291 @@
+# Plan: senses — one shared meaning node, entries link to it
+
+> **Status: proposed (2026-12-29).** The direction (a `sense` entity that holds a definition and is
+> shared by the entries that mean the same thing; `meaning` becoming the entry↔sense link with an
+> explicit order; translations one row per target word; variants through `word_form`; the event log
+> overridden at deploy rather than carried across the shape change; and an editor where every relation
+> is assigned by finding, never by retyping) and decisions D1–D11 are a
+> proposal for the owner, not yet agreed. The numbers in §0 are measured, not estimated, against the
+> live `kas-db` on adam-server on 2026-12-29 — the same corpus as `../db/kas-prod-2026-12-28.dump`.
+> This plan deliberately keeps **no backward compatibility**: the GraphQL schema, the REST command
+> shapes and the event contract all change once, cleanly, at P4–P5 (D9). That is only affordable
+> because the frontend is in this repo and moves in the same phases (P6–P7).
+
+## 0. What the data actually is (measured on `kas-db`, 2026-12-29)
+
+| measured | value |
+|---|---|
+| entries / meanings | 35 147 / 44 759 — every entry has ≥1 meaning (trigger), every meaning has exactly one definition row and exactly one translation row (data today 1:1), **all text Polish** |
+| definition rows vs **distinct** definition texts | 44 759 vs **41 316** |
+| exact-duplicate definition groups (≥2 meanings share one text verbatim) | **2 358 groups / 5 711 meanings → 3 353 redundant copies** |
+| …of which the group also shares the **same Polish translation** | **1 599 groups**; 919 of them are exact `(definition, translation)` pairs across **different headwords** — the conservative merge core |
+| …of which only the definition matches (different translations) | 759 groups — identical text is **not** proof of identity |
+| near-duplicates beyond verbatim (case/whitespace/dot normalization) | +20 groups — the duplicates are copies, not formatting noise |
+| extreme groups | `Imię męskie.` ×**273**, `Imię żeńskie.` ×**199**, `Długi i gruby kij…`+`pałka` ×12 (bònnik, dãbówka, karkùlëca…) |
+| relations currently sitting **on** duplicated senses | **5 488 examples, 1 258 proverbs, 426 quotes, 174 idioms, 5 711 translation rows, 1 811 synonym links** — each kept per copy |
+| two meanings **inside one entry** with identical definitions | **187** groups; empty-string definitions: **91**; empty translation rows: **248** |
+| homograph pairs with identical definitions / same-word same-POS groups | 1 (`spódkã`, already in `../db/homograph-3-identical-definition.csv`) / 16 |
+| `translation` | 44 508 Polish / 1 English / 12 German / 0 Ukrainian; **4 325 rows comma-pack several target words** in one cell; the four indexes named `translation_normalized_*` are built on the **raw** columns — `normalized_polish`, the one the `BY_NORMALIZED` criteria query uses, has **no index at all** and none uses `text_pattern_ops` (the defect V1_0_11 fixed for headwords) |
+| Polish→Kashubian fan-out (why the reverse dictionary is cheap) | 36 054 distinct Polish words, median **1** entry per word, max 15 |
+| `synonym` | 3 768 edges; only 1 213 stored mutually; 1 duplicate pair, 1 link whose two ends normalize to the same word; `antonym` 72; `hyperonym_id` **24** rows, depth 1 — the hierarchy is dead code today |
+| `other` (see-also) | 17 097 rows; 5 duplicate pairs; **46 link to an entry that already normalizes the same**; the most common notes are literally the target headword (`miono`→`jimiã` ×123, `chłop` ×77…) — spelling variants travel as prose |
+| sense order | **no order/rank column exists anywhere** (only `form_slot_paradigm.ordering`); sense 1./2./3. is implicit in id order |
+| headword markup | `*`-prefixed ×229, punctuation ×144; `normalized_word` shared by different words ×526 (HOMOGRAPH_PLAN §0) |
+| event log | 81 948 rows, **every one `event_version = 1`**; the replay already refuses v1 by EVENT_LOG_PLAN D3 — production recovery today *is* the seed + dump, not the log |
+
+Three facts drive the plan. **The duplicates are the same senses, not similar text**: 1 599 groups match on definition *and* translation, and near-normalization finds nothing new — this corpus was authored by copying senses between entries. **The relations already exist per sense**, they are just copied along with it (5 488 examples on duplicated senses) — a shared node costs nothing and reuses them. **The only bridge from the words readers type in Polish into the dictionary is `translation`**, and its indexes answer a question nobody asks while the question the API asks (`normalized_polish` prefix) runs unindexed and misses 4 325 comma-packed rows.
+
+## 1. Vocabulary (what the two words mean after this plan)
+
+* **`sense`** — one distinct meaning: its definitions (all languages), its translations, its hypernym,
+  its synonyms/antonyms, its examples/proverbs/quotes/idioms. Shared by every entry that means it.
+* **`meaning`** — the link *entry × sense*: “this word has this sense, in this position”. It carries
+  `position` and nothing else. A reader still counts a word's senses as 1./2./3. — that count *is*
+  `meaning.position`.
+* The existing invariants survive unchanged in shape: an entry has ≥1 meaning, a sense has ≥1
+  definition (`validate_meaning_definition_exists` moves to the sense insert).
+
+## 2. Decisions
+
+* **D1 — `sense` is a first-class table; `meaning` becomes the link.** `sense(id, hyperonym_id,
+  origin)`, `meaning(id, entry_id → kashubian_entry, sense_id → sense, position smallint)`, with
+  `UNIQUE(entry_id, sense_id)` and `UNIQUE(entry_id, position)`. `origin` and `hyperonym_id` move to
+  `sense` (they describe the meaning, not the pairing; 1 628 origin rows are all etymology of the
+  sense). Rejected: a `sense_group` annotation kept beside unchanged `meaning` rows — it keeps the
+  3 353 copies, the per-copy relations and the 1:1 translation weld, and the owner explicitly
+  accepts a clean break (D9).
+* **D2 — merge is tiered, and only tier 1 is automated.** Tier 1 (P2 migration, mechanical):
+  verbatim-equal `pl` definition **and** equal `normalized_polish` translation **and** equal part of
+  speech → one sense. That is the 919/1 599 core. Tier 2 (editorial, after P2): the 759 def-only
+  groups and the 187 within-entry duplicate pairs go out as `../db/sense-merge-candidates.csv` in
+  the style of `homograph-*.csv`; the editor merges through the API (P7), not by migration. Nothing
+  else merges. A wrong auto-merge is more expensive than a missed one.
+* **D3 — merging keeps every relation.** When meanings collapse onto one sense, their
+  examples/proverbs/quotes/idioms move under that sense (deduplicated by identical note text), their
+  translations deduplicate by `normalized_*`, and their synonym/antonym edges are re-pointed at the
+  sense and deduplicated (`UNIQUE(source, target)`, `CHECK(source <> target)`; the 1 junk
+  same-normalized link is dropped by the merge). Order: keep the earliest meaning's position per
+  entry, renumber contiguously like `V1_0_17` did.
+* **D4 — translations become rows in a language.** `translation(id, sense_id, language char(2)
+  pl|en|de|uk, text, normalized_text)`, one target word per row. The 4 325 comma-packed cells are
+  split by the migration (the split list goes to `../db/sense-translation-split.csv` for review —
+  `tedy, więc` shows a comma can be inside a phrase; the split is mechanical, the review is not).
+  `normalized_text` gets a btree with `text_pattern_ops` (the V1_0_11 argument applies verbatim);
+  the four misnamed indexes on raw columns are dropped. The 248 all-empty rows and the 91 empty
+  definitions are deleted/filled in the same pass (an empty definition is not allowed by the
+  contract anyway; deleting the row keeps the invariant honest).
+* **D5 — spelling variants go through `word_form`, not `other`.** Extend the slot vocabulary with a
+  `variant` family (`form_slot`, `form_slot_paradigm`, generated as before): `variant.spelling` holds
+  an alternative spelling of the headword, `normalized_form` makes it resolve to the entry through the
+  index that already answers inflected-form search — the resolution edge, one hop. The 46 `other`
+  rows whose target normalizes identically become `variant.spelling` rows on the *canonical* entry
+  and are deleted from `other`; the remaining `other` stays “see also” with `UNIQUE(entry, other)`.
+  This is the same move HOMOGRAPH_PLAN made for the numeral: facts become data with a field, prose
+  stops carrying them.
+* **D6 — the hypernym edge gets a real first use.** The class senses (`Imię męskie.`, `Imię żeńskie.`,
+  `Wieś w powiecie…`, `Nazwisko rodowe…`) become one shared sense node each, and the member entries'
+  senses point at them via `hyperonym_id`. This is not a new mechanism — `find_hyperonyms`/
+  `find_hyponyms` and their GraphQL fields already exist; the merge creates 1 138 real edges where
+  472 hand-authored copies used to be. The class-sense linking is a migration over the exact
+  definition text (it is verbatim per class), so it is mechanical and auditable.
+* **D7 — sense editing: shared means shared, with an explicit fork.** Editing the definition of a
+  sense used by N entries edits it for all N — the store does not silently copy-on-write. The editor
+  therefore offers both actions deliberately: “edit the shared sense” and “detach: create a new sense
+  for this entry only” (D8's `UpdateEntryEvent` covers both: the link row changes `sense_id`, the
+  old sense keeps its other links). A sense used by exactly one entry may be updated or deleted with
+  the link.
+* **D8 — the write path addresses senses by id.** `MeaningDto` carries `senseId` **or** an inline
+  `sense` (new sense) — never both; `SenseDto` holds definition, translations (list per language),
+  hyperonym, synonyms/antonyms (by sense id), examples etc. New validators: `SenseExists`,
+  `PositionDenseFromOne`, `SameSenseNotLinkedTwiceToEntry`; the old `MeaningExists`,
+  `HyperonimsCannotRepeatedInMeanings` etc. are re-expressed against senses, not replaced by
+  nothing. Event contract becomes **v5**: `CreateEntryEvent`/`UpdateEntryEvent` payloads carry the
+  created `senseIds` and the link rows. `ReplayEntryLog` maps v5.
+* **D9 — no backward compatibility anywhere, declared once.** GraphQL: `Meaning` splits into
+  `Sense` + `MeaningLink`; `KashubianEntry.meanings` stays the entry's ordered senses but each row
+  exposes `position` and its `sense`; `findAllMeanings` is replaced by `findAllSenses` (searching
+  *meanings*, e.g. “all words whose sense translates as `palka`”, answers through the link);
+  `Translation` loses the four wide columns for `language`/`text`/`normalizedText`; new criteria
+  `senses.translation` (per language) and a first-class reverse lookup `findEntriesByTranslation(language,
+  text)`. REST: one command shape (D8). Deleted without replacement: the wide `Translation` columns,
+  the singular `translation` field, `MeaningsCriteriaExpression` as it stood. Kept untouched because
+  they are not compatibility compromises but correct names: `word`, `normalized_word`,
+  `homograph_number`, `wordForms`, `findFormSlots`, `wordOfTheDay`. The frontend is deployed in the
+  same window (P6/P7), which is the whole reason a clean break is affordable.
+* **D10 — history override.** The 81 948 v1 event rows cannot reproduce any post-P1 shape, and the
+  replay already refuses them (EVENT_LOG_PLAN D3): they are audit, not recovery. At deploy the
+  `event` table is **dumped and truncated** (`pg_dump -t public.event` → `/home/aiagent/backups/`,
+  then `TRUNCATE` + `setval`), and the store records v5 from then on. Rejected: replaying v1→v5
+  (no mapping exists — the payloads predate meanings-own-definitions, let alone senses) and
+  synthesizing v5 `CREATE` events from the current state (it would fabricate authors and timestamps
+  and fake a recovery guarantee the log never had). The recovery story stays what it already is:
+  seed + dump + the v5 log from the reset point.
+
+* **D11 — the editor assigns by finding, never by retyping.** Every assignable thing (a sense to
+  link, a hypernym, a synonym/antonym sense, an `other` entry, a variant of an existing spelling)
+  is chosen by *searching for it*, never by pasting an id or typing prose that a human later reads
+  as a link — the `other`-notes-are-headwords pattern (§0) is what this forbids going forward. The
+  API serves this directly (D9's `findAllSenses`/`findEntriesByTranslation`, plus `normalizedWord`
+  entry search that already exists); the editor wraps it in one **assignment picker** component:
+  debounced type-ahead over definition prefix **and** translation text, pre-filtered by the entry's
+  part of speech when the relation cares (a synonym of a noun shouldn't lead with verb senses),
+  showing for each candidate its definition, its translations, its POS and its reach (“linked by N
+  entries”), paged, keyboard-navigable; chosen items become removable chips with a live link to the
+  target. “Create new” is always available but *earned*: on creating a sense whose definition text
+  already exists, the backend answers the v5 command with the matching senses first (a soft
+  `SenseAlreadyExists` — the command is valid, the response says “did you mean to link one of
+  these?”), and the editor shows that prompt before it lets a copy be saved. This is the prevention
+  half of the plan: P1–P2 remove the 3 353 copies that exist, D11 is what stops the corpus
+  re-growing them — every future author is shown the existing sense at the exact moment they would
+  otherwise have typed it again.
+
+## 3. Phases
+
+Rules of engagement as in the previous plans: every phase ends with the full gate green
+(`DB_URL=jdbc:postgresql://localhost:5555/kas DB_USER=kas DB_PASSWORD=kas ./gradlew clean build bootJar`,
+`checkContractBoundary` passing, all specs green plus every spec a phase adds) and is committed;
+migrations carry loudness assertions like `V1_0_17` and abort rather than leave a half-moved corpus.
+Before deploying any phase to adam-server: the standard backup pass (`/home/aiagent/backups/<date>-kashubian/`).
+
+* **P1 — schema (migration `V1_0_18__sense.sql`).**
+  * Create `sense`, rework `meaning` into the link table, move `origin`/`hyperonym_id` to `sense`,
+    extend `localized_text` owner values (`'sense'` replaces `'meaning'` for `field='definition'`),
+    repoint every relation table's FK (`translation`, `synonym`, `antonym`, `example`, `proverb`,
+    `quote`, `idiom`) from `meaning_id` to `sense_id`.
+  * 1:1 pass first (mechanical, no merging yet): each existing meaning becomes one sense carrying
+    its text/relations; the link keeps `id` pairs stable so the diff of the migration is reviewable.
+  * `position` assigned per entry by id order (preserves what readers see today — the same
+    “preserve, don't decide” stance as V1_0_17 P1.3), renumbered dense 1..n.
+  * Move the invariant triggers: entry-has-a-meaning stays; `validate_meaning_definition_exists`
+    becomes a sense-insert check; `delete_localized_text_of` gains the `sense` owner and loses the
+    `meaning` definition role.
+  * Assertions: entry count unchanged; every old meaning id maps to exactly one (link, sense) pair;
+    every entry has ≥1 link, every sense has ≥1 definition; every old definition text survives
+    exactly once; positions dense from 1.
+  * *Correction as applied* (three things the plan had not thought through, learned by applying
+    the migration to `kas-prod` and running the specs):
+    * the read model cannot simply re-point a meaning join at `sense`: `fieldToJoinRelations`
+      supports **one** join per collection field, so the two hops that name another *meaning*
+      (hypernym, synonym/antonym target) are one self-contained predicate over the links —
+      `… .id in (select entry_id from meaning where sense_id = … order by meaning.id limit 1)`.
+      A predicate, not a join, also because joining a shared sense would multiply the page being
+      paged (F6 of VARIATION_PLAN.md). "The entry of the first link" is the same reading
+      `find_hyperonyms` gives; showing a shared sense's other entries is a P5/P6 question.
+    * the store keeps taking **one** id from `meaning_id_sequence` for both rows of the pair
+      until P4 (D8) makes a sense referenceable on its own; `sense_id_sequence` is created and
+      moved past the recovered data anyway, so the first unpaired write cannot collide with a
+      restored id. Nothing in the store *relies* on that equality — an update resolves the sense
+      through the link.
+    * `find_hyperonyms`/`find_hyponyms` rename their argument to `sense_id`, and an argument's
+      name is part of a function's identity in PostgreSQL: `create or replace` would leave the
+      old signature beside the new one, so the migration drops the old signatures first. The same
+      lesson in miniature on the test side: `TRUNCATE kashubian_entry CASCADE` no longer reaches
+      a sense, so `clear.sql` and the three recovery specs name `sense`.
+  * Measured after applying it to the production dump: 35 147 entries, 44 759 senses = 44 759
+    links, 44 759 definition rows owned by `sense`, 41 316 distinct texts, zero orphan senses,
+    all 35 147 entries' positions dense `1..n` (n ≤ 11) — §0's numbers exactly.
+* **P2 — data refactor, tier 1 merge (migration `V1_0_19__sense_merge.sql`, Kotlin where needed).**
+  * Within-entry duplicate meanings (187) merge first — same entry, same text: unambiguous.
+  * Tier-1 cross-entry merge per D2 (919 exact `(def, translation)` groups first, then the remainder
+    of the 1 599 shared-translation groups where POS matches); relations fold per D3.
+  * Class-sense sharing per D6 (`Imię męskie.` ×273 → one sense + hypernym edges).
+  * Emit the review lists: `../db/sense-merge-candidates.csv` (759 + leftovers),
+    `../db/sense-empty-definitions.csv` (91, each with the entry's note as context for the editor).
+  * Assertions: distinct-sense count equals the computed expectation; no entry lost a *meaning it
+    expressed* (every (old definition text, entry) pair survives through its link); synonym
+    self-links = 0; duplicate edges = 0.
+* **P3 — translations into rows + indexes (migration `V1_0_20__translation_rows.sql`).**
+  * Split per D4: language column, one target word per row, comma-split with the review CSV;
+    drop empty rows; compute `normalized_text` with the same `normalize()` rules as the search
+    side. Delete the misnamed raw-column indexes; create
+    `translation_language_normalized_text_index (language, normalized_text text_pattern_ops)`.
+  * Assertions: every old non-empty translation value is recoverable from the new rows
+    (order-insensitive multiset comparison); row-count delta equals exactly the split count.
+* **P4 — write path + events v5 + history override.**
+  * `out/command/`: `SenseDto`, reworked `MeaningDto` (`senseId` | inline `sense`, `position`),
+    validators per D8; `KashubianEntryMapper.toDraft`, `DraftNormalization` unchanged in spirit.
+  * `SenseAlreadyExists` per D11: not a rejection — a warning attached to an otherwise-valid create
+    whose definition text matches existing senses, with those sense ids in the response. Specs: it
+    never fires for a create that carries `senseId`; it fires on verbatim-equal and on
+    case/whitespace-equal text (the D2 tier-2 key).
+  * `KashubianEntryStoreImpl` / `KashubianEntryQuestionsImpl`: sense-aware writes (reuse-or-create,
+    fork per D7), sequence handling; `ReplayEntryLog` v5.
+  * `CreateEntryEvent`/`UpdateEntryEvent` v5 payloads; at deploy, the D10 dump+truncate of `event`.
+* **P5 — read model.** `kashubian_entry.graphqls`: `Sense`, `MeaningLink`, per-language
+  `Translation`; `findAllSenses` + criteria; `findEntriesByTranslation` (this is the reverse
+  dictionary query, now backed by P3's index); `find_word_of_the_day` reads through links.
+  The list queries are specified **as picker endpoints too** (D11): `findAllSenses` must serve
+  definition-prefix *and* translation-text search in one criteria call, page, and carry
+  `usedByEntries` (a correlated count over the links, the `wordMeaningsCount` pattern) so the
+  picker can show reach without a second query per row. Delete the retired shapes outright (the
+  `V1_0_16` stance: a field no one reads is a contract nobody sees breaking). Specs replace, not
+  duplicate, the old GraphQL fixtures.
+* **P6 — frontend, reader side.** `entry-page`/`word-senses`/`headword-label`: sense numbering
+  reads `position`; a shared sense shows its reach (“używane także przez: …” chips via
+  `word-pill`, opening those entries); `search-page` gains the **Polsko-kaszubski direction** (a
+  language toggle that calls `findEntriesByTranslation` — the payoff of P3/P5, and the one user-facing
+  feature this whole plan unlocks).
+* **P7 — frontend, editor (`admin/entry-edit-page`, `localized-text-fields`).**
+  * One **assignment picker** component (D11), built once and used for every assignable thing:
+    link a sense, hypernym, synonym/antonym, `other`, and — for variants — a lighter entry-word
+    variant of it (`normalizedWord` search). Its three states: typing (debounced type-ahead,
+    POS-filtered where the relation cares, candidates show definition + translations + POS +
+    “linked by N entries”), chosen (removable chips deep-linking to the target), and
+    nothing-found (the create-new affordance, with D11's “did you mean” prompt shown whenever the
+    backend's `SenseAlreadyExists` comes back).
+  * Meaning editor becomes a **sense picker** first: opening a new meaning starts the picker, not an
+    empty definition form — the default act is *assign*, creating is the exception; a badge “shared
+    by N entries” on linked senses, with the D7 fork action inline.
+  * Ordered list editor for `position` (drag/± like the sense picker the homograph work shipped).
+  * Translation editor: rows per language (reusing `localized-text-fields` patterns), one target
+    word per row, with the same type-ahead suggesting target words already used by other senses
+    (it is the same `findAllSenses`-by-translation query — assigning a sense to a word then starts
+    to happen from the translation side too); variant spelling list editor writing
+    `variant.spelling` form rows; synonym/antonym pickers address senses and show bidirectionality.
+  * The `spódkã` case (1 identical-definition homograph pair, 16 same-POS same-word groups) stays
+    visible to the editor as merge candidates — the tooling to fix them is the picker above, not
+    another migration.
+
+## 4. Gates and acceptance
+
+* Backend gate per phase (house rule, §3 preamble). Migration assertions per phase (loudness).
+* New end-to-end checks at P5: typing `palka` in the reverse search returns the entries whose sense
+  translates as *pałka* (the 12-word group, not a subset — proves D4+D5 indexes); typing a variant
+  spelling resolves to the canonical entry in one query (P1's 46 + editor-added variants);
+  `czë (1..3)` numbering and the day's word read `position`.
+* Data acceptance on a restored copy of `kas-prod-2026-12-28.dump`, then on `kas-db` at deploy,
+  re-running §0's measures: distinct definition texts == sense count; zero groups of two senses
+  sharing (definition, translation, POS); `translation` has zero comma-packed cells and a matched
+  index for every criteria query the API can generate.
+* D11 checks: the picker query answers within one round trip over the full corpus — `findAllSenses`
+  by definition prefix and by translation both hit P1/P3 indexes (measured with `EXPLAIN` in the
+  gate, the V1_0_11 method); creating a verbatim-duplicate sense through the editor is impossible
+  without passing the “did you mean” prompt (an FE spec drives the flow end to end).
+* Rollout: dump + verify sha256 → restore locally → run the three migrations + all gates → deploy
+  (compose: stop `kas-app`, `pg_restore`, migrations run at boot, event-table dump → TRUNCATE,
+  start `kas-app`) → re-measure §0 → frontend bundle per the README recipe. Everything replaced is
+  under `/home/aiagent/backups/` first.
+
+## 5. Risks
+
+* **A wrong tier-1 merge** — mitigated by the strict key (def + translation + POS), the review CSVs
+  for everything below it, and D7's fork making un-merging an editorial action, not a migration.
+* **Editing a shared sense surprises an editor** — the badge + the explicit fork button are the
+  mitigation; without D7's UI this decision would be unsafe.
+* **The three migrations touch the corpus every screen reads** — the deploy runs them only against a
+  verified restore, and every one is loud-asserting; a failed assertion aborts before the app starts.
+* **The event log reset loses replayability of pre-2026-12 edits** — already true today (all rows
+  are v1, replay refuses them per EVENT_LOG_PLAN D3); D10 only makes the existing fact explicit and
+  keeps the rows as a dump.
+* **A picker nobody can search well re-creates the duplicate problem at authoring time** — the type-ahead
+  must search definition text *and* translations (the two ways an author knows a sense), and the
+  corpus is ~41 300 senses: page size small, prefix indexes per §4, POS pre-filtering so results are
+  short enough to actually read. If the picker feels worse than typing, editors will type.
+
+## 6. How §0 was measured
+
+Ad-hoc SQL against `kas-db` (adam-server), 2026-12-29 — duplicate groups via exact `group by
+localized_text.content` plus a case/whitespace-normalized control pass; the translation-index
+finding via `pg_indexes`; relation counts by joining the relation FKs to the duplicate groups; the
+`other`-variant pattern by grouping note text. The queries are kept at
+`/home/aizy/Projects/kashubian/db/audits/kas-audit{,-2,-3,4}.sql` alongside this plan.

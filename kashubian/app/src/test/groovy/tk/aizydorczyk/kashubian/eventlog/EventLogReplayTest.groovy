@@ -246,6 +246,9 @@ class EventLogReplayTest extends BaseTest {
 
     /** The entries and the sequences they were written with; the event log stays. */
     private void wipeEntriesAndSequences() {
+        // a sense is not below an entry any more (`V1_0_18__sense.sql`): the cascade from
+        // `kashubian_entry` takes the links, not the senses their links point at
+        jdbc.execute("TRUNCATE sense CASCADE")
         jdbc.execute("TRUNCATE kashubian_entry CASCADE")
         // `localized_text` is not reached by that cascade: its rows name their owner instead of
         // referencing it, and TRUNCATE does not fire the triggers that clean them up

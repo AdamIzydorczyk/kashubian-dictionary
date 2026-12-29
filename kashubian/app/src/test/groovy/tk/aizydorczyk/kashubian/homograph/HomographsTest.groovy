@@ -139,6 +139,8 @@ class HomographsTest extends BaseTest {
         def before = [first, second, third].collectEntries { [(it): numberOf(it)] }
 
         when: "the entries are gone and the startup recreation runs from the log alone"
+        // a sense is not below an entry any more (`V1_0_18__sense.sql`): the senses go by name
+        jdbc.execute("TRUNCATE sense CASCADE")
         jdbc.execute("TRUNCATE kashubian_entry CASCADE")
         jdbc.execute("TRUNCATE localized_text")
         seeder.run(new DefaultApplicationArguments(new String[0]))

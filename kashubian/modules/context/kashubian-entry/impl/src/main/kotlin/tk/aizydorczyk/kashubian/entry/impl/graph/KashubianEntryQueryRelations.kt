@@ -1,25 +1,36 @@
 package tk.aizydorczyk.kashubian.entry.impl.graph
 
 import org.jooq.QueryPart
+import org.jooq.impl.DSL.field
 import tk.aizydorczyk.kashubian.shared.fieldPath
 import tk.aizydorczyk.kashubian.shared.fieldWithJoins
 import tk.aizydorczyk.kashubian.shared.joinedBy
 import tk.aizydorczyk.kashubian.shared.on
 import org.jooq.Field
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryJoinCondition
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.hyperonymSenseJoinCondition
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.localizedTextCriteriaRelations
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.localizedTextRelations
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymEntryJoinCondition
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymIdOfMeaning
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.normalizedWordOfSenseEntry
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.originOfMeaning
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.senseEntryIdOf
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryJoinCondition
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordOfSenseEntry
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextField.DEFINITION
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextField.NOTE
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.ANTONYM
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.EXAMPLE
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.IDIOM
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.KASHUBIAN_ENTRY
-import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.MEANING
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.SENSE
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.OTHER
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.PROVERB
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.QUOTE
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.SYNONYM
 import tk.aizydorczyk.kashubian.shared.graph.FieldWithJoins
+import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryHomographNumber
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryHomographTotal
@@ -180,9 +191,17 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORMS_NODE
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORM_TYPE_PREFIX
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.SLOT_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.FORM_FIELD
-import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 
-
+/**
+ * The entry query reaches a word's meanings through their links: `meaning` is the join row
+ * between the entry and the sense carrying everything the reader sees (V1_0_18). The link's
+ * id stays the meaning id of the contract, and every fact of a meaning is read from the sense
+ * it points at — its text as the `sense`-owned `localized_text` rows, its origin and hypernym
+ * as one correlated subquery each, and its relations by their `sense_id`. The two edges that
+ * name another *meaning* (hypernym, synonym/antonym target) address senses; their entry is
+ * named through that sense's first link, one self-contained predicate, so a page of entries is
+ * never multiplied by a shared sense's other entries.
+ */
 object KashubianEntryQueryRelations {
     internal val FIND_ALL_FIELD_TO_JOIN_RELATIONS = mapOf(
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$OTHERS_NODE" to
@@ -211,43 +230,43 @@ object KashubianEntryQueryRelations {
             // `findFormSlots` answers them once instead (VARIATION_PLAN.md §4, P3's measurement)
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE" to
                     Triple(meaningTable(),
-                            entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
+                            entryTable().ID.eq(meaningTable().ENTRY_ID),
                             meaningId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$TRANSLATION_NODE" to
                     Triple(translationTable(),
-                            meaningTable().ID.eq(translationTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(translationTable().SENSE_ID),
                             translationId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPERONYM_NODE" to
                     Triple(meaningHyperonymTable(),
-                            meaningTable().HYPERONYM_ID.eq(meaningHyperonymTable().ID),
+                            hyperonymSenseJoinCondition(),
                             meaningHyperonymId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPERONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE" to
                     Triple(meaningHyperonymEntryTable(),
-                            meaningHyperonymTable().KASHUBIAN_ENTRY_ID.eq(meaningHyperonymEntryTable().ID),
+                            meaningHyperonymEntryJoinCondition(),
                             meaningHyperonymEntryId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$PROVERBS_NODE" to
                     Triple(proverbTable(),
-                            meaningTable().ID.eq(proverbTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(proverbTable().SENSE_ID),
                             proverbId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$QUOTES_NODE" to
                     Triple(quoteTable(),
-                            meaningTable().ID.eq(quoteTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(quoteTable().SENSE_ID),
                             quoteId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$EXAMPLES_NODE" to
                     Triple(exampleTable(),
-                            meaningTable().ID.eq(exampleTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(exampleTable().SENSE_ID),
                             exampleId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$IDIOMS_NODE" to
                     Triple(idiomTable(),
-                            meaningTable().ID.eq(idiomTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(idiomTable().SENSE_ID),
                             idiomId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$SYNONYMS_NODE" to
                     Triple(synonymTable(),
-                            meaningTable().ID.eq(synonymTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID),
                             synonymId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$ANTONYMS_NODE" to
                     Triple(antonymTable(),
-                            meaningTable().ID.eq(antonymTable().MEANING_ID),
+                            meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID),
                             antonymId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE" to
                     Triple(synonymMeaningTable(),
@@ -259,15 +278,15 @@ object KashubianEntryQueryRelations {
                             antonymMeaningId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE" to
                     Triple(synonymMeaningEntryTable(),
-                            synonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(synonymMeaningEntryTable().ID),
+                            synonymMeaningEntryJoinCondition(),
                             synonymMeaningEntryId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE" to
                     Triple(antonymMeaningEntryTable(),
-                            antonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(antonymMeaningEntryTable().ID),
+                            antonymMeaningEntryJoinCondition(),
                             antonymMeaningEntryId()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE" to
                     Triple(meaningEntryTable(),
-                            meaningTable().KASHUBIAN_ENTRY_ID.eq(meaningEntryTable().ID),
+                            meaningTable().ENTRY_ID.eq(meaningEntryTable().ID),
                             meaningEntryId())
     )
     internal val FIND_ONE_FIELD_TO_JOIN_RELATIONS = FIND_ALL_FIELD_TO_JOIN_RELATIONS.mapKeys {
@@ -450,141 +469,122 @@ object KashubianEntryQueryRelations {
                         listOf(otherTable() on entryTable().ID.eq(otherTable().KASHUBIAN_ENTRY_ID),
                                 otherEntryTable() on otherTable().OTHER_ID.eq(otherEntryTable().ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$ID_FIELD" to (meaningTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$ORIGIN_FIELD" to (meaningTable().ORIGIN joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$ID_FIELD" to (meaningHyperonymTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningHyperonymTable() on meaningTable().HYPERONYM_ID.eq(meaningHyperonymTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to (meaningHyperonymEntryTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningHyperonymTable() on meaningTable().HYPERONYM_ID.eq(meaningHyperonymTable().ID),
-                                meaningHyperonymEntryTable() on meaningHyperonymTable().KASHUBIAN_ENTRY_ID.eq(
-                                        meaningHyperonymEntryTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to (meaningHyperonymEntryTable().WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningHyperonymTable() on meaningTable().HYPERONYM_ID.eq(meaningHyperonymTable().ID),
-                                meaningHyperonymEntryTable() on meaningHyperonymTable().KASHUBIAN_ENTRY_ID.eq(
-                                        meaningHyperonymEntryTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to (meaningHyperonymEntryTable().NORMALIZED_WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningHyperonymTable() on meaningTable().HYPERONYM_ID.eq(meaningHyperonymTable().ID),
-                                meaningHyperonymEntryTable() on meaningHyperonymTable().KASHUBIAN_ENTRY_ID.eq(
-                                        meaningHyperonymEntryTable().ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$ORIGIN_FIELD" to (originOfMeaning() joinedBy
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$ID_FIELD" to (meaningHyperonymIdOfMeaning() joinedBy
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to
+                        (field(senseEntryIdOf(meaningHyperonymIdOfMeaning(), "meaning_hyperonym_link")) joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to
+                        (wordOfSenseEntry(meaningHyperonymIdOfMeaning(), "meaning_hyperonym_link") joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to
+                        (normalizedWordOfSenseEntry(meaningHyperonymIdOfMeaning(), "meaning_hyperonym_link") joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$HYPERONYMS_FIELD" to (meaningHyperonyms() joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$HYPONYMS_FIELD" to (meaningHyponyms() joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$ID_FIELD" to (synonymTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                synonymTable() on meaningTable().ID.eq(synonymTable().MEANING_ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$ID_FIELD" to (synonymMeaningTable() joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                synonymTable() on meaningTable().ID.eq(synonymTable().MEANING_ID),
-                                synonymMeaningTable() on synonymTable().MEANING_ID.eq(synonymMeaningTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to (synonymMeaningEntryTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                synonymTable() on meaningTable().ID.eq(synonymTable().MEANING_ID),
-                                synonymMeaningTable() on synonymTable().MEANING_ID.eq(synonymMeaningTable().ID),
-                                synonymMeaningEntryTable() on synonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(
-                                        synonymMeaningEntryTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to (synonymMeaningEntryTable().WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                synonymTable() on meaningTable().ID.eq(synonymTable().MEANING_ID),
-                                synonymMeaningTable() on synonymTable().MEANING_ID.eq(synonymMeaningTable().ID),
-                                synonymMeaningEntryTable() on synonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(
-                                        synonymMeaningEntryTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to (synonymMeaningEntryTable().NORMALIZED_WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                synonymTable() on meaningTable().ID.eq(synonymTable().MEANING_ID),
-                                synonymMeaningTable() on synonymTable().MEANING_ID.eq(synonymMeaningTable().ID),
-                                synonymMeaningEntryTable() on synonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(
-                                        synonymMeaningEntryTable().ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                synonymTable() on meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$ID_FIELD" to (synonymMeaningTable().ID joinedBy
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                synonymTable() on meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID),
+                                synonymMeaningTable() on synonymTable().SYNONYM_ID.eq(synonymMeaningTable().ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to
+                        (field(senseEntryIdOf(synonymTable().SYNONYM_ID, "synonym_meaning_link")) joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                        synonymTable() on meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to
+                        (wordOfSenseEntry(synonymTable().SYNONYM_ID, "synonym_meaning_link") joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                        synonymTable() on meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to
+                        (normalizedWordOfSenseEntry(synonymTable().SYNONYM_ID, "synonym_meaning_link") joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                        synonymTable() on meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$PROVERBS_NODE$ID_FIELD" to (proverbTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                proverbTable() on meaningTable().ID.eq(proverbTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                proverbTable() on meaningTable().SENSE_ID.eq(proverbTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$PROVERBS_NODE$PROVERB_FIELD" to (proverbTable().PROVERB_ joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                proverbTable() on meaningTable().ID.eq(proverbTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                proverbTable() on meaningTable().SENSE_ID.eq(proverbTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$ID_FIELD" to (translationTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$POLISH_FIELD" to (translationTable().POLISH joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$NORMALIZED_POLISH_FIELD" to (translationTable().NORMALIZED_POLISH joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$ENGLISH_FIELD" to (translationTable().ENGLISH joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$NORMALIZED_ENGLISH_FIELD" to (translationTable().NORMALIZED_ENGLISH joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$GERMAN_FIELD" to (translationTable().GERMAN joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$NORMALIZED_GERMAN_FIELD" to (translationTable().NORMALIZED_GERMAN joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$UKRAINIAN_FIELD" to (translationTable().UKRAINIAN joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$TRANSLATION_NODE$NORMALIZED_UKRAINIAN_FIELD" to (translationTable().NORMALIZED_UKRAINIAN joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                translationTable() on meaningTable().ID.eq(translationTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$QUOTES_NODE$ID_FIELD" to (quoteTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                quoteTable() on meaningTable().ID.eq(quoteTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                quoteTable() on meaningTable().SENSE_ID.eq(quoteTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$QUOTES_NODE$QUOTE_FIELD" to (quoteTable().QUOTE_ joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                quoteTable() on meaningTable().ID.eq(quoteTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                quoteTable() on meaningTable().SENSE_ID.eq(quoteTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ID_FIELD" to (antonymTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                antonymTable() on meaningTable().ID.eq(antonymTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                antonymTable() on meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$ID_FIELD" to (antonymMeaningTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                antonymTable() on meaningTable().ID.eq(antonymTable().MEANING_ID),
-                                antonymMeaningTable() on antonymTable().MEANING_ID.eq(antonymMeaningTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to (antonymMeaningEntryTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                antonymTable() on meaningTable().ID.eq(antonymTable().MEANING_ID),
-                                antonymMeaningTable() on antonymTable().MEANING_ID.eq(antonymMeaningTable().ID),
-                                antonymMeaningEntryTable() on antonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(
-                                        antonymMeaningEntryTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to (antonymMeaningEntryTable().WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                antonymTable() on meaningTable().ID.eq(antonymTable().MEANING_ID),
-                                antonymMeaningTable() on antonymTable().MEANING_ID.eq(antonymMeaningTable().ID),
-                                antonymMeaningEntryTable() on antonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(
-                                        antonymMeaningEntryTable().ID))),
-                "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to (antonymMeaningEntryTable().NORMALIZED_WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                antonymTable() on meaningTable().ID.eq(antonymTable().MEANING_ID),
-                                antonymMeaningTable() on antonymTable().MEANING_ID.eq(antonymMeaningTable().ID),
-                                antonymMeaningEntryTable() on antonymMeaningTable().KASHUBIAN_ENTRY_ID.eq(
-                                        antonymMeaningEntryTable().ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                antonymTable() on meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID),
+                                antonymMeaningTable() on antonymTable().ANTONYM_ID.eq(antonymMeaningTable().ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to
+                        (field(senseEntryIdOf(antonymTable().ANTONYM_ID, "antonym_meaning_link")) joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                        antonymTable() on meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to
+                        (wordOfSenseEntry(antonymTable().ANTONYM_ID, "antonym_meaning_link") joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                        antonymTable() on meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID))),
+                "$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to
+                        (normalizedWordOfSenseEntry(antonymTable().ANTONYM_ID, "antonym_meaning_link") joinedBy
+                                listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                        antonymTable() on meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$EXAMPLES_NODE$ID_FIELD" to (exampleTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                exampleTable() on meaningTable().ID.eq(exampleTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                exampleTable() on meaningTable().SENSE_ID.eq(exampleTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$EXAMPLES_NODE$EXAMPLE_FIELD" to (exampleTable().EXAMPLE_ joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                exampleTable() on meaningTable().ID.eq(exampleTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                exampleTable() on meaningTable().SENSE_ID.eq(exampleTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$IDIOMS_NODE$ID_FIELD" to (idiomTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                idiomTable() on meaningTable().ID.eq(idiomTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                idiomTable() on meaningTable().SENSE_ID.eq(idiomTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$IDIOMS_NODE$IDIOM_FIELD" to (idiomTable().IDIOM_ joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                idiomTable() on meaningTable().ID.eq(idiomTable().MEANING_ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                idiomTable() on meaningTable().SENSE_ID.eq(idiomTable().SENSE_ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$KASHUBIAN_ENTRY_NODE$ID_FIELD" to (meaningEntryTable().ID joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningEntryTable() on meaningTable().KASHUBIAN_ENTRY_ID.eq(meaningEntryTable().ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                meaningEntryTable() on meaningTable().ENTRY_ID.eq(meaningEntryTable().ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$KASHUBIAN_ENTRY_NODE$WORD_FIELD" to (meaningEntryTable().WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningEntryTable() on meaningTable().KASHUBIAN_ENTRY_ID.eq(meaningEntryTable().ID))),
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                meaningEntryTable() on meaningTable().ENTRY_ID.eq(meaningEntryTable().ID))),
                 "$SELECT_PREFIX$MEANINGS_NODE$KASHUBIAN_ENTRY_NODE$NORMALIZED_WORD_FIELD" to (meaningEntryTable().NORMALIZED_WORD joinedBy
-                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
-                                meaningEntryTable() on meaningTable().KASHUBIAN_ENTRY_ID.eq(meaningEntryTable().ID)))
+                        listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID),
+                                meaningEntryTable() on meaningTable().ENTRY_ID.eq(meaningEntryTable().ID)))
         ) + localizedTextCriteriaFields()
 
     val CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN: Map<String, Pair<QueryPart, List<JoinTableWithCondition>>> =
@@ -597,55 +597,57 @@ object KashubianEntryQueryRelations {
 
 
     /**
-     * Every note and definition the entry query can be asked for, as the four language selections
-     * of the `LocalizedText` type. One line per text field of the aggregate: the selection path
-     * that reaches it, the alias its languages are read under, the row that owns its text.
+     * Every note and definition the entry query can be asked for, as the four language
+     * selections of the `LocalizedText` type. One line per text field of the aggregate: the
+     * selection path that reaches it, the alias its languages are read under, the row that owns
+     * its text.
      *
      * The paths are the ones the map above no longer has — a note stopped being a column, so its
-     * single path became four language paths.
+     * single path became four language paths. A definition is owned by the sense the meaning link
+     * points at (V1_0_18), addressed by the link's `sense_id` — no join needed for it either.
      */
     private fun localizedTextColumns(): Map<String, Field<*>> {
         val entry = "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX"
         val meaning = "$entry$MEANINGS_NODE$MEANING_TYPE_PREFIX"
         return localizedTextRelations("$entry$NOTE_FIELD", "entry_note", KASHUBIAN_ENTRY, entryTable().ID, NOTE) +
                 localizedTextRelations("$entry$OTHERS_NODE$OTHER_TYPE_PREFIX$NOTE_FIELD", "other_note", OTHER, otherTable().ID, NOTE) +
-                localizedTextRelations("$meaning$DEFINITION_FIELD", "meaning_definition", MEANING, meaningTable().ID, DEFINITION) +
-                localizedTextRelations("$meaning$HYPERONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$DEFINITION_FIELD", "meaning_hyperonym_definition", MEANING, meaningHyperonymTable().ID, DEFINITION) +
+                localizedTextRelations("$meaning$DEFINITION_FIELD", "meaning_definition", SENSE, meaningTable().SENSE_ID, DEFINITION) +
+                localizedTextRelations("$meaning$HYPERONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$DEFINITION_FIELD", "meaning_hyperonym_definition", SENSE, meaningHyperonymTable().ID, DEFINITION) +
                 localizedTextRelations("$meaning$PROVERBS_NODE$PROVERB_TYPE_PREFIX$NOTE_FIELD", "proverb_note", PROVERB, proverbTable().ID, NOTE) +
                 localizedTextRelations("$meaning$QUOTES_NODE$QUOTE_TYPE_PREFIX$NOTE_FIELD", "quote_note", QUOTE, quoteTable().ID, NOTE) +
                 localizedTextRelations("$meaning$EXAMPLES_NODE$EXAMPLE_TYPE_PREFIX$NOTE_FIELD", "example_note", EXAMPLE, exampleTable().ID, NOTE) +
                 localizedTextRelations("$meaning$IDIOMS_NODE$IDIOM_TYPE_PREFIX$NOTE_FIELD", "idiom_note", IDIOM, idiomTable().ID, NOTE) +
                 localizedTextRelations("$meaning$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$NOTE_FIELD", "synonym_note", SYNONYM, synonymTable().ID, NOTE) +
                 localizedTextRelations("$meaning$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$NOTE_FIELD", "antonym_note", ANTONYM, antonymTable().ID, NOTE) +
-                localizedTextRelations("$meaning$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$DEFINITION_FIELD", "synonym_meaning_definition", MEANING, synonymMeaningTable().ID, DEFINITION) +
-                localizedTextRelations("$meaning$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$DEFINITION_FIELD", "antonym_meaning_definition", MEANING, antonymMeaningTable().ID, DEFINITION)
+                localizedTextRelations("$meaning$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$DEFINITION_FIELD", "synonym_meaning_definition", SENSE, synonymMeaningTable().ID, DEFINITION) +
+                localizedTextRelations("$meaning$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$DEFINITION_FIELD", "antonym_meaning_definition", SENSE, antonymMeaningTable().ID, DEFINITION)
     }
 
     private fun localizedTextCriteriaFields(): List<Pair<String, FieldWithJoins>> {
-        val meaningJoined = listOf(meaningTable() on entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID))
+        val meaningJoined = listOf(meaningTable() on entryTable().ID.eq(meaningTable().ENTRY_ID))
         val hyperonymJoined = meaningJoined +
-                listOf(meaningHyperonymTable() on meaningTable().HYPERONYM_ID.eq(meaningHyperonymTable().ID))
-        val synonymJoined = meaningJoined + listOf(synonymTable() on meaningTable().ID.eq(synonymTable().MEANING_ID))
-        val antonymJoined = meaningJoined + listOf(antonymTable() on meaningTable().ID.eq(antonymTable().MEANING_ID))
+                listOf(meaningHyperonymTable() on hyperonymSenseJoinCondition())
+        val synonymJoined = meaningJoined + listOf(synonymTable() on meaningTable().SENSE_ID.eq(synonymTable().SENSE_ID))
+        val antonymJoined = meaningJoined + listOf(antonymTable() on meaningTable().SENSE_ID.eq(antonymTable().SENSE_ID))
         val otherJoined = listOf(otherTable() on entryTable().ID.eq(otherTable().KASHUBIAN_ENTRY_ID))
         return localizedTextCriteriaRelations("$SELECT_PREFIX$NOTE_FIELD", KASHUBIAN_ENTRY, entryTable().ID, NOTE, emptyList()) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$OTHERS_NODE$NOTE_FIELD", OTHER, otherTable().ID, NOTE, otherJoined) +
-                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$DEFINITION_FIELD", MEANING, meaningTable().ID, DEFINITION, meaningJoined) +
-                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$DEFINITION_FIELD", MEANING, meaningHyperonymTable().ID, DEFINITION, hyperonymJoined) +
+                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$DEFINITION_FIELD", SENSE, meaningTable().SENSE_ID, DEFINITION, meaningJoined) +
+                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$HYPERONYM_NODE$DEFINITION_FIELD", SENSE, meaningHyperonymTable().ID, DEFINITION, hyperonymJoined) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$PROVERBS_NODE$NOTE_FIELD", PROVERB, proverbTable().ID, NOTE,
-                        meaningJoined + listOf(proverbTable() on meaningTable().ID.eq(proverbTable().MEANING_ID))) +
+                        meaningJoined + listOf(proverbTable() on meaningTable().SENSE_ID.eq(proverbTable().SENSE_ID))) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$QUOTES_NODE$NOTE_FIELD", QUOTE, quoteTable().ID, NOTE,
-                        meaningJoined + listOf(quoteTable() on meaningTable().ID.eq(quoteTable().MEANING_ID))) +
+                        meaningJoined + listOf(quoteTable() on meaningTable().SENSE_ID.eq(quoteTable().SENSE_ID))) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$EXAMPLES_NODE$NOTE_FIELD", EXAMPLE, exampleTable().ID, NOTE,
-                        meaningJoined + listOf(exampleTable() on meaningTable().ID.eq(exampleTable().MEANING_ID))) +
+                        meaningJoined + listOf(exampleTable() on meaningTable().SENSE_ID.eq(exampleTable().SENSE_ID))) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$IDIOMS_NODE$NOTE_FIELD", IDIOM, idiomTable().ID, NOTE,
-                        meaningJoined + listOf(idiomTable() on meaningTable().ID.eq(idiomTable().MEANING_ID))) +
+                        meaningJoined + listOf(idiomTable() on meaningTable().SENSE_ID.eq(idiomTable().SENSE_ID))) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$NOTE_FIELD", SYNONYM, synonymTable().ID, NOTE, synonymJoined) +
                 localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$NOTE_FIELD", ANTONYM, antonymTable().ID, NOTE, antonymJoined) +
-                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$DEFINITION_FIELD", MEANING, synonymMeaningTable().ID, DEFINITION,
-                        synonymJoined + listOf(synonymMeaningTable() on synonymTable().MEANING_ID.eq(synonymMeaningTable().ID))) +
-                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$DEFINITION_FIELD", MEANING, antonymMeaningTable().ID, DEFINITION,
-                        antonymJoined + listOf(antonymMeaningTable() on antonymTable().MEANING_ID.eq(antonymMeaningTable().ID)))
+                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$SYNONYMS_NODE$SYNONYM_NODE$DEFINITION_FIELD", SENSE, synonymMeaningTable().ID, DEFINITION,
+                        synonymJoined + listOf(synonymMeaningTable() on synonymTable().SYNONYM_ID.eq(synonymMeaningTable().ID))) +
+                localizedTextCriteriaRelations("$SELECT_PREFIX$MEANINGS_NODE$ANTONYMS_NODE$ANTONYM_NODE$DEFINITION_FIELD", SENSE, antonymMeaningTable().ID, DEFINITION,
+                        antonymJoined + listOf(antonymMeaningTable() on antonymTable().ANTONYM_ID.eq(antonymMeaningTable().ID)))
     }
 
 }

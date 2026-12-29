@@ -101,17 +101,44 @@ internal class GraphQLColumnsAndTables {
         fun translationEnglish() = translationTable().ENGLISH.`as`("translation_english")
         fun translationPolishNormalizedWord() =
             translationTable().NORMALIZED_POLISH.`as`("translation_normalized_polish")
-        fun meaningOrigin() = meaningTable().ORIGIN.`as`("meaning_origin")
+        /** A meaning's origin is a fact of its sense (V1_0_18): read as one correlated subquery
+         *  through the link — the same no-join shape [localizedText] uses, so a request that
+         *  names no `origin` pays for nothing and a joined list is never multiplied by it. */
+        fun meaningOrigin() = originOfMeaning().`as`("meaning_origin")
         fun translationPolish() = translationTable().POLISH.`as`("translation_polish")
         fun meaningHyponymsWithAlias() =
-            field(select(Routines.findHyponyms(meaningTable().ID))).`as`("meaning_hyponyms")
+            field(select(Routines.findHyponyms(meaningTable().SENSE_ID))).`as`("meaning_hyponyms")
         fun meaningHyperonymsWithAlias() =
-            field(select(Routines.findHyperonyms(meaningTable().ID))).`as`("meaning_hyperonyms")
+            field(select(Routines.findHyperonyms(meaningTable().SENSE_ID))).`as`("meaning_hyperonyms")
         fun meaningHyponyms() =
-            field(select(Routines.findHyponyms(meaningTable().ID)))
+            field(select(Routines.findHyponyms(meaningTable().SENSE_ID)))
 
         fun meaningHyperonyms() =
-            field(select(Routines.findHyperonyms(meaningTable().ID)))
+            field(select(Routines.findHyperonyms(meaningTable().SENSE_ID)))
+
+        /** The hypernym id of the meaning read under the `meaning` alias: its sense's edge. */
+        fun meaningHyperonymIdOfMeaning() =
+            field(select(Tables.SENSE.HYPERONYM_ID)
+                    .from(Tables.SENSE)
+                    .where(Tables.SENSE.ID.eq(meaningTable().SENSE_ID)))
+
+        /** The etymology of the meaning read under the `meaning` alias. */
+        fun originOfMeaning() =
+            field(select(Tables.SENSE.ORIGIN)
+                    .from(Tables.SENSE)
+                    .where(Tables.SENSE.ID.eq(meaningTable().SENSE_ID)))
+
+        /**
+         * The condition that reaches the hypernym *sense* of the meaning read under the
+         * `meaning` alias, as one self-contained predicate: a selection path joins exactly one
+         * table (one `fieldToJoinRelations` entry per collection field), so the hop through the
+         * base sense is stated inside the condition instead of as a join of its own.
+         */
+        fun hyperonymSenseJoinCondition() =
+            meaningHyperonymTable().ID.`in`(
+                    select(Tables.SENSE.HYPERONYM_ID)
+                            .from(Tables.SENSE)
+                            .where(Tables.SENSE.ID.eq(meaningTable().SENSE_ID)))
 
         fun soundFileFileName() = soundFileTable().FILE_NAME.`as`("sound_file_file_name")
         fun soundFileType() = soundFileTable().TYPE.`as`("sound_file_type")
@@ -126,10 +153,10 @@ internal class GraphQLColumnsAndTables {
         fun entryBasesWithAlias() = field(select(Routines.findBases(entryTable().ID))).`as`("entry_bases")
         fun entryBases() = field(select(Routines.findBases(entryTable().ID)))
         fun meaningsCount() = field(selectCount().from(Tables.MEANING)
-            .where(Tables.MEANING.KASHUBIAN_ENTRY_ID.eq(entryTable().ID))).`as`("meanings_count")
+            .where(Tables.MEANING.ENTRY_ID.eq(entryTable().ID))).`as`("meanings_count")
 
         /**
-         * The senses a *word* has: every `meaning` of every entry sharing this exact `word`
+         * The senses a *word* has: every `meaning` link of every entry sharing this exact `word`
          * (`wordMeaningsCount`, D9 of HOMOGRAPH_PLAN.md). A correlated count in the style of
          * [localizedText] — never a join, which would multiply the page being paged (F6 of
          * VARIATION_PLAN.md) — and never a client-side sum, because a word's entries can
@@ -137,7 +164,7 @@ internal class GraphQLColumnsAndTables {
          */
         fun wordMeaningsCount() = field(selectCount().from(Tables.MEANING)
             .join(Tables.KASHUBIAN_ENTRY)
-            .on(Tables.MEANING.KASHUBIAN_ENTRY_ID.eq(Tables.KASHUBIAN_ENTRY.ID))
+            .on(Tables.MEANING.ENTRY_ID.eq(Tables.KASHUBIAN_ENTRY.ID))
             .where(Tables.KASHUBIAN_ENTRY.WORD.eq(entryTable().WORD))).`as`("word_meanings_count")
 
         // the homograph facts of an entry and of its word (D7): the number is a column, the
@@ -168,7 +195,6 @@ internal class GraphQLColumnsAndTables {
 
         fun meaningHyperonymEntryHomographTotal() =
             homographTotalOf(meaningHyperonymEntryTable().WORD, "meaning_hyperonym_entry")
-
         fun synonymMeaningEntryHomographNumber() =
             synonymMeaningEntryTable().HOMOGRAPH_NUMBER.`as`("synonym_meaning_entry_homograph_number")
 
@@ -189,8 +215,10 @@ internal class GraphQLColumnsAndTables {
         fun antonymMeaningEntryTable() = Tables.KASHUBIAN_ENTRY.`as`("antonym_meaning_entry")
         fun synonymMeaningEntryTable() = Tables.KASHUBIAN_ENTRY.`as`("synonym_meaning_entry")
         fun meaningEntryTable() = Tables.KASHUBIAN_ENTRY.`as`("meaning_entry")
-        fun antonymMeaningTable() = Tables.MEANING.`as`("antonym_meaning")
-        fun synonymMeaningTable() = Tables.MEANING.`as`("synonym_meaning")
+        // a synonym's/antonym's target is a sense now (V1_0_18 re-pointed those FKs): the graph
+        // still calls the row a meaning, and the alias keeps its name
+        fun antonymMeaningTable() = Tables.SENSE.`as`("antonym_meaning")
+        fun synonymMeaningTable() = Tables.SENSE.`as`("synonym_meaning")
         fun antonymTable() = Tables.ANTONYM.`as`("antonym")
         fun synonymTable() = Tables.SYNONYM.`as`("synonym")
         fun idiomTable() = Tables.IDIOM.`as`("idiom")
@@ -205,7 +233,58 @@ internal class GraphQLColumnsAndTables {
         fun meaningHyperonymEntryId() = meaningHyperonymEntryTable().ID.`as`("meaning_hyperonym_entry_id")
         fun meaningHyperonymEntryTable() = Tables.KASHUBIAN_ENTRY.`as`("meaning_hyperonym_entry")
         fun meaningHyperonymId() = meaningHyperonymTable().ID.`as`("meaning_hyperonym_id")
-        fun meaningHyperonymTable() = Tables.MEANING.`as`("meaning_hyperonym")
+        // the hypernym of a meaning is a sense (V1_0_18 moved the edge); the graph type stays
+        // `MeaningSimplified`, and its id is the paired id the whole contract still addresses
+        fun meaningHyperonymTable() = Tables.SENSE.`as`("meaning_hyperonym")
+        // the conditions reaching an entry through a shared sense, one alias per path so one
+        // query never joins the same link alias twice
+        fun meaningHyperonymEntryJoinCondition() =
+            meaningHyperonymEntryTable().ID.`in`(
+                    senseEntryIdOf(Tables.SENSE.`as`("meaning_hyperonym").ID, "meaning_hyperonym_link"))
+
+        fun synonymMeaningEntryJoinCondition() =
+            synonymMeaningEntryTable().ID.`in`(
+                    senseEntryIdOf(synonymMeaningTable().ID, "synonym_meaning_link"))
+
+        fun antonymMeaningEntryJoinCondition() =
+            antonymMeaningEntryTable().ID.`in`(
+                    senseEntryIdOf(antonymMeaningTable().ID, "antonym_meaning_link"))
+
+        /**
+         * The entry a sense belongs to, through its links: a shared sense is linked by many
+         * entries, and the graph names one — the entry of its first link, the same reading the
+         * `find_hyperonyms` function gives (V1_0_18); the shared-sense display is a P5/P6
+         * question. These three helpers state that hop as one self-contained predicate, because
+         * a selection path joins exactly one table per collection field.
+         */
+        fun senseEntryIdOf(senseId: Field<Long>, linkAliasName: String) =
+                select(linkOf(linkAliasName).ENTRY_ID)
+                        .from(linkOf(linkAliasName))
+                        .where(linkOf(linkAliasName).SENSE_ID.eq(senseId))
+                        .orderBy(linkOf(linkAliasName).ID)
+                        .limit(1)
+
+        private fun linkOf(aliasName: String) = Tables.MEANING.`as`(aliasName)
+
+        /** The word (or normalized word) of the entry a sense belongs to, for criteria that name
+         *  a field rather than a join table — the same first-link reading as [senseEntryIdOf]. */
+        fun wordOfSenseEntry(senseId: Field<Long>, linkAliasName: String): Field<String> =
+                wordOfSenseEntry(Tables.KASHUBIAN_ENTRY.WORD, senseId, linkAliasName)
+
+        fun normalizedWordOfSenseEntry(senseId: Field<Long>, linkAliasName: String): Field<String> =
+                wordOfSenseEntry(Tables.KASHUBIAN_ENTRY.NORMALIZED_WORD, senseId, linkAliasName)
+
+        private fun wordOfSenseEntry(column: Field<String>, senseId: Field<Long>,
+            linkAliasName: String): Field<String> {
+            val link = linkOf(linkAliasName)
+            return field(select(column)
+                    .from(Tables.KASHUBIAN_ENTRY)
+                    .join(link).on(link.ENTRY_ID.eq(Tables.KASHUBIAN_ENTRY.ID))
+                    .where(link.SENSE_ID.eq(senseId))
+                    .orderBy(link.ID)
+                    .limit(1))
+        }
+
         fun entryBaseId() = entryBaseTable().ID.`as`("entry_base_id")
         fun entryBaseTable() = Tables.KASHUBIAN_ENTRY.`as`("entry_base")
         fun meaningHyperonymEntryWord() = meaningHyperonymEntryTable().WORD.`as`("meaning_hyperonym_entry_word")

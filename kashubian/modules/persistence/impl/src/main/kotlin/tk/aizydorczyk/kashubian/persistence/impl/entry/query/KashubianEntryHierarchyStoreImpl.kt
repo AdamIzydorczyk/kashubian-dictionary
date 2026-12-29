@@ -20,8 +20,11 @@ internal class KashubianEntryHierarchyStoreImpl(private val dsl: DSLContext,
     private val objectMapper: ObjectMapper) : KashubianEntryHierarchyStore {
 
     override fun findMeaningIdsByEntryId(entryId: Long): List<Long> =
-            dsl.childIds(MEANING, MEANING.ID, MEANING.KASHUBIAN_ENTRY_ID, entryId)
+            dsl.childIds(MEANING, MEANING.ID, MEANING.ENTRY_ID, entryId)
 
+    // the hierarchy walks senses now (V1_0_18): a recorded meaning id is resolved to the sense
+    // its link points at before the walk starts — the function answers for the meaning the
+    // client holds, whichever id that pair carries
     override fun findHyponyms(meaningId: Long): List<MeaningHierarchyElement> =
             readJsonProcedure(meaningId, "find_hyponyms", object : TypeReference<List<MeaningHierarchyElement>>() {})
 
@@ -34,8 +37,9 @@ internal class KashubianEntryHierarchyStoreImpl(private val dsl: DSLContext,
     override fun findDerivatives(entryId: Long): List<EntryHierarchyElement> =
             readJsonProcedure(entryId, "find_derivatives", object : TypeReference<List<EntryHierarchyElement>>() {})
 
-    private fun <T> readJsonProcedure(id: Long, procedureName: String, type: TypeReference<T>): T =
-            dsl.fetch("select CAST(j AS text) as j from $procedureName(?) as j", id)
+    private fun <T> readJsonProcedure(meaningId: Long, procedureName: String, type: TypeReference<T>): T =
+            dsl.fetch("select CAST(j AS text) as j from $procedureName(" +
+                            "(select sense_id from public.meaning where id = ?)) as j", meaningId)
                     .firstOrNull()?.get("j", String::class.java)
                     ?.let { objectMapper.readValue(it, type) }
                     ?: emptyListAny()
