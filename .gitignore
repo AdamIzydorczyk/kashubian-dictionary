@@ -38,3 +38,6 @@ out/
 
 ### app logs ###
 logs/
+
+# Kotlin compiler task cache
+.kotlin/

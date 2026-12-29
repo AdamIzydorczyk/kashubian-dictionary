@@ -1,6 +1,6 @@
 ---
 name: Kashubian backend architecture
-description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, event-sourced storage, GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing entities, schemas, or API surface.
+description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, event-sourced storage, GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
 ---
 
 Spring Boot 4.2 / Kotlin 2.5 / JDK 25 backend (`jakarta.*`, `tools.jackson.*` since
@@ -25,10 +25,12 @@ module is named outside those edges:
   it), `entry/view/*Record` (event rows, hierarchy rows, word-of-day rows, sound files as the
   store hands them out), the generated `entitysearch` schema (jOOQ codegen runs **here**),
   stored enums (`entry/values/PartOfSpeechType…`)
-- `kashubian/modules/persistence/impl/` — the JPA adapter (`KashubianEntryJpaStore`, `internal`):
-  the entities, all JPQL, the aggregate's child-list reconciliation, the `find_*` SQL function
-  calls, the event table, the Flyway history (`src/main/resources/db/migration`).
-  **No JPA type crosses this boundary any more** — entities are private here.
+- `kashubian/modules/persistence/impl/` — the store itself (`KashubianEntryJooqStore`,
+  `internal`): explicit SQL over the generated `entitysearch` tables (jOOQ), the aggregate's
+  child-list reconciliation, the `find_*` SQL function calls, the event table, the Flyway
+  history (`src/main/resources/db/migration`). There is no second persistence technology:
+  no entities, no JPQL, no Hibernate — the store and the GraphQL read model share the one
+  generated schema.
 - `kashubian/modules/context/kashubian-entry/out/` — command DTOs (`command/`) with
   their Bean-Validation contract (`validators/` — the constraints are the contract, so
   the validator stack lives here; they ask the `KashubianEntryStore` port), inflection
@@ -74,24 +76,24 @@ breaks.
 - Flyway owns the schema: `kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_0__initdb.sql`
   … `V1_0_5__event.sql` (functions and triggers are SQL too). The Flyway plugin is
   applied in that module (`apply false` at the root breaks Flyway 10+'s SPI lookup).
-- JPA runs `ddl-auto=validate` — **any entity change needs a new Flyway
-  migration** or startup fails validation.
+- There is no runtime schema validation any more (no Hibernate): Flyway owns the schema,
+  and **any table change flows through `generateJooq`** — the store and the read models are
+  generated from the migrated schema, so a schema drift that matters fails at compile time.
 - jOOQ codegen (`:kashubian:modules:persistence:out:generateJooq`, depends on
   `:persistence:impl:flywayMigrate`) generates `entitysearch` into
-  `persistence:out` — the read models above the store name those tables, so the
+  `persistence:out` — the store *and* the read models name those tables, so the
   generated schema is the contract module's vocabulary. See the kashubian-run-test
   skill for why compiling needs a reachable DB.
-- JPA entities are private to `persistence/impl/entry/store/` (behind the
-  `KashubianEntryStore` port in `persistence.out`), command DTOs in
-  `entry/out/command/`, GraphQL types in `entry/out/graph/`, entity→DTO mappers in
-  `entry/impl/mapping|graph/`, inflection JSON shapes in `entry/out/values/` (see
-  kashubian-seed-data skill), Bean validators in `entry/out/validators/` (e.g.
-  `CorrectVariationJsonFormatByPartOfSpeechSubType`).
+- The write path is jOOQ inserts/updates/deletes over the generated tables (ids from the
+  schema's sequences via `nextval`, jsonb as `org.jooq.JSONB` ↔ `ObjectNode` at the store
+  edge); command DTOs in `entry/out/command/`, GraphQL types in `entry/out/graph/`,
+  DTO→draft mapping in `entry/impl/mapping/`, inflection JSON shapes in
+  `entry/out/values/` (see kashubian-seed-data skill), Bean validators in
+  `entry/out/validators/` (e.g. `CorrectVariationJsonFormatByPartOfSpeechSubType`).
 
 ## Conventions
 
 - Tests are Spock/Groovy under `kashubian/app/src/test/groovy` (the whole-context
   specs live in the composition root), DB-backed via Testcontainers (`BaseTest`).
-- Tables/columns use snake_case via Hibernate's
-  `CamelCaseToUnderscoresNamingStrategy` — Kotlin camelCase needs no `@Column`
-  renaming.
+- Tables/columns use snake_case in the migrations; the generated `entitysearch` names
+  follow them (no naming-strategy layer any more — plain SQL).

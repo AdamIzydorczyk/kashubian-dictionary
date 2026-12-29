@@ -11,7 +11,6 @@ plugins {
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.spring)
-    alias(libs.plugins.kotlin.jpa)
     alias(libs.plugins.kotlin.allopen)
     groovy
 }
@@ -49,7 +48,6 @@ dependencies {
     // plain platform() now, and every version-less library below resolves through it.
     implementation(platform(libs.spring.boot.dependencies))
 
-    implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.jooq)
     implementation(libs.spring.boot.starter.webmvc) {
@@ -63,9 +61,9 @@ dependencies {
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.database.postgresql)
     implementation(libs.spring.boot.starter.validation)
-    // MapStruct/kapt dropped (decision D5, forced by reality): Kotlin 2.x kapt stubs expose
-    // the kotlin-jpa no-arg constructor, and MapStruct then maps entity `val` properties away.
-    // KashubianEntryMapper is hand-written; no annotation processors remain.
+    // MapStruct/kapt dropped (decision D5, forced by reality): its generated mappers could
+    // not handle the data-class property shape. KashubianEntryMapper is hand-written; no
+    // annotation processors remain.
     implementation(libs.spring.boot.starter.jetty)
     // Boot 4 ships Jackson 3 (tools.jackson.*); only jackson-annotations stays on com.fasterxml.
     implementation(libs.jackson.module.kotlin)

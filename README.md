@@ -10,7 +10,8 @@ storage on PostgreSQL. Frontend lives in
 - Kotlin, Spring Boot 4.2 (modular starters), Gradle 9.9 (JDK 25 toolchain)
 - GraphQL (`/graphql`, schema slices as module resources, merged via
   `spring.graphql.schema.locations=classpath*:graphql/`)
-- Spring Data JPA + jOOQ, Flyway migrations (in `:kashubian:modules:persistence:impl`)
+- jOOQ for the write model and the GraphQL read model (one generated schema), Flyway
+  migrations (in `:kashubian:modules:persistence:impl`)
 - PostgreSQL 18 (`docker-compose.yml`, port 5555)
 - Event sourcing: every create/update/delete is stored in the `event` table and
   can be replayed on startup (`SeedKashubianEntries.recreateDataFromEvents`)
@@ -31,8 +32,8 @@ kashubian/
     ├── persistence/
     │   ├── out/          the store's contract: `KashubianEntryStore` port + drafts/records,
     │   │                 generated `entitysearch` schema, stored enums
-    │   └── impl/         the JPA adapter: entities, JPQL, aggregate reconciliation, the
-    │                     Flyway history (its adapter class is `internal`)
+    │   └── impl/         the store itself (`internal`): explicit jOOQ over the generated
+    │                     schema, aggregate reconciliation, the Flyway history
     └── context/kashubian-entry/
         ├── out/          command DTOs + their validators (they ask the store port), view
         │                 shapes, graph types, event contracts

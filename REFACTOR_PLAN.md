@@ -3,7 +3,10 @@
 > **STATUS: complete** (2026-12-29). P1–P6 executed and committed phase by phase
 > (`a330205` P1, `3d9f979` P2, `9ba084c` P3, `8b6c02c`/`311f06e`/`520a2fd`/`45c693b`/`889f596`
 > P4 slices 1–5, `d82b2fe` P5, P6 docs). Final gate: `./gradlew clean build bootJar` green,
-> 29/29 Spock tests, `checkContractBoundary` passing. Where reality forced a deviation from
+> 29/29 Spock tests, `checkContractBoundary` passing. Two follow-ups extended the result:
+> the store port (`5d3ca13`, `c063aee` — the `KashubianEntryStore` interface with Draft/Record
+> models) and the replacement of the JPA write path by jOOQ (`KashubianEntryJooqStore`; the
+> whole JPA/Hibernate stack is gone). Where reality forced a deviation from
 > the letter of this plan, it is recorded in the "execution notes" under the affected phase —
 > those notes are now the authoritative description of the layout (mirrored in README.md and
 > the `.opencode/skills/` documents). The plan is kept as the migration record.
@@ -301,7 +304,15 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
   - both P4 deviations are therefore gone: `entry.out`/`entry.impl` have no
     `persistence.impl` edge and contain zero `jakarta.persistence` references;
     `checkContractBoundary` now allows `persistence.impl` imports only in the store module
-    itself and the composition root; `:kashubian:app` holds it as `runtimeOnly` again.
+    itself and the composition root; `:kashubian:app` holds it as `runtimeOnly` again;
+  - the write path was then moved off JPA/Hibernate entirely: `KashubianEntryJooqStore`
+    implements the same port with explicit jOOQ over the generated `entitysearch` tables
+    (ids from the schema's sequences, jsonb as `org.jooq.JSONB` ↔ `ObjectNode` at the store
+    edge, the positional child-list reconciliation as plain update/insert/delete — the FKs'
+    `on delete cascade` does what `remove` relied on); the 14 entity classes, `JpaConfig`,
+    `spring-boot-starter-data-jpa`/Hibernate and the `kotlin-jpa` plugin were deleted.
+    Hibernate's `ddl-auto=validate` safety net is replaced by `generateJooq` compiling the
+    store's own vocabulary from the migrated schema (schema drift fails at compile time).
 * **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring

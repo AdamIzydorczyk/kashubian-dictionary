@@ -3,7 +3,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.spring) apply false
-    alias(libs.plugins.kotlin.jpa) apply false
     alias(libs.plugins.kotlin.allopen) apply false
     alias(libs.plugins.spring.boot) apply false
     // The Flyway and jOOQ plugins are deliberately NOT declared here: applying them `apply false`

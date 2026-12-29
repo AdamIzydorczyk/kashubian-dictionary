@@ -11,7 +11,7 @@ rootProject.name = "kashubian-dic"
 //
 //   shared         the shared kernel: the error contract, the extensions, the GraphQL paging and
 //                  criteria primitives, the path constants - named by every other group
-//   persistence    the write model: the JPA entities and Spring Data stores, the event table,
+//   persistence    the write model: the jOOQ store behind its port, the event table,
 //                  the jOOQ-generated schema sources, the one Flyway history, the jOOQ finder
 //                  machinery of the GraphQL read model
 //   context        the aggregates - and this schema has exactly one: `kashubian-entry`.

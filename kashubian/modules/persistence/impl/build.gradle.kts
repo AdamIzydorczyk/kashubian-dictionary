@@ -16,20 +16,19 @@ buildscript {
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    alias(libs.plugins.kotlin.spring)
-    alias(libs.plugins.kotlin.jpa) // the JPA entities are data classes
+    alias(libs.plugins.kotlin.spring) // the store carries @Transactional - it must be openable
     alias(libs.plugins.flyway) // the one Flyway history of the application lives in this module
 }
 
-description = "Implementation of the write model: the JPA entities and the store over them, the event table, the Flyway history, the SQL the GraphQL read model runs"
+description = "Implementation of the write model: the jOOQ store behind KashubianEntryStore, the event table, the Flyway history, the SQL the aggregate reconciliation runs"
 
 dependencies {
     implementation(platform(libs.spring.boot.dependencies))
 
-    // api: the store's surface names JPA types (entities, EntityManager in the store's
-    // constructor) and tools.jackson for the jsonb event tree — visible to everyone above
-    api(libs.spring.boot.starter.data.jpa)
-    api(libs.jackson.module.kotlin)
+    // the store is jOOQ over the generated `entitysearch` schema - the project's one query
+    // language; the jsonb payload/variation trees are tools.jackson
+    implementation(libs.spring.boot.starter.jooq)
+    implementation(libs.jackson.module.kotlin)
 
     // api: this module provides the beans behind those interfaces, and the wiring of the
     // application hands them out as the `persistence.out` types
