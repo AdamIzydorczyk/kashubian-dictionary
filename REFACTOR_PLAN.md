@@ -312,7 +312,13 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
     `on delete cascade` does what `remove` relied on); the 14 entity classes, `JpaConfig`,
     `spring-boot-starter-data-jpa`/Hibernate and the `kotlin-jpa` plugin were deleted.
     Hibernate's `ddl-auto=validate` safety net is replaced by `generateJooq` compiling the
-    store's own vocabulary from the migrated schema (schema drift fails at compile time).
+    store's own vocabulary from the migrated schema (schema drift fails at compile time);
+  - the store port was then split contra-style — one focused interface per use case in
+    `persistence.out.entry.store` (`KashubianEntryStore` write model,
+    `KashubianEntrySoundFileStore`, `KashubianEntryEventStore`, `KashubianEntryQuestions`,
+    `KashubianEntryHierarchyStore`, `WordOfTheDayStore`) and one jOOQ adapter per port in
+    `persistence.impl.entry.command|query` (like contra's `StoreImpl`/`SearchImpl` pairs),
+    each consumer now naming only the port it actually asks.
 * **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring

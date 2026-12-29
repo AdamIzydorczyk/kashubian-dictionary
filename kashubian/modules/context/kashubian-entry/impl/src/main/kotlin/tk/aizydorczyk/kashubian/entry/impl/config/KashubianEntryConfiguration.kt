@@ -3,6 +3,7 @@ package tk.aizydorczyk.kashubian.entry.impl.config
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntrySoundFileStore
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryCreator
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryUpdater
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryRemover
@@ -25,14 +26,14 @@ internal class KashubianEntryConfiguration {
         KashubianEntryRemover(store)
 
     @Bean
-    fun kashubianEntrySoundFileDownloader(store: KashubianEntryStore): KashubianEntrySoundFileDownloader =
+    fun kashubianEntrySoundFileDownloader(store: KashubianEntrySoundFileStore): KashubianEntrySoundFileDownloader =
         KashubianEntrySoundFileDownloader(store)
 
     @Bean
-    fun kashubianEntrySoundFileRemover(store: KashubianEntryStore): KashubianEntrySoundFileRemover =
+    fun kashubianEntrySoundFileRemover(store: KashubianEntrySoundFileStore): KashubianEntrySoundFileRemover =
         KashubianEntrySoundFileRemover(store)
 
     @Bean
-    fun kashubianEntrySoundFileUploader(store: KashubianEntryStore): KashubianEntrySoundFileUploader =
+    fun kashubianEntrySoundFileUploader(store: KashubianEntrySoundFileStore): KashubianEntrySoundFileUploader =
         KashubianEntrySoundFileUploader(store)
 }

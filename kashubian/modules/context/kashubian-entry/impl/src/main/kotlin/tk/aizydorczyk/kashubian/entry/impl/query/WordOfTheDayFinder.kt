@@ -4,7 +4,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.WordOfTheDayStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.view.WordOfTheDayRecord
 import java.time.Clock
 import java.time.LocalDateTime
@@ -14,7 +14,7 @@ import java.util.function.Supplier
 
 @Component
 class WordOfTheDayFinder(
-    private val kashubianEntryRepository: KashubianEntryStore,
+    private val kashubianEntryRepository: WordOfTheDayStore,
     clockProvider: Supplier<Clock>) {
 
     val clock = clockProvider.get()

@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.out.validators
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
-import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryQuestions
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.MEANING_NOT_EXISTS
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
@@ -29,7 +29,7 @@ annotation class MeaningExists(
 class MeaningExistsValidator : ConstraintValidator<MeaningExists, Long?> {
 
     @Autowired
-    private lateinit var repository: KashubianEntryStore
+    private lateinit var repository: KashubianEntryQuestions
 
     override fun isValid(meaningId: Long?, context: ConstraintValidatorContext?): Boolean =
         meaningId?.let(repository::existsMeaningById) ?: true

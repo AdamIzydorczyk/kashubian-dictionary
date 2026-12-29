@@ -12,7 +12,7 @@ import org.springframework.test.context.jdbc.SqlGroup
 import org.springframework.test.context.junit4.SpringRunner
 import spock.lang.Specification
 import tk.aizydorczyk.kashubian.TestConfig
-import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.WordOfTheDayStore
 import tk.aizydorczyk.kashubian.infrastructure.TransactionSupport
 
 
@@ -24,7 +24,7 @@ import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.AFTER_TES
 class WordOfTheDayFinderTest extends Specification {
 
     @Autowired
-    private KashubianEntryStore repository
+    private WordOfTheDayStore repository
 
     @Autowired
     private TransactionSupport transactionSupport

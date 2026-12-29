@@ -11,6 +11,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import tk.aizydorczyk.kashubian.entry.impl.rest.KashubianEntryController
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
@@ -41,7 +42,8 @@ import kotlin.math.min
 @EnableConfigurationProperties(RandomSeedKashubianEntriesProperties::class)
 internal class SeedKashubianEntries(
     private val kashubianEntryController: KashubianEntryController,
-    private val repository: KashubianEntryStore,
+    private val entryStore: KashubianEntryStore,
+    private val eventStore: KashubianEntryEventStore,
     private val properties: RandomSeedKashubianEntriesProperties,
     private val objectMapper: ObjectMapper
 ) : ApplicationRunner {
@@ -49,13 +51,13 @@ internal class SeedKashubianEntries(
     val logger: Logger = LoggerFactory.getLogger(javaClass.simpleName)
 
     override fun run(args: ApplicationArguments) {
-        if (repository.countEvents() > 0 && repository.countAllEntries() <= 0) {
+        if (eventStore.countEvents() > 0 && entryStore.countAllEntries() <= 0) {
             logger.info("Data recreation from events started")
             recreateDataFromEvents()
         }
 
 
-        if (repository.countAllEntries() > 0) {
+        if (entryStore.countAllEntries() > 0) {
             logger.info("Entries already exists in database")
             return
         }
@@ -104,7 +106,7 @@ internal class SeedKashubianEntries(
                 ?: throw IllegalStateException("seed data error: '$path' is missing from the seed resources")
 
     private fun recreateDataFromEvents() {
-        repository.findAllEvents().forEach {
+        eventStore.findAllEvents().forEach {
             if (it.eventType == "CREATE_ENTRY") {
                 val event = objectMapper.treeToValue(it.payload,
                         CreateEntryEvent::class.java)

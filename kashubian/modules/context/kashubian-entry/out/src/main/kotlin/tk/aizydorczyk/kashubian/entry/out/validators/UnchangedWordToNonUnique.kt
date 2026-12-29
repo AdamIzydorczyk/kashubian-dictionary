@@ -3,7 +3,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.servlet.HandlerMapping
-import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryQuestions
 import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.WORD_CHANGED_TO_NON_UNIQUE
 import jakarta.servlet.http.HttpServletRequest
@@ -26,7 +26,7 @@ annotation class UnchangedWordToNonUnique(
 @RequestScope
 class UnchangedWordValidator : ConstraintValidator<UnchangedWordToNonUnique, String?> {
     @Autowired
-    private lateinit var repository: KashubianEntryStore
+    private lateinit var repository: KashubianEntryQuestions
     @Autowired
     private lateinit var request: HttpServletRequest
     override fun isValid(word: String?, context: ConstraintValidatorContext?): Boolean {

@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE
-import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryHierarchyStore
 import tk.aizydorczyk.kashubian.entry.out.command.MeaningDto
 import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.HYPERONIM_ID_IN_UPDATED_ENTRY_MEANINGS_HYPERONIMS
@@ -31,7 +31,7 @@ class NotInUpdatedEntryMeaningsHyperonimsValidator :
     @Autowired
     private lateinit var request: HttpServletRequest
     @Autowired
-    private lateinit var kashubianEntryRepository: KashubianEntryStore
+    private lateinit var kashubianEntryRepository: KashubianEntryHierarchyStore
     @Transactional(readOnly = true)
     override fun isValid(dtos: List<MeaningDto>, context: ConstraintValidatorContext?): Boolean {
         return dtos.mapNotNull { it.hyperonym }

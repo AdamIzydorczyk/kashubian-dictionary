@@ -20,20 +20,28 @@ module is named outside those edges:
 - `kashubian/modules/shared/` — error contract (`ControllerExceptionHandler`,
   `ResponseDto`), constants, extensions, the *generic* GraphQL/finder machinery
   (`FinderBase`/`AllFinderBase`/`OneFinderBase`, criteria) — depends on no other module
-- `kashubian/modules/persistence/out/` — the store's contract: `entry/store/KashubianEntryStore`
-  (the write/read port of the aggregate), `entry/command/*Draft` (the graph as the store takes
+- `kashubian/modules/persistence/out/` — the store's contract, split per use case (each
+  named by its consumers): `entry/store/KashubianEntryStore` (the aggregate write model:
+  create/update/delete + `EntryIds`), `entry/store/KashubianEntrySoundFileStore`,
+  `entry/store/KashubianEntryEventStore` (append/replay of the event log),
+  `entry/store/KashubianEntryQuestions` (the validators' exists/notExists checks),
+  `entry/store/KashubianEntryHierarchyStore` (the `find_*` hierarchy relations),
+  `entry/store/WordOfTheDayStore`; `entry/command/*Draft` (the graph as the store takes
   it), `entry/view/*Record` (event rows, hierarchy rows, word-of-day rows, sound files as the
   store hands them out), the generated `entitysearch` schema (jOOQ codegen runs **here**),
   stored enums (`entry/values/PartOfSpeechType…`)
-- `kashubian/modules/persistence/impl/` — the store itself (`KashubianEntryJooqStore`,
-  `internal`): explicit SQL over the generated `entitysearch` tables (jOOQ), the aggregate's
-  child-list reconciliation, the `find_*` SQL function calls, the event table, the Flyway
+- `kashubian/modules/persistence/impl/` — the store itself, one jOOQ adapter per port
+  (all `internal`): `entry/command/KashubianEntryStoreImpl` (the aggregate write model and
+  its child-list reconciliation), `entry/command/KashubianEntry{SoundFile,Event}StoreImpl`,
+  `entry/query/KashubianEntry{Questions,Hierarchy}StoreImpl`, `entry/query/WordOfTheDayStoreImpl`,
+  shared helpers in `entry/JooqSupport.kt`; the Flyway
   history (`src/main/resources/db/migration`). There is no second persistence technology:
   no entities, no JPQL, no Hibernate — the store and the GraphQL read model share the one
   generated schema.
 - `kashubian/modules/context/kashubian-entry/out/` — command DTOs (`command/`) with
   their Bean-Validation contract (`validators/` — the constraints are the contract, so
-  the validator stack lives here; they ask the `KashubianEntryStore` port), inflection
+  the validator stack lives here; they ask the `KashubianEntryQuestions`/
+  `KashubianEntryHierarchyStore`/`KashubianEntrySoundFileStore` ports), inflection
   JSON shapes (`values/`), event contracts (`events/`)
 - `kashubian/modules/context/kashubian-entry/impl/` — use cases (`command/` — they own the
   business rules: auditing stamps, `normalized*` derivation via `DraftNormalization`, and call

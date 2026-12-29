@@ -30,10 +30,11 @@ kashubian/
 └── modules/
     ├── shared/           error contract, constants, generic GraphQL/finder machinery (leaf)
     ├── persistence/
-    │   ├── out/          the store's contract: `KashubianEntryStore` port + drafts/records,
-    │   │                 generated `entitysearch` schema, stored enums
-    │   └── impl/         the store itself (`internal`): explicit jOOQ over the generated
-    │                     schema, aggregate reconciliation, the Flyway history
+    │   ├── out/          the store's contract, split per use case (entry write model,
+    │   │                 sound file, event log, validator questions, hierarchy, word-of-day)
+    │   │                 + drafts/records, generated `entitysearch` schema, stored enums
+    │   └── impl/         the store itself (`internal`): a jOOQ adapter per port over the
+    │                     generated schema, aggregate reconciliation, the Flyway history
     └── context/kashubian-entry/
         ├── out/          command DTOs + their validators (they ask the store port), view
         │                 shapes, graph types, event contracts

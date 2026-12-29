@@ -7,12 +7,12 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionalEventListener
 import tk.aizydorczyk.kashubian.entry.out.events.KashubianEntryApplicationEvent
-import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
 
 
 @Component
 internal class TransactionEventListener(
-    val store: KashubianEntryStore,
+    val store: KashubianEntryEventStore,
     val objectMapper: ObjectMapper) {
 
     @Async

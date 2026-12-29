@@ -1,19 +1,17 @@
-package tk.aizydorczyk.kashubian.persistence.impl.entry.store
+package tk.aizydorczyk.kashubian.persistence.impl.entry.command
 
-import tools.jackson.core.type.TypeReference
-import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.node.ObjectNode
 import org.jooq.DSLContext
 import org.jooq.Field
-import org.jooq.JSONB
 import org.jooq.Query
-import org.jooq.Sequence
 import org.jooq.Table
 import org.jooq.impl.DSL
-import org.springframework.jdbc.datasource.DataSourceUtils
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Propagation.SUPPORTS
 import org.springframework.transaction.annotation.Transactional
+import tk.aizydorczyk.kashubian.persistence.impl.entry.childIds
+import tk.aizydorczyk.kashubian.persistence.impl.entry.jsonb
+import tk.aizydorczyk.kashubian.persistence.impl.entry.nextIdField
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.AntonymDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.ExampleDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.IdiomDraft
@@ -26,13 +24,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.command.SynonymDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.TranslationDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.EntryIds
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
-import tk.aizydorczyk.kashubian.persistence.out.entry.view.EntryHierarchyElement
-import tk.aizydorczyk.kashubian.persistence.out.entry.view.EventRecord
-import tk.aizydorczyk.kashubian.persistence.out.entry.view.MeaningHierarchyElement
-import tk.aizydorczyk.kashubian.persistence.out.entry.view.SoundFileRecord
-import tk.aizydorczyk.kashubian.persistence.out.entry.view.WordOfTheDayRecord
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.ANTONYM_ID_SEQUENCE
-import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.EVENT_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.EXAMPLE_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.IDIOM_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.KASHUBIAN_ENTRY_ID_SEQUENCE
@@ -42,7 +34,6 @@ import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.PROVERB_I
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.QUOTE_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.SYNONYM_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.ANTONYM
-import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.EVENT
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.EXAMPLE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.IDIOM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.KASHUBIAN_ENTRY
@@ -50,33 +41,27 @@ import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.MEANING
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.OTHER
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.PROVERB
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.QUOTE
-import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.SOUND_FILE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.SYNONYM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.TRANSLATION
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.records.KashubianEntryRecord
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.records.MeaningRecord
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
-import java.time.LocalDateTime
-import javax.sql.DataSource
 
 /**
- * The store, in the project's own query language: jOOQ over the generated `entitysearch`
- * schema (the same vocabulary the GraphQL read model uses). What the JPA/Hibernate adapter
- * before it actually used was `nextval` plus insert/update/delete with manually assigned
- * foreign keys — this class says exactly that, with no second technology. Child lists are
+ * The write model, in the project's own query language: jOOQ over the generated
+ * `entitysearch` schema (the same vocabulary the GraphQL read model uses). Child lists are
  * reconciled by position, as the aggregate has always meant it: paired rows are updated
  * under their old ids, surplus draft rows are inserted, surplus stored rows are deleted
  * (the schema's `on delete cascade` foreign keys clean up below a removed meaning/entry).
+ * Ids come from the schema's sequences by name.
  */
 @Repository
 @Transactional(propagation = SUPPORTS)
-internal class KashubianEntryJooqStore(private val dsl: DSLContext,
-    private val dataSource: DataSource,
-    private val objectMapper: ObjectMapper) : KashubianEntryStore {
+internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianEntryStore {
 
     override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation): EntryIds {
         val entryId = dsl.insertInto(KASHUBIAN_ENTRY)
-                .set(KASHUBIAN_ENTRY.ID, nextId(KASHUBIAN_ENTRY_ID_SEQUENCE))
+                .set(KASHUBIAN_ENTRY.ID, nextIdField(KASHUBIAN_ENTRY_ID_SEQUENCE))
                 .set(KASHUBIAN_ENTRY.CREATED_AT, auditingInformation.executionTime)
                 .set(KASHUBIAN_ENTRY.CREATED_BY, auditingInformation.userName)
                 .setEntryFields(draft)
@@ -101,17 +86,17 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                 .execute()
 
         reconcile(draft.others,
-                oldIds = { childIds(OTHER, OTHER.ID, OTHER.KASHUBIAN_ENTRY_ID, entryId) },
+                oldIds = { dsl.childIds(OTHER, OTHER.ID, OTHER.KASHUBIAN_ENTRY_ID, entryId) },
                 insert = { insertOther(entryId, it) },
                 update = { id, d -> updateOther(id, d) },
                 delete = { ids -> dsl.deleteFrom(OTHER).where(OTHER.ID.`in`(ids)).execute() })
 
-        val storedMeaningIds = childIds(MEANING, MEANING.ID, MEANING.KASHUBIAN_ENTRY_ID, entryId)
+        val storedMeaningIds = dsl.childIds(MEANING, MEANING.ID, MEANING.KASHUBIAN_ENTRY_ID, entryId)
         val newMeanings = draft.meanings
         val resultIds = ArrayList<Long>()
 
-        // same positional pairing as the old reconciliation: min(size) pairs update, the
-        // surplus of one side is deleted or inserted
+        // same positional pairing as the original reconciliation: min(size) pairs update,
+        // the surplus of one side is deleted or inserted
         newMeanings.zip(storedMeaningIds).forEach { (meaningDraft, meaningId) ->
             updateMeaning(meaningId, entryId, meaningDraft)
             reconcileMeaningContents(meaningId, meaningDraft)
@@ -129,9 +114,16 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
         return EntryIds(entryId, resultIds)
     }
 
+    override fun deleteEntryById(entryId: Long) {
+        dsl.deleteFrom(KASHUBIAN_ENTRY).where(KASHUBIAN_ENTRY.ID.eq(entryId)).execute()
+        // the schema's `on delete cascade` removes the meanings, others, sound file below it
+    }
+
+    override fun countAllEntries(): Long = dsl.fetchCount(KASHUBIAN_ENTRY).toLong()
+
     private fun insertMeaning(entryId: Long, draft: MeaningDraft): Long =
             dsl.insertInto(MEANING)
-                    .set(MEANING.ID, nextId(MEANING_ID_SEQUENCE))
+                    .set(MEANING.ID, nextIdField(MEANING_ID_SEQUENCE))
                     .set(MEANING.KASHUBIAN_ENTRY_ID, entryId)
                     .setMeaningFields(draft)
                     .returning(MEANING.ID)
@@ -177,32 +169,32 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
 
     private fun reconcileMeaningContents(meaningId: Long, draft: MeaningDraft) {
         reconcile(draft.quotes,
-                oldIds = { childIds(QUOTE, QUOTE.ID, QUOTE.MEANING_ID, meaningId) },
+                oldIds = { dsl.childIds(QUOTE, QUOTE.ID, QUOTE.MEANING_ID, meaningId) },
                 insert = { insertQuote(meaningId, it) },
                 update = { id, d -> updateQuote(id, d) },
                 delete = { ids -> dsl.deleteFrom(QUOTE).where(QUOTE.ID.`in`(ids)).execute() })
         reconcile(draft.antonyms,
-                oldIds = { childIds(ANTONYM, ANTONYM.ID, ANTONYM.MEANING_ID, meaningId) },
+                oldIds = { dsl.childIds(ANTONYM, ANTONYM.ID, ANTONYM.MEANING_ID, meaningId) },
                 insert = { insertAntonym(meaningId, it) },
                 update = { id, d -> updateAntonym(id, d) },
                 delete = { ids -> dsl.deleteFrom(ANTONYM).where(ANTONYM.ID.`in`(ids)).execute() })
         reconcile(draft.synonyms,
-                oldIds = { childIds(SYNONYM, SYNONYM.ID, SYNONYM.MEANING_ID, meaningId) },
+                oldIds = { dsl.childIds(SYNONYM, SYNONYM.ID, SYNONYM.MEANING_ID, meaningId) },
                 insert = { insertSynonym(meaningId, it) },
                 update = { id, d -> updateSynonym(id, d) },
                 delete = { ids -> dsl.deleteFrom(SYNONYM).where(SYNONYM.ID.`in`(ids)).execute() })
         reconcile(draft.examples,
-                oldIds = { childIds(EXAMPLE, EXAMPLE.ID, EXAMPLE.MEANING_ID, meaningId) },
+                oldIds = { dsl.childIds(EXAMPLE, EXAMPLE.ID, EXAMPLE.MEANING_ID, meaningId) },
                 insert = { insertExample(meaningId, it) },
                 update = { id, d -> updateExample(id, d) },
                 delete = { ids -> dsl.deleteFrom(EXAMPLE).where(EXAMPLE.ID.`in`(ids)).execute() })
         reconcile(draft.proverbs,
-                oldIds = { childIds(PROVERB, PROVERB.ID, PROVERB.MEANING_ID, meaningId) },
+                oldIds = { dsl.childIds(PROVERB, PROVERB.ID, PROVERB.MEANING_ID, meaningId) },
                 insert = { insertProverb(meaningId, it) },
                 update = { id, d -> updateProverb(id, d) },
                 delete = { ids -> dsl.deleteFrom(PROVERB).where(PROVERB.ID.`in`(ids)).execute() })
         reconcile(draft.idioms,
-                oldIds = { childIds(IDIOM, IDIOM.ID, IDIOM.MEANING_ID, meaningId) },
+                oldIds = { dsl.childIds(IDIOM, IDIOM.ID, IDIOM.MEANING_ID, meaningId) },
                 insert = { insertIdiom(meaningId, it) },
                 update = { id, d -> updateIdiom(id, d) },
                 delete = { ids -> dsl.deleteFrom(IDIOM).where(IDIOM.ID.`in`(ids)).execute() })
@@ -220,7 +212,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
     }
 
     /**
-     * Reconciliation of one child list, the exact meaning of the old
+     * Reconciliation of one child list, the exact meaning of the original
      * `merge/persist/remove` algorithm: stored ids ascending, positionally zipped with the
      * draft; pairs update under the stored id, surplus draft rows insert, surplus stored
      * rows delete.
@@ -238,15 +230,6 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
             news.drop(old.size).forEach { insert(it).execute() }
         }
     }
-
-    private fun childIds(table: Table<*>, id: Field<Long>, parent: Field<Long>, parentId: Long): List<Long> =
-            dsl.select(id).from(table).where(parent.eq(parentId)).orderBy(id).fetch(id)
-
-    // rendered inline: `nextval('..._id_sequence')` inside the INSERT (one statement per row;
-    // jOOQ 3.21's DSLContext.nextval would fetch eagerly instead)
-    private fun nextId(sequence: Sequence<Long>): Field<Long> =
-            DSL.field(DSL.sql("nextval({0})", DSL.inline(sequence.getName())),
-                    Long::class.javaObjectType)
 
     /** A translation's id *is* its meaning's id (one-to-one by construction). */
     private fun writeTranslation(meaningId: Long, draft: TranslationDraft?) {
@@ -269,7 +252,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
 
     private fun insertOther(entryId: Long, draft: OtherDraft) =
             dsl.insertInto(OTHER)
-                    .set(OTHER.ID, nextId(OTHER_ID_SEQUENCE))
+                    .set(OTHER.ID, nextIdField(OTHER_ID_SEQUENCE))
                     .set(OTHER.NOTE, draft.note)
                     .set(OTHER.OTHER_ID, draft.other)
                     .set(OTHER.KASHUBIAN_ENTRY_ID, entryId)
@@ -281,7 +264,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                     .where(OTHER.ID.eq(id))
 
     private fun insertProverb(meaningId: Long, draft: ProverbDraft) =
-            dsl.insertInto(PROVERB).set(PROVERB.ID, nextId(PROVERB_ID_SEQUENCE)).set(PROVERB.NOTE, draft.note)
+            dsl.insertInto(PROVERB).set(PROVERB.ID, nextIdField(PROVERB_ID_SEQUENCE)).set(PROVERB.NOTE, draft.note)
                     .set(PROVERB.PROVERB_, draft.proverb).set(PROVERB.MEANING_ID, meaningId)
 
     private fun updateProverb(id: Long, draft: ProverbDraft) =
@@ -289,7 +272,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                     .where(PROVERB.ID.eq(id))
 
     private fun insertIdiom(meaningId: Long, draft: IdiomDraft) =
-            dsl.insertInto(IDIOM).set(IDIOM.ID, nextId(IDIOM_ID_SEQUENCE)).set(IDIOM.NOTE, draft.note)
+            dsl.insertInto(IDIOM).set(IDIOM.ID, nextIdField(IDIOM_ID_SEQUENCE)).set(IDIOM.NOTE, draft.note)
                     .set(IDIOM.IDIOM_, draft.idiom).set(IDIOM.MEANING_ID, meaningId)
 
     private fun updateIdiom(id: Long, draft: IdiomDraft) =
@@ -297,7 +280,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                     .where(IDIOM.ID.eq(id))
 
     private fun insertQuote(meaningId: Long, draft: QuoteDraft) =
-            dsl.insertInto(QUOTE).set(QUOTE.ID, nextId(QUOTE_ID_SEQUENCE)).set(QUOTE.NOTE, draft.note)
+            dsl.insertInto(QUOTE).set(QUOTE.ID, nextIdField(QUOTE_ID_SEQUENCE)).set(QUOTE.NOTE, draft.note)
                     .set(QUOTE.QUOTE_, draft.quote).set(QUOTE.MEANING_ID, meaningId)
 
     private fun updateQuote(id: Long, draft: QuoteDraft) =
@@ -305,7 +288,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                     .where(QUOTE.ID.eq(id))
 
     private fun insertExample(meaningId: Long, draft: ExampleDraft) =
-            dsl.insertInto(EXAMPLE).set(EXAMPLE.ID, nextId(EXAMPLE_ID_SEQUENCE)).set(EXAMPLE.NOTE, draft.note)
+            dsl.insertInto(EXAMPLE).set(EXAMPLE.ID, nextIdField(EXAMPLE_ID_SEQUENCE)).set(EXAMPLE.NOTE, draft.note)
                     .set(EXAMPLE.EXAMPLE_, draft.example).set(EXAMPLE.MEANING_ID, meaningId)
 
     private fun updateExample(id: Long, draft: ExampleDraft) =
@@ -313,7 +296,7 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                     .where(EXAMPLE.ID.eq(id))
 
     private fun insertSynonym(meaningId: Long, draft: SynonymDraft) =
-            dsl.insertInto(SYNONYM).set(SYNONYM.ID, nextId(SYNONYM_ID_SEQUENCE)).set(SYNONYM.NOTE, draft.note)
+            dsl.insertInto(SYNONYM).set(SYNONYM.ID, nextIdField(SYNONYM_ID_SEQUENCE)).set(SYNONYM.NOTE, draft.note)
                     .set(SYNONYM.SYNONYM_ID, draft.synonym).set(SYNONYM.MEANING_ID, meaningId)
 
     private fun updateSynonym(id: Long, draft: SynonymDraft) =
@@ -321,164 +304,10 @@ internal class KashubianEntryJooqStore(private val dsl: DSLContext,
                     .where(SYNONYM.ID.eq(id))
 
     private fun insertAntonym(meaningId: Long, draft: AntonymDraft) =
-            dsl.insertInto(ANTONYM).set(ANTONYM.ID, nextId(ANTONYM_ID_SEQUENCE)).set(ANTONYM.NOTE, draft.note)
+            dsl.insertInto(ANTONYM).set(ANTONYM.ID, nextIdField(ANTONYM_ID_SEQUENCE)).set(ANTONYM.NOTE, draft.note)
                     .set(ANTONYM.ANTONYM_ID, draft.antonym).set(ANTONYM.MEANING_ID, meaningId)
 
     private fun updateAntonym(id: Long, draft: AntonymDraft) =
             dsl.update(ANTONYM).set(ANTONYM.NOTE, draft.note).set(ANTONYM.ANTONYM_ID, draft.antonym)
                     .where(ANTONYM.ID.eq(id))
-
-    // --- the questions of the write path ---
-
-    override fun deleteEntryById(entryId: Long) {
-        dsl.deleteFrom(KASHUBIAN_ENTRY).where(KASHUBIAN_ENTRY.ID.eq(entryId)).execute()
-        // the schema's `on delete cascade` removes the meanings, others, sound file below it
-    }
-
-    override fun findSoundFileByEntryId(entryId: Long): SoundFileRecord =
-            dsl.select(SOUND_FILE.KASHUBIAN_ENTRY_ID, SOUND_FILE.FILE_NAME, SOUND_FILE.TYPE, SOUND_FILE.FILE)
-                    .from(SOUND_FILE)
-                    .where(SOUND_FILE.KASHUBIAN_ENTRY_ID.eq(entryId))
-                    .fetchOne {
-                        SoundFileRecord(entryId = it.get(SOUND_FILE.KASHUBIAN_ENTRY_ID),
-                                fileName = it.get(SOUND_FILE.FILE_NAME),
-                                type = it.get(SOUND_FILE.TYPE),
-                                file = it.get(SOUND_FILE.FILE))
-                    }
-                    ?: throw IllegalStateException("no sound file for entry $entryId")
-
-    override fun removeSoundFileByEntryId(entryId: Long) {
-        dsl.deleteFrom(SOUND_FILE).where(SOUND_FILE.KASHUBIAN_ENTRY_ID.eq(entryId)).execute()
-    }
-
-    override fun saveSoundFile(entryId: Long, fileName: String, type: String, file: ByteArray,
-        auditingInformation: AuditingInformation) {
-        dsl.insertInto(SOUND_FILE)
-                .set(SOUND_FILE.ID, entryId)
-                .set(SOUND_FILE.CREATED_AT, auditingInformation.executionTime)
-                .set(SOUND_FILE.CREATED_BY, auditingInformation.userName)
-                .set(SOUND_FILE.FILE_NAME, fileName)
-                .set(SOUND_FILE.TYPE, type)
-                .set(SOUND_FILE.FILE, file)
-                .set(SOUND_FILE.KASHUBIAN_ENTRY_ID, entryId)
-                .onConflict(SOUND_FILE.ID)
-                .doUpdate()
-                .set(SOUND_FILE.CREATED_AT, auditingInformation.executionTime)
-                .set(SOUND_FILE.CREATED_BY, auditingInformation.userName)
-                .set(SOUND_FILE.FILE_NAME, fileName)
-                .set(SOUND_FILE.TYPE, type)
-                .set(SOUND_FILE.FILE, file)
-                .set(SOUND_FILE.KASHUBIAN_ENTRY_ID, entryId)
-                .execute()
-    }
-
-    override fun recordEvent(eventType: String, invokedAt: LocalDateTime, invokedBy: String,
-        payload: ObjectNode?) {
-        dsl.insertInto(EVENT)
-                .set(EVENT.ID, nextId(EVENT_ID_SEQUENCE))
-                .set(EVENT.INVOKED_BY, invokedBy)
-                .set(EVENT.INVOKED_AT, invokedAt)
-                .set(EVENT.EVENT_TYPE, eventType)
-                .set(EVENT.EVENT_, jsonb(payload))
-                .execute()
-    }
-
-    override fun existsEntryById(entryId: Long): Boolean =
-            dsl.fetchExists(dsl.selectOne().from(KASHUBIAN_ENTRY).where(KASHUBIAN_ENTRY.ID.eq(entryId)))
-
-    override fun existsMeaningById(meaningId: Long): Boolean =
-            dsl.fetchExists(dsl.selectOne().from(MEANING).where(MEANING.ID.eq(meaningId)))
-
-    override fun existsFileByEntryId(entryId: Long): Boolean =
-            dsl.fetchExists(dsl.selectOne().from(SOUND_FILE).where(SOUND_FILE.KASHUBIAN_ENTRY_ID.eq(entryId)))
-
-    override fun notExistsEntriesByWord(word: String): Boolean =
-            !dsl.fetchExists(dsl.selectOne().from(KASHUBIAN_ENTRY).where(KASHUBIAN_ENTRY.WORD.eq(word)))
-
-    override fun notExistsEntriesByWordExcludeEntryId(entryId: Long, word: String): Boolean =
-            !dsl.fetchExists(dsl.selectOne().from(KASHUBIAN_ENTRY)
-                    .where(KASHUBIAN_ENTRY.WORD.eq(word).and(KASHUBIAN_ENTRY.ID.ne(entryId))))
-
-    override fun notExistsMeaningByEntryIdAndMeaningId(entryId: Long, meaningId: Long): Boolean =
-            !dsl.fetchExists(dsl.selectOne().from(MEANING)
-                    .where(MEANING.ID.eq(meaningId).and(MEANING.KASHUBIAN_ENTRY_ID.eq(entryId))))
-
-    override fun findMeaningIdsByEntryId(entryId: Long): List<Long> =
-            childIds(MEANING, MEANING.ID, MEANING.KASHUBIAN_ENTRY_ID, entryId)
-
-    override fun findHyponyms(meaningId: Long): List<MeaningHierarchyElement> =
-            readJsonProcedure(meaningId, "find_hyponyms", object : TypeReference<List<MeaningHierarchyElement>>() {})
-
-    override fun findHyperonyms(meaningId: Long): List<MeaningHierarchyElement> =
-            readJsonProcedure(meaningId, "find_hyperonyms", object : TypeReference<List<MeaningHierarchyElement>>() {})
-
-    override fun findBases(entryId: Long): List<EntryHierarchyElement> =
-            readJsonProcedure(entryId, "find_bases", object : TypeReference<List<EntryHierarchyElement>>() {})
-
-    override fun findDerivatives(entryId: Long): List<EntryHierarchyElement> =
-            readJsonProcedure(entryId, "find_derivatives", object : TypeReference<List<EntryHierarchyElement>>() {})
-
-    private fun <T> readJsonProcedure(id: Long, procedureName: String, type: TypeReference<T>): T =
-            // the same read the previous adapter used: the function's json result as text,
-            // deserialized into the view records
-            dsl.fetch("select CAST(j AS text) as j from $procedureName(?) as j", id)
-                    .firstOrNull()?.get("j", String::class.java)
-                    ?.let { objectMapper.readValue(it, type) }
-                    ?: emptySequenceAny()
-
-    @Suppress("UNCHECKED_CAST")
-    private fun <T> emptySequenceAny(): T = emptyList<Any>() as T
-
-    override fun countAllEntries(): Long = dsl.fetchCount(KASHUBIAN_ENTRY).toLong()
-
-    override fun countEvents(): Long = dsl.fetchCount(EVENT).toLong()
-
-    override fun findAllEvents(): List<EventRecord> =
-            dsl.select(EVENT.EVENT_TYPE, EVENT.INVOKED_AT, EVENT.INVOKED_BY, EVENT.EVENT_)
-                    .from(EVENT)
-                    .orderBy(EVENT.ID)
-                    .fetch {
-                        EventRecord(eventType = it.get(EVENT.EVENT_TYPE),
-                                invokedAt = it.get(EVENT.INVOKED_AT),
-                                invokedBy = it.get(EVENT.INVOKED_BY),
-                                payload = objectNode(it.get(EVENT.EVENT_)))
-                    }
-
-    override fun findRandomWordOfTheDay(seed: Double): List<WordOfTheDayRecord> =
-            // The SQL function returns a refcursor; it lives only in the current transaction,
-            // so this must run on the transaction's own connection (DataSourceUtils), not a
-            // fresh one. pgjdbc then hands the cursor back as a java.sql ResultSet object in
-            // the single column of `select * from fn()`.
-            transactionalConnection { connection ->
-                connection.prepareStatement("select * from find_word_of_the_day(?)").use { statement ->
-                    statement.setDouble(1, seed)
-                    statement.executeQuery().use { outer ->
-                        if (!outer.next()) return@transactionalConnection emptyList()
-                        (outer.getObject(1) as? java.sql.ResultSet)?.use { cursor ->
-                            buildList {
-                                while (cursor.next()) {
-                                    add(WordOfTheDayRecord(
-                                            entryId = cursor.getLong("id"),
-                                            word = cursor.getString("word"),
-                                            definition = cursor.getString("definition")))
-                                }
-                            }
-                        } ?: emptyList()
-                    }
-                }
-            }
-
-    private fun <T> transactionalConnection(block: (java.sql.Connection) -> T): T {
-        val connection = DataSourceUtils.getConnection(dataSource)
-        try {
-            return block(connection)
-        } finally {
-            DataSourceUtils.releaseConnection(connection, dataSource)
-        }
-    }
-
-    private fun jsonb(node: ObjectNode?): JSONB? = node?.let { JSONB.valueOf(it.toString()) }
-
-    private fun objectNode(jsonb: JSONB?): ObjectNode? =
-        jsonb?.let { objectMapper.readTree(it.data()) as? ObjectNode }
 }
