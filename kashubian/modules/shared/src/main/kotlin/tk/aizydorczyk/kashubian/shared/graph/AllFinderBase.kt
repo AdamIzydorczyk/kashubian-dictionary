@@ -71,6 +71,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
 
         return selectElements(selectedFields,
                 selectedColumns,
+                pageColumns(selectedFields),
                 selectedJoins,
                 whereJoins,
                 wheres,
@@ -81,8 +82,67 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                 ?: GraphQLPagedModel(pageCount, elementsCount, emptyList())
     }
 
+    /**
+     * The name of the page of a query: a derived table, so it must not read as one of the tables
+     * this finder joins. `<table>_page` is: no table or alias of [GraphQLColumnsAndTables] is named
+     * like one (`meaning_entry`, `other_entry`, … are aliases of another table, never of this one).
+     */
+    private fun pageAlias() = name("${table().name}_page")
+
+    /**
+     * What the page itself selects: which entries it is about, and nothing else.
+     *
+     * A `select distinct … order by … offset ? fetch next ?` may only sort by what it selects, so
+     * the reader's `orderBy:` expressions belong here — including the `length(…)` of a
+     * `LENGTH_ASC` (the same expression [findAll] adds to the outer selection for it). The columns
+     * being *displayed* do not: the page's job is to name the entries of the page, and a column of
+     * a joined collection names them several times (PAGED_JOIN_PLAN.md F2 - a page of ten joined
+     * rows was two words).
+     */
+    private fun pageColumns(selectedFields: List<SelectedField>): List<Field<*>> =
+            (listOf(idFieldWithAlias()) + selectedFields
+                    .filter { it.arguments.containsKey("orderBy") }
+                    .mapNotNull { selected ->
+                        val column = fieldToColumnRelations()[selected.fullyQualifiedName] ?: return@mapNotNull null
+                        when (selected.arguments["orderBy"]) {
+                            // `LENGTH_ASC` sorts by the length of the text, never by the text: the
+                            // text itself would name an entry once per different value of it
+                            "LENGTH_ASC" -> textLengthField(column)
+                            else -> column
+                        }
+                    }).distinct() // `id(orderBy: ASC)` is the id itself: naming it twice would make
+    // the page's own `order by` of that alias ambiguous, which is what the set of outer columns avoids
+
+    /**
+     * The joins the page needs in order to sort: the tables the columns of the reader's `orderBy:`
+     * arguments live in. A criterion brings its own joins; these are for ordering, which happens in
+     * the page, and the page cannot reach outside itself.
+     */
+    private fun joinsForOrdering(selectedFields: List<SelectedField>) =
+            selectedFields.filter { it.arguments.containsKey("orderBy") }
+                    .flatMap { ordered -> ancestorsOf(ordered.fullyQualifiedName).mapNotNull { fieldToJoinRelations()[it] } }
+                    .distinctBy { it.joinTable().name to it.joinCondition().toString() }
+
+    /** `a.b.c` as `["a", "a.b"]`: the paths of the nodes above a selected field. */
+    private fun ancestorsOf(path: String): List<String> = path.split(".").let { parts ->
+        (1 until parts.size).map { depth -> parts.take(depth).joinToString(".") }
+    }
+
+    /**
+     * One page of entries, with the parts the query selected.
+     *
+     * The page is a **joined derived table**, not a test on the id. Asked as
+     * `where "entry"."id" in (select … offset ? rows fetch next ? rows only)`, PostgreSQL joins
+     * every table the selection mentions - the whole `meaning` and `translation` of the dictionary,
+     * for a page of six words - and applies the page as a filter to each of those rows, so it runs
+     * the whole page sub-query once per row: `Filter: (SubPlan 7)`, `loops=44 759`,
+     * `Buffers: shared hit=2 372 233`, 18 490 ms measured. Reached as a join, the same statement is
+     * 1 ms for that page and 43 ms for the whole dictionary, because the page is then ten ids and
+     * everything joined and counted is read for those ten (PAGED_JOIN_PLAN.md F1).
+     */
     private fun selectElements(selectedFields: MutableList<SelectedField>,
                                selectedColumns: MutableSet<SelectFieldOrAsterisk?>,
+                               pageColumns: List<Field<*>>,
                                selectedJoins: List<Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>,
                                whereJoins: List<JoinTableWithCondition>,
                                wheres: List<Condition?>,
@@ -90,30 +150,38 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                                limit: Int,
                                ordersBy: List<SortField<*>>): SelectSeekStepN<Record>? {
         return when (isContainsSelectField(selectedFields)) {
-            true -> dsl.select(selectedColumns)
-                    .from(table())
-                    .apply {
-                        selectedJoins.forEach {
-                            leftJoin(it.joinTable()).on(it.joinCondition())
+            true -> {
+                val alias = pageAlias()
+                val page = selectDistinct(pageColumns)
+                        .from(table())
+                        .apply {
+                            whereJoins.forEach {
+                                leftJoin(it.joinTable).on(it.joinCondition)
+                            }
+                            joinsForOrdering(selectedFields).forEach {
+                                leftJoin(it.joinTable()).on(it.joinCondition())
+                            }
+                            wheres.forEach {
+                                where(it)
+                            }
                         }
-                    }
-                    .where(idField().`in`(
-                            select(field(idFieldWithAlias().name, Long::class.java))
-                                    .from(selectDistinct(selectedColumns)
-                                            .from(table())
-                                            .apply {
-                                                whereJoins.forEach {
-                                                    leftJoin(it.joinTable).on(it.joinCondition)
-                                                }
-                                                wheres.forEach {
-                                                    where(it)
-                                                }
-                                            }
-                                            .orderBy(ordersBy)
-                                            .offset(pageStart)
-                                            .limit(limit).asTable(table()))
-                    )).orderBy(ordersBy + selectedJoins.map { it.third.asc() }) // joined ids keep nested lists in stable id order
-                    .apply { logger.info("Select query: $sql") }
+                        .orderBy(ordersBy)
+                        .offset(pageStart)
+                        .limit(limit)
+                        .asTable(alias)
+
+                dsl.select(selectedColumns)
+                        .from(page)
+                        .join(table()).on(field(alias.append(idFieldWithAlias().name), Long::class.java)
+                                .eq(idField()))
+                        .apply {
+                            selectedJoins.forEach {
+                                leftJoin(it.joinTable()).on(it.joinCondition())
+                            }
+                        }
+                        .orderBy(ordersBy + selectedJoins.map { it.third.asc() }) // joined ids keep nested lists in stable id order
+                        .apply { logger.info("Select query: $sql") }
+            }
 
             false -> null
         }

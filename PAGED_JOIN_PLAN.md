@@ -1,9 +1,15 @@
 # Plan: a paged read that answers — page the entries, then read their parts
 
-> **Status: proposals only, nothing done (2026-12-29).** §0 and §1 are measured, against the
-> production database on adam-server and against the statement the running application actually
-> produces (taken from its own log). The owner chooses between D1–D4; D1 is recommended, and P1–P4
-> below are D1's phases.
+> **Status: D1 chosen by the owner, written and live (2026-12-29).** §0 and §1 are the measurements
+> that led here, against the production database on adam-server and against the statement the running
+> application actually produces (taken from its own log). The page is now a joined derived table in
+> `AllFinderBase.selectElements`: `./gradlew test` green (68 specs, the fully-joined paged query of
+> F5 among them), deployed as the usual jar, and its own §4 gates re-measured against the deployed
+> build — the whole-list page with every sense and all four languages joined answers in **10.9 ms**
+> (`EXPLAIN ANALYZE` of the statement the new finder logs: a `Limit` over an index scan, the joined
+> parts read per page row), 0.09–0.14 s through the API, the panel of `czë` 0.52 s, a Kaszubian
+> search 0.08 s, a translation search 0.15 s. F2 is gone with it: a page of 10 holds **10 words**
+> (`total 35 147`), where M8's page of 10 held 2.
 
 A list of words that also shows what each word *means* is the one read the application cannot
 answer. It is not slow at the edge: a page of six words with their senses costs 18.5 s, a page of ten
@@ -90,8 +96,8 @@ of the page.
 | F1 | The paged `IN (select …)` is planned as a per-row filter over the joined outer rows: `Filter: (SubPlan 7)`, `loops=44 759`, 2 372 233 buffer hits (M1's plan). Every selected one-to-many collection multiplies that outer row count. | P1 |
 | F2 | A page of a query that joins a collection counts *joined rows*, not entries (M8: 10 rows = 2 words), while `countEntriesIfPaginationFieldsExists` counts entries. So a page can be short and its `total` inconsistent with it. | P1 |
 | F3 | The counted columns (`homographTotal`, `wordMeaningsCount`, `meaningsCount`) are correlated subqueries inside the paged `distinct`, so their cost follows the criterion, not the page size: 882 ms for a page of 10 words with them, 58 ms without (M5–M7). | P1 |
-| F4 | Nothing else is at fault. The same statement's page sub-query alone is 5 ms (M9); the same rows read in two steps are 0.6–43 ms (M2, M4); every needed index exists and is used. | — |
-| F5 | `dictionary` has no tests (`find */src/test/*.kt` → 0 files), so a change here is verified by the plans and responses of §4, not by a test suite. | P0 |
+| F4 | Nothing else is at fault. The same statement's page sub-query alone is 5 ms (M9); the same rows reached through the page ids are 1–43 ms (M2, M4); every needed index exists and is used. | — |
+| F5 | What covers this is not a unit test of the finder but the Spock specs of `kashubian/app/src/test` (11 classes, Testcontainers): `graphQL/find_all_entries_all_fields.graphql` is a paged `findAllKashubianEntries` selecting *everything* — `wordForms`, `note`, `base`, `soundFile`, `others`, `meanings` — and `KashubianEntryControllerCRUDTest`, `WordFormsTest` and `HomographsTest` compare the answer it returns. That is the hardest case of the shape changed here, and it is the gate. | P1 |
 | F6 | The frontend is already written for whatever is chosen: it reads words without their parts (`graphql.service.ts: entriesQuery`), reads a word's glosses from the meaning side beside the articles (`SENSE_GLOSSES_QUERY`), and the list rows already render a paired translation when the read carries one. | — |
 
 ## 3. The proposals
@@ -110,7 +116,7 @@ left outer join meaning … left outer join translation …
 order by …
 ```
 
-Measured as M2 and M4: 0.6 ms for the narrow case, 42.6 ms for the whole list, *with* the joined
+Measured as M2 and M4: 1 ms for the narrow case, 42.6 ms for the whole list, *with* the joined
 parts and the counted columns — because the page is now a source of ten ids instead of a test applied
 to 44 759 rows, and the counted columns and joined parts are evaluated for those ten only (F3 goes
 with it: the counted columns move out of the paged `distinct`).
@@ -119,10 +125,13 @@ with it: the counted columns move out of the paged `distinct`).
   the reader's "what this word means beside the word" in every language, M3 and M8, and the 0.9 s the
   plain word list pays for F3.
 * Where: `kashubian/modules/shared/src/main/kotlin/…/graph/AllFinderBase.kt` (`selectElements`, and
-  the columns it puts in the page: ids + order expressions only). No schema change, no GraphQL change,
-  no frontend change: the response shape is exactly what it is now.
+  the columns it puts in the page: ids + order expressions only — `distinct`, because `id(orderBy: ASC)`
+  names the id twice and the page would then order by an ambiguous alias; `joinsForOrdering()` for the
+  tables an order expression needs). No schema change, no GraphQL change, no change to the response
+  shape: what changes is that the joined parts and the counted columns are now affordable beside a page,
+  which is what `dictionary-fe` asks for again.
 * Cost: contained (~30 lines) but shared — it changes the SQL of every paged query in the application.
-  No test net (F5), so the gate is §4. Deploy is the usual one: jar from HEAD,
+  The gate is the specs of F5 run through `./gradlew test` plus §4. Deploy is the usual one: jar from HEAD,
   `backend/build/libs/kashubian-dic.jar`, `docker compose build app && docker compose up -d app`;
   rollback is the previous jar.
 
@@ -174,6 +183,18 @@ says what a word means in the panel under its row (~1–2 s, M10) and on the art
    search too.
 5. `docker logs kas-app` for a full browsing session: no `HikariPool-1` timeout, no statement above
    a second.
+
+**Measured against the deployed build (2026-12-29).** 1 and 2: the statement the new finder logs for
+the unfiltered list, page of 10, `meanings { translation }` joined — `Limit … Parallel Index Scan
+using kashubian_entry_word_homograph_number_unique_index`, the collections read by `Nested Loop
+Left Join … loops=10`, **Execution Time: 10.895 ms**; no `SubPlan` with `loops` above the page size.
+3: the same reads through the API answer in 0.09–0.14 s (whole list), 0.63 s then 0.08 s (`reba`),
+0.52 s (the three articles of `czë` with their senses and glosses), 0.15 s (`ryba` in Polish) —
+the same words, numbers and glosses as before the change, only with the page now holding its
+`limit`. 4: `dictionary-fe` asks for `meanings { translation { … } }` in its list, its field and
+the panel of a word again. One defect the specs found first: a query ordering by `id(orderBy: ASC)`
+put the id into the page twice and PostgreSQL answered `column reference "entry_id" is ambiguous` —
+the page's columns are a set now.
 
 ## 5. How the numbers above were produced
 
