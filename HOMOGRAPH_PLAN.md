@@ -140,6 +140,19 @@ the answer"*. The only thing distinguishing those rows is the suffix.
   `VARIATION_PLAN.md`). The numeral of D1 stays, but it earns its place on the entry page and in the
   admin, where the reader is already inside one article.
 
+  *Correction as applied (2026-12-29, after the owner's first look at the running site):* **what a row
+  counts is what a row offers.** A row whose word has several articles offers articles, so its badge
+  counts articles and says so with a label of its own — `DEFINITIONS_COUNT`, *3 definicje* /
+  *3 definitions*, plural-aware in all five dictionaries. A row whose word has one article offers that
+  article's senses, so it keeps `MEANINGS_COUNT` — *1 znaczenie*. The argument kept its conclusion only
+  by moving the second number where it is true: the senses of the word are not counted at the row
+  (a reader cannot be offered six things from it), they are counted per article inside the panel, and
+  the panel's article rows are shaped like rows of the list — the round plate that opens that article,
+  and its part of speech and its own senses on its right. `wordMeaningsCount` stays in the read model
+  for exactly the cases where it is the number to show: a single-article word, and anywhere a word's
+  senses are listed. The counts in this document (6 for `czë`, 8 for `lewi`) remain the right thing to
+  measure for P3 — they are what the panel and the entry page are built from.
+
 ## 3. Phases
 
 * **P1 — schema and data (`V1_0_17__homograph_number.sql`).** *(done; steps 2–3 became one statement
@@ -236,7 +249,7 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     `note` — both are already in the read model, and the entry page renders them today
     (`entry-page.html:18,75-77`). The only new work is P4.2's meaning anchor, and that is frontend.
 * **P4 — the frontend half** (`../dictionary-fe`, `46a4584`). *(done below except P4.7, which stays
-  optional; 149 unit specs there, and the ones named per phase are its gates.)*
+  optional; 150 unit specs there, and the ones named per phase are its gates.)*
   * **P4.1 one label, one place (F9).** *(done — `shared/headword-label.ts`, and every site named below calls it: the entry page heading,
   see-also/base/hyperonym/synonym/antonym labels, the search list and its last-added chips, the Word of
   the Day card, the admin table and the admin heading. A query that displays a word displays its numbers,
@@ -255,14 +268,18 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     when **the word has more than one article** (`homographTotal > 1`, falling back to the entries of the
     page when a query carries neither): that is when one click could land the reader on an arbitrary
     article. A word with a single article keeps its link, and that article's page *is* the list of the
-    senses its badge counts — which is what leaves those rows untouched, as this phase asks. The badge is
-    `wordMeaningsCount` in both cases.)*
+    senses its badge counts — which is what leaves those rows untouched, as this phase asks. The badge
+    was `wordMeaningsCount` in both cases; a later correction split it — a group row counts the
+    articles it is about to offer (`homographTotal`, labelled *definicje*), a single-article row keeps
+    the senses. See D9.)*
     * Fold by the exact `word`: `search-page.html:187` iterates `filteredResults()`, and folding is one
       step in a pipeline that already filters rows client-side. A word whose senses reached the page
       through several entries renders **one** row.
-    * The badge is `MEANINGS_COUNT` fed by `wordMeaningsCount` — the senses of the **word**: `czë` reads
-      "6 znaczeń" instead of three rows each claiming one, `lewi` reads 8. One rule covers everything: a
-      word with a single entry shows exactly the number it shows today, so 35 007 entries are untouched.
+    * The badge is a count of what the row offers: `MEANINGS_COUNT` fed by the senses of a
+      single-article word — exactly the number such a row shows today, so 35 007 words are untouched —
+      and `DEFINITIONS_COUNT` fed by `homographTotal` for a word with several articles: `czë` reads
+      "3 definicje", the three articles its panel will list, not three rows each claiming one and not a
+      six the row cannot hand over. *That split is the correction above.*
     * The expansion lists those senses, **grouped under the article they belong to**: a header line with
       the part of speech, that entry's `note` under it
       as a remark where one exists, then one line per definition — `mer` offers ADJECTIVE *"Bardzo
@@ -339,7 +356,7 @@ Every phase ends with the whole gate green and is committed:
 `kas-db` container up, since `generateJooq` and `flywayMigrate` need it), every spec in
 `kashubian/app/src/test/groovy` — 63 feature methods at P2, 68 at P3, the five of
 `homograph/HomographsTest` among them — and on the frontend `npx ng build` and `npx ng test`
-(149 specs in 17 files). P2 and P3 were each re-run as a commit, in a worktree at that commit, so
+(150 specs in 17 files). P2 and P3 were each re-run as a commit, in a worktree at that commit, so
 the history builds and tests at every step: the port sources that had been swallowed by the `out/`
 ignore rule (`a3e6fa3`) made that possible, and one of them (`WordOfTheDayRecord`) had to be
 recorded without this plan's two fields for P2 to compile on its own.
@@ -377,12 +394,16 @@ distinct count of entries, which is what `HomographsTest`'s paging spec checks o
 *Run for P4, on 2026-12-29:* `ng build` has no error; the pre-existing `anyComponentStyle` warning on
 `search-page.css` moves from 7.39 kB to 7.99 kB of the 4 kB warning budget (8 kB error budget
 unmet by design — the sense picker's styles live in its own component, which is why the page's file
-grew by 44 lines and not by the picker). `ng test` is 149 green. The byte-identity gate is
+grew by 44 lines and not by the picker). `ng test` is 150 green. The byte-identity gate is
 `entry-page.spec.ts`: an h1 of `czë` article two renders `czë (2)` and a see-also chip to article
 three renders `czë (3)`, both composed from numbers. The folding gates are `search-page.spec.ts`
-(one row for a word held by two articles of three, badge 6 not 3, the picker listing exactly six
-lines under three article headers, the Sychta note only as a remark, a chosen line linking
-`/entries/13531?meaning=43`, a lone word still a pill), `word-of-the-day.spec.ts` (`czë (2)` from a
+(one row for a word held by two articles of three; that row says `3 definitions`, the articles it
+offers, and not the 6 senses it cannot hand over; its panel renders `czë (1)`, `czë (2)` and `czë (3)`
+as plates linking to 18442, 13531 and 13554, each with `particle 2 meanings` / `noun 1 meaning` /
+`conjunction 3 meanings` beside it and six `.sense-line`s under them; the Sychta note only as a remark;
+a chosen line linking `/entries/13531?meaning=43`; a lone word still a plain pill, its badge
+`1 meaning` and never the word for articles), `i18n.service.spec.ts` (the Slavic categories of the new
+label: 1 definicjô / 2 definicje / 5 definicjów, 1 definicja / 2 definicje / 5 definicji), `word-of-the-day.spec.ts` (`czë (2)` from a
 pick that carries the numbers), `admin-entries-page.spec.ts` (three entries, three rows, two of them
 `czë (1)` and `czë (2)`) and `entry-edit-page.spec.ts` (typing `czë` yields a line naming `czë (3)`
 without any field holding a number, and saving is not blocked). The autocomplete gate is the three
