@@ -1,21 +1,19 @@
 package tk.aizydorczyk.kashubian.crud.model.entity
 
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.vladmihalcea.hibernate.type.json.JsonNodeBinaryType
-import org.hibernate.annotations.Type
-import org.hibernate.annotations.TypeDef
+import tools.jackson.databind.node.ObjectNode
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.LocalDateTime
-import javax.persistence.Column
-import javax.persistence.Entity
-import javax.persistence.GeneratedValue
-import javax.persistence.GenerationType
-import javax.persistence.Id
-import javax.persistence.SequenceGenerator
-import javax.persistence.Table
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.SequenceGenerator
+import jakarta.persistence.Table
 
 @Entity
 @Table(name = "event")
-@TypeDef(name = "jsonb", typeClass = JsonNodeBinaryType::class)
 data class Event(
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "event_id_generator")
@@ -26,7 +24,6 @@ data class Event(
     val invokedBy: String,
     val invokedAt: LocalDateTime,
     val eventType: String,
-    @Type(type = "jsonb")
-    @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     val event: ObjectNode?
 )

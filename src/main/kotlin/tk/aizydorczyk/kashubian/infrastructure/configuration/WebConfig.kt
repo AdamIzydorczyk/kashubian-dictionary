@@ -18,8 +18,8 @@ import java.lang.System.currentTimeMillis
 import java.time.Clock
 import java.time.LocalDateTime.now
 import java.util.function.Supplier
-import javax.servlet.http.HttpServletRequest
-import javax.servlet.http.HttpServletResponse
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 
 
 @Configuration
@@ -39,7 +39,7 @@ class WebConfig(val clockProvider: Supplier<Clock>) : WebMvcConfigurer {
         val logger: Logger = LoggerFactory.getLogger(javaClass.simpleName)
 
         override fun preHandle(request: HttpServletRequest, response: HttpServletResponse, handler: Any): Boolean {
-            val currentUser = SecurityContextHolder.getContext().authentication.principal
+            val currentUser = SecurityContextHolder.getContext()?.authentication?.principal
 
             logger.debug("${request.method} ${request.requestURL} called by $currentUser")
 
@@ -56,7 +56,7 @@ class WebConfig(val clockProvider: Supplier<Clock>) : WebMvcConfigurer {
             val startTime = request.getAttribute(START_TIME) as Long
             val executionTime = currentTimeMillis() - startTime
 
-            val currentUserName = SecurityContextHolder.getContext().authentication.name
+            val currentUserName = SecurityContextHolder.getContext()?.authentication?.name
 
             logger.info("${request.method} ${request.requestURL} executed in $executionTime ms by $currentUserName")
 
@@ -69,7 +69,7 @@ class WebConfig(val clockProvider: Supplier<Clock>) : WebMvcConfigurer {
             val startTime = request.getAttribute(START_TIME) as Long
             val executionTime = currentTimeMillis() - startTime
 
-            val currentUserName = SecurityContextHolder.getContext().authentication.name
+            val currentUserName = SecurityContextHolder.getContext()?.authentication?.name
 
             logger.info("${request.method} ${request.requestURL} executed in $executionTime ms by $currentUserName")
 

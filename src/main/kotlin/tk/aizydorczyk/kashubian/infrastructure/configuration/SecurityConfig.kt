@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
@@ -12,7 +12,7 @@ import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetailsService
 import org.springframework.security.provisioning.InMemoryUserDetailsManager
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.access.channel.ChannelProcessingFilter
+import org.springframework.security.web.context.SecurityContextHolderFilter
 import org.springframework.stereotype.Component
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
@@ -20,14 +20,14 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import org.springframework.web.filter.OncePerRequestFilter
 import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.FILE_PATH
 import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.KASHUBIAN_ENTRY_PATH
-import javax.servlet.FilterChain
-import javax.servlet.http.HttpServletRequest
-import javax.servlet.http.HttpServletResponse
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
 
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(prePostEnabled = true)
+@EnableMethodSecurity
 class SecurityConfig(private val corsFilter: CorsFilter) {
 
     @Value("\${auth.credentials}")
@@ -35,20 +35,21 @@ class SecurityConfig(private val corsFilter: CorsFilter) {
 
     @Bean
     fun filterChain(httpSecurity: HttpSecurity): SecurityFilterChain {
-        return httpSecurity.also {
-            it.addFilterBefore(corsFilter, ChannelProcessingFilter::class.java)
-                .antMatcher("/**")
-                .csrf().disable()
-                .cors()
-                .configurationSource(corsConfig())
-                .disable()
-                .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-                .and()
-                .authorizeRequests()
-                .antMatchers(HttpMethod.POST, "/email",)
-                .permitAll()
-                .antMatchers(HttpMethod.GET, "/",
+        // Spring Security 7 removed the old fluent chain (authorizeRequests/antMatchers)
+        // and ChannelProcessingFilter; the CorsFilter anchors to SecurityContextHolderFilter,
+        // keeping it first in the chain as before.
+        httpSecurity
+            .addFilterBefore(corsFilter, SecurityContextHolderFilter::class.java)
+            .csrf { csrf -> csrf.disable() }
+            .cors { cors -> cors.configurationSource(corsConfig()) }
+            .sessionManagement { session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            }
+            .authorizeHttpRequests { auth ->
+                auth
+                    .requestMatchers(
+                        HttpMethod.GET,
+                        "/",
                         "/actuator/health",
                         "/swagger-ui.html",
                         "/swagger-ui/**",
@@ -58,19 +59,15 @@ class SecurityConfig(private val corsFilter: CorsFilter) {
                         "/favicon.ico",
                         "/graphql",
                         "/custom-query/**",
-                        "$KASHUBIAN_ENTRY_PATH$FILE_PATH")
-                .permitAll()
-                .antMatchers(HttpMethod.POST, "/graphql")
-                .permitAll()
-                .antMatchers(HttpMethod.OPTIONS, "/**")
-                .permitAll()
-                .anyRequest()
-                .authenticated()
-                .and()
-                .formLogin()
-                .disable()
-                .httpBasic()
-        }.build()
+                        "$KASHUBIAN_ENTRY_PATH$FILE_PATH"
+                    ).permitAll()
+                    .requestMatchers(HttpMethod.POST, "/graphql").permitAll()
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                    .anyRequest().authenticated()
+            }
+            .formLogin { form -> form.disable() }
+            .httpBasic { }
+        return httpSecurity.build()
     }
 
     private fun corsConfig(): CorsConfigurationSource {

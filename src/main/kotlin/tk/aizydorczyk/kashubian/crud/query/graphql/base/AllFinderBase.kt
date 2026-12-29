@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.query.graphql.base
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 import graphql.schema.SelectedField
 import org.jooq.Condition
 import org.jooq.DSLContext
@@ -112,7 +112,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                                             .orderBy(ordersBy)
                                             .offset(pageStart)
                                             .limit(limit).asTable(table()))
-                    )).orderBy(ordersBy)
+                    )).orderBy(ordersBy + selectedJoins.map { it.third.asc() }) // joined ids keep nested lists in stable id order
                     .apply { logger.info("Select query: $sql") }
 
             false -> null

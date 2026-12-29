@@ -1,8 +1,8 @@
 package tk.aizydorczyk.kashubian.crud.model.mapper
 
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ArrayNode
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import org.jooq.Record
 import org.jooq.Result
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.AntonymGraphQL

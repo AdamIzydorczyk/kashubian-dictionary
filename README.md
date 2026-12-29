@@ -7,10 +7,10 @@ storage on PostgreSQL. Frontend lives in
 
 ## Stack
 
-- Kotlin, Spring Boot 2.7, Gradle (JDK 17)
+- Kotlin, Spring Boot 4.2 (modular starters), Gradle 9.9 (JDK 25 toolchain)
 - GraphQL (`/graphql`, schema in `src/main/resources/graphql/`)
 - Spring Data JPA + jOOQ, Flyway migrations (`src/main/resources/db/migration`)
-- PostgreSQL 14 (`docker-compose.yml`, port 5555)
+- PostgreSQL 18 (`docker-compose.yml`, port 5555)
 - Event sourcing: every create/update/delete is stored in the `event` table and
   can be replayed on startup (`DataInitializer.recreateDataFromEvents`)
 
@@ -25,6 +25,9 @@ export DB_USER=kas DB_PASSWORD=kas
 
 - No `MAIL_*` variables any more: the mail starter and the `/email` endpoint were
   dead code and were removed in refactor P1.
+- The dev DB image moved to `postgres:18.6-alpine` (refactor P2). A Postgres major
+  can't boot an older data directory, so recreate the volume once — the app
+  self-seeds anyway: `docker compose down -v && docker compose up -d`.
 - Admin credentials: `AUTH_CREDENTIALS=user;pass;ROLE`, default `admin;admin;ADMIN`.
 - Swagger UI at `/swagger-ui.html`, actuator under `/actuator`.
 
@@ -41,15 +44,11 @@ On an empty database the app seeds itself (see below).
   source set. Point `DB_URL` at any schema (the dev one or a scratch one) — the
   task only migrates and reads metadata.
 - The Spock specs (`BaseTest` via `TestConfig.Initializer`) start their own
-  `postgres:14.5` container with Testcontainers, so a working Docker daemon is
-  required. Testcontainers 1.x always speaks the Docker API as version 1.32,
-  which Docker Engine 28 and newer reject ("client version 1.32 is too old.
-  Minimum supported API version is 1.40") — then every spec dies with
-  "Could not find a valid Docker environment". `build.gradle.kts` therefore sets
-  the `api.version` system property to 1.40 for test JVMs; that version is
-  accepted by every Engine from 20.10 to 29.
+  `postgres:18.6-alpine` container with Testcontainers 2, so a working Docker
+  daemon is required. (Testcontainers 1.x's `api.version=1.40` Docker-API
+  workaround is gone — 2.x speaks the modern Engine API natively.)
 - CI (`.github/workflows/github-ci.yml`) runs `clean test` and `bootJar` against a
-  throwaway `postgres:14.5` service container, so a build never touches the
+  throwaway `postgres:18.6-alpine` service container, so a build never touches the
   production database; the Docker image is pushed to ghcr.io afterwards.
 
 ## Development seed data

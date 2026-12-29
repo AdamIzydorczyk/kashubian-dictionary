@@ -4,8 +4,8 @@ import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IS
 import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.LENGTH_150_EXCEED
 import tk.aizydorczyk.kashubian.crud.validator.OnCreate
 import tk.aizydorczyk.kashubian.crud.validator.OnUpdate
-import javax.validation.constraints.NotNull
-import javax.validation.constraints.Size
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 
 data class ExampleDto(
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])

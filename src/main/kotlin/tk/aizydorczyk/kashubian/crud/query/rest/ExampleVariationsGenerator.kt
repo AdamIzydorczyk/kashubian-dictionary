@@ -1,7 +1,7 @@
 package tk.aizydorczyk.kashubian.crud.query.rest
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import org.jeasy.random.EasyRandom
 import org.springframework.stereotype.Component
 import tk.aizydorczyk.kashubian.crud.model.json.AdjectivePronounVariation

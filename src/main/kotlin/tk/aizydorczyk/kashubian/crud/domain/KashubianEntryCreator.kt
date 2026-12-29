@@ -4,7 +4,7 @@ import tk.aizydorczyk.kashubian.crud.extension.normalize
 import tk.aizydorczyk.kashubian.crud.model.entity.ChildEntity
 import tk.aizydorczyk.kashubian.crud.model.entity.KashubianEntry
 import tk.aizydorczyk.kashubian.infrastructure.AuditingInformation
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 class KashubianEntryCreator(val entityManager: EntityManager) {
 

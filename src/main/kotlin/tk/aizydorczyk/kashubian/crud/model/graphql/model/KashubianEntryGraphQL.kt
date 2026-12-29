@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.model.graphql.model
 
-import com.fasterxml.jackson.databind.JsonNode
+import tools.jackson.databind.JsonNode
 
 
 data class KashubianEntryGraphQL(

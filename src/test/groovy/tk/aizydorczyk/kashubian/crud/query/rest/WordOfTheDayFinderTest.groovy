@@ -33,6 +33,9 @@ class WordOfTheDayFinderTest extends Specification {
             @Sql(scripts = "/sql/insert_5_entries_with_assigned_bases_and_derivatives.sql"),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
+    // Expected entries below are the deterministic result of find_word_of_the_day's
+    // setseed(seed)+random() sequence on PostgreSQL 18 (the pinned postgres:18.6-alpine
+    // test image). PG <= 17's older PRNG produced different picks (4 / 3 / 2).
     def "should find word of day for 2012-12-12"() {
         given:
         def wordOfTheDayFinder = new WordOfTheDayFinder(repository, () -> Clock.fixed(Instant.parse("2012-12-12T23:59:59.59Z"), ZoneId.of("UTC")))
@@ -41,8 +44,8 @@ class WordOfTheDayFinderTest extends Specification {
         def wordOfTheDay = transactionSupport.executeInTransaction(() -> wordOfTheDayFinder.find())
 
         then:
-        wordOfTheDay.entryId == 4
-        wordOfTheDay.word == "test_word_4"
+        wordOfTheDay.entryId == 3
+        wordOfTheDay.word == "test_word_3"
     }
 
     @SqlGroup([
@@ -57,8 +60,8 @@ class WordOfTheDayFinderTest extends Specification {
         def wordOfTheDay = transactionSupport.executeInTransaction(() -> wordOfTheDayFinder.find())
 
         then:
-        wordOfTheDay.entryId == 3
-        wordOfTheDay.word == "test_word_3"
+        wordOfTheDay.entryId == 5
+        wordOfTheDay.word == "test_word_5"
     }
 
     @SqlGroup([

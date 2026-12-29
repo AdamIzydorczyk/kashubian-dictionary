@@ -1,8 +1,8 @@
 package tk.aizydorczyk.kashubian.crud.validator
 
-import com.fasterxml.jackson.databind.JsonMappingException
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.DatabindException
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
@@ -44,10 +44,10 @@ import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IN
 import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.INCORRECT_NUMERAL_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.INCORRECT_VERB_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.VARIATION_IS_NOT_NULL
-import javax.validation.Constraint
-import javax.validation.ConstraintValidator
-import javax.validation.ConstraintValidatorContext
-import javax.validation.Payload
+import jakarta.validation.Constraint
+import jakarta.validation.ConstraintValidator
+import jakarta.validation.ConstraintValidatorContext
+import jakarta.validation.Payload
 import kotlin.annotation.AnnotationRetention.RUNTIME
 import kotlin.annotation.AnnotationTarget.CLASS
 import kotlin.reflect.KClass
@@ -148,7 +148,7 @@ class CorrectVariationJsonFormatByPartOfSpeechSubTypeValidator :
             try {
                 objectMapper.treeToValue(it, jsonModelType)
                 true
-            } catch (ex: JsonMappingException) {
+            } catch (ex: DatabindException) {
                 context.buildConstraintViolationWithTemplate(message)
                     .addConstraintViolation()
                 false

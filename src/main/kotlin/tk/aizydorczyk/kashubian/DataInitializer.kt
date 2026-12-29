@@ -1,13 +1,12 @@
 package tk.aizydorczyk.kashubian
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.node.ObjectNode
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.boot.context.properties.ConstructorBinding
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
@@ -248,7 +247,7 @@ data class SeedRelated(val word: String, val note: String? = null)
  */
 data class SeedSound(val file: String, val type: String, val generated: Boolean = false)
 
-@ConstructorBinding
+// single constructor -> constructor binding is implicit since Boot 3, @ConstructorBinding not needed
 @ConfigurationProperties(prefix = "initializer")
 data class RandomDataInitializerProperties(
     val size: Int,

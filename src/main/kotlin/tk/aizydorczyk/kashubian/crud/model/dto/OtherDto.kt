@@ -5,12 +5,12 @@ import tk.aizydorczyk.kashubian.crud.validator.EntryExists
 import tk.aizydorczyk.kashubian.crud.validator.NotUpdatedEntry
 import tk.aizydorczyk.kashubian.crud.validator.OnCreate
 import tk.aizydorczyk.kashubian.crud.validator.OnUpdate
-import javax.validation.constraints.NotNull
+import jakarta.validation.constraints.NotNull
 
 data class OtherDto(
     @field:EntryExists(groups = [OnCreate::class, OnUpdate::class])
     @field:NotUpdatedEntry(groups = [OnUpdate::class])
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
-    val entryId: Long,
+    val entryId: Long = 0,
     val note: String?
 )

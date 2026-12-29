@@ -31,23 +31,23 @@ into one unreviewable commit.
 |---|---|---|---|
 | Gradle wrapper | 7.5 | **9.9.x** (contra: 9.9.0) | |
 | JDK toolchain | 17 | **25** (newest LTS — decided 2026-12-29, §D2) | contra-be pins 21; it can be raised to 25 later, the projects need not match here |
-| Spring Boot | 2.7.4 | **4.2.1** via 3.5.16 as hop | 4.0.11 goes EOL 2026-12-31; contra pins 4.1.2 (supported to 2027-07) — choose 4.2.1 and offer to realign contra later |
+| Spring Boot | 2.7.4 | **4.2.1** in one hop | 4.0.11 goes EOL 2026-12-31; contra pins 4.1.2 (supported to 2027-07) — choose 4.2.1 and offer to realign contra later |
 | Kotlin (jvm/spring/jpa/allopen plugins) | 1.6.21 | **2.5.0** (latest stable; contra pins 2.4.21) | kapt for MapStruct stays for now; KSP is a later option |
 | `io.spring.dependency-management` | 1.0.13 | **dropped** | replaced by version catalog + `spring-boot-dependencies` BOM, exactly like contra's `libs.versions.toml` |
 | Flyway (plugin + core) | 8.5.13 **and 9.2.0 duplicated** | Boot-managed **13.x** + `flyway-database-postgresql` + `spring-boot-starter-flyway` | delete the duplicate `flyway-core` lines; keep the Flyway Gradle plugin (newest) because `generateJooq` depends on `flywayMigrate` |
 | nu.studer.jooq plugin | 7.1.1 | **10.2.1** | |
 | jOOQ | 3.17.3 | **3.21.10** (OSS edition) | codegen config moves to the `:persistence:impl` module in phase P5 |
 | springdoc | `springdoc-openapi-ui` 1.6.11 | **`springdoc-openapi-starter-webmvc-ui` 3.3.1** | coordinates changed in Boot 3 (2.x), then 3.x for Boot 4; `/swagger-ui.html` path check in CI smoke |
-| spring-boot-admin (client/server/ui) | 2.7.4 | **4.2.0** | or drop entirely — decision §D4 |
+| spring-boot-admin (client/server/ui) | 2.7.4 | **dropped** | **decided §D4: delete** — self-monitoring admin server, only consumer of `ADMIN_*` env vars; also removes the `AdminServerModule` Jackson-3 risk |
 | `com.vladmihalcea:hibernate-types-4` | 2.18.0 | **dropped** | Hibernate 6+/7 has native `@JdbcTypeCode(SqlTypes.JSON)`; only `Event.kt` uses `JsonNodeBinaryType` |
 | MapStruct | 1.5.2 (+kapt) | **1.7.0** | or hand-write the 3 mappers (contra-style) — decision §D5 |
 | graphql-java-extended-scalars | 18.1 | newest release matching the Boot-managed graphql-java | only `GraphQLConfig.kt` uses `ExtendedScalars.Json`/`ObjectScalar`; verify against Boot 4's graphql-java |
 | `jackson-module-kotlin` | com.fasterxml (BOM) | **`tools.jackson.module:jackson-module-kotlin`** | Boot 4 = Jackson 3 (`tools.jackson`), as contra already uses |
 | PostgreSQL JDBC | 42.5.0 | BOM-managed (42.7.x) | remove the explicit pin |
 | `org.yaml:snakeyaml` 1.28 pin | pinned ancient | pin removed | let the BOM manage it |
-| Spock | 2.0-M2-groovy-3.0 (!) | **2.5-groovy-4.0** (`spock-core` + `spock-spring`) | stable release; Groovy 5/6 flavors exist, 4.0 flavor is the safe one |
-| Groovy | `org.codehaus.groovy:groovy-all` 3.0.13 | **`org.apache.groovy:groovy` 4.0.x** (4.0.34) | codehaus coordinates are dead |
-| Testcontainers | 1.20.6 (core/spock/postgresql) | **2.0.5** — new coordinates `org.testcontainers:testcontainers-{postgresql,junit-jupiter}` + **`org.springframework.boot:spring-boot-testcontainers`** | **removes the `api.version=1.40` workaround** (TC2 speaks the modern Docker API); no `testcontainers-spock` artifact in 2.x — BaseTest already manages its own `@Shared static` container, keep that |
+| Spock | 2.0-M2-groovy-3.0 (!) | **2.5-groovy-5.0** (`spock-core` + `spock-spring`) | stable release; the groovy-5.0 flavor is required because Gradle 9.9's groovy plugin puts Groovy 5.1.4 on the classpath (Spock's AST transform refuses a mismatched flavor) |
+| Groovy | `org.codehaus.groovy:groovy-all` 3.0.13 | **`org.apache.groovy:groovy-all` 5.1.4** | codehaus coordinates are dead; the version must equal the Gradle-managed Groovy |
+| Testcontainers | 1.20.6 (core/spock/postgresql) | **2.0.5** — new coordinates `org.testcontainers:testcontainers` + `org.testcontainers:testcontainers-postgresql` | **removes the `api.version=1.40` workaround** (TC2 speaks the modern Docker API); no `testcontainers-spock` artifact in 2.x — BaseTest already manages its own `@Shared static` container, keep that (no `spring-boot-testcontainers` needed while TestConfig wires it by hand) |
 | `com.github.javafaker:javafaker` | present | **removed** | unused |
 | `org.jeasy:easy-random-core` | present | **kept** | still in use: `ExampleVariationsGenerator` (GET `/custom-query/variation-example`) builds sample paradigms with it — only its *seeding* use is gone |
 | `spring-boot-starter-mail` + `crud/email/*` | present, dummy `MAIL_*` env required | **removed** | nothing sends mail; deleting kills the `MAIL_*` placeholder ritual entirely |
@@ -160,47 +160,97 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
   javafaker, the snakeyaml pin; delete `crud/email` + `spring-boot-starter-mail` and every
   `MAIL_*` reference (README, CI, plan to re-run). Acceptance: same tests green with fewer
   deps.
-* **P2 — hop 2.7 → 3.5.16 + JDK 25.** `javax→jakarta`, springdoc 1→2, Spock
-  2.4-groovy-4.0 + `org.apache.groovy`, Kotlin 2.4.x, Gradle 8.14.x, Flyway 10.x +
-  `flyway-database-postgresql`, MapStruct 1.6.x, Boot Admin 3.x, jOOQ 3.19+. Dockerfile +
-  CI to JDK 25 (Temurin 25; Boot 3.5 is officially tested up to Java 24 — if Hibernate or
-  ByteBuddy misbehave on 25 in this hop, keep P2 on 21 and make 25 final at P3, which
-  officially supports it). This is the biggest compile-fix phase; keep it isolated.
-* **P3 — hop 3.5 → 4.2.1 + Gradle 9.9.** Modular starters (`spring-boot-starter-webmvc`,
-  `spring-boot-starter-flyway`, `*-test` starters), Jackson 3 `tools.jackson`, springdoc 3.3.1,
-  Boot Admin 4.2.0, Testcontainers 2.0.5 + `spring-boot-testcontainers` (delete the
-  `api.version=1.40` hack and the 1.x coordinates), jOOQ 3.21.10 + nu.studer 10.2.1,
-  drop `hibernate-types-4` → `@JdbcTypeCode(SqlTypes.JSON)`, Kotlin 2.5.0. Postgres images →
-  `postgres:18.6-alpine` in compose, CI and tests from the single catalog key.
-* **P4 — module skeleton.** Create `kashubian/…` tree, empty sources, settings includes with
+* **P2 — straight to latest, one hop (user decision 2026-12-29: "use latest versions at
+  all" — the 3.5.16 intermediate hop was skipped).** Boot 2.7.4 → **4.2.1** (BOM via
+  `platform()` — the `io.spring.dependency-management` plugin is gone), Gradle 9.9.0,
+  JDK 25 toolchain + `system.properties`/Dockerfile/CI, Kotlin 2.5.0,
+  `javax→jakarta` (sed), Security 6→7 DSL (`EnableMethodSecurity`,
+  `authorizeHttpRequests`/`requestMatchers`), Jackson 2→3 (`tools.jackson.*`,
+  `JsonMapper.builder()`, jsr310 module dropped), spring-boot-admin **deleted** (§D4:
+  `@EnableAdminServer`, three starters, `AdminServerModule`, all `spring.boot.admin.*`
+  and `ADMIN_*` config), modular starters
+  (`spring-boot-starter-webmvc`, `spring-boot-starter-flyway` + `flyway-database-postgresql`),
+  springdoc 3.3.1, Boot Admin 4.2.0, Testcontainers 2.0.5 with the new
+  `testcontainers-postgresql` coordinates (the `api.version=1.40` hack and the
+  `testcontainers-spock`/shaded-Guava uses deleted), jOOQ 3.21.10 + nu.studer 10.2.1,
+  Flyway plugin 13.15.0 (single version now), `hibernate-types-4` dropped for
+  `@JdbcTypeCode(SqlTypes.JSON)`, Spock 2.5-groovy-5.0 + `org.apache.groovy` 5.1.4 (must
+  match the Gradle-managed Groovy),
+  <!-- P2 execution notes (behavior captured, verified against the old suite): -->
+  - Boot 4 moved `@EntityScan` → `org.springframework.boot.persistence.autoconfigure`;
+    removed the redundant naming-strategy properties (their old class paths are gone; the
+    defaults are identical);
+  - Jackson 3: `JsonMappingException`→`DatabindException`; the custom mapper bean must be
+    typed `JsonMapper` (Boot's `jacksonJsonMapper` autoconfig only backs off to that type —
+    typed as `ObjectMapper` it became a second `@Primary` bean);
+  - Jackson 3's Kotlin module treats non-null constructor params without defaults as
+    required creator properties → added Jackson-2-equivalent defaults (`priority = false`,
+    `entryId/meaningId = 0`) to `KashubianEntryDto/OtherDto/AntonymDto/SynonymDto`;
+  - Spring 7: `@LazyCollection` gone (→ `@OneToMany(fetch = EAGER)`), `ChannelProcessingFilter`
+    gone (CorsFilter anchors to `SecurityContextHolderFilter`), `@AutoConfigureMockMvc` moved
+    to `spring-boot-starter-webmvc-test`, `SecurityContext.authentication` null-annotated,
+    and the `ViolationFieldError`/`ViolationObjectError` classes `ControllerExceptionHandler`
+    grouped by are gone → split `allErrors` by `FieldError`/`ObjectError` type instead;
+  - `spring.mvc.pathmatch.matching-strategy=ANT_PATH_MATCHER` removed (Framework 7 has only
+    PATH_PATTERN_PARSER; all patterns here are PathPattern-compatible);
+  - validators: `URI_TEMPLATE_VARIABLES_ATTRIBUTE` cast relaxed `LinkedHashMap`→`Map` (Spring
+    6+ hands out an unmodifiable map — `HV000028`);
+  - `findRandomWordOfTheDay`: Hibernate 7 no longer elides the REF_CURSOR registration for
+    PG refcursor functions → replaced with the equivalent
+    `select * from find_word_of_the_day(:seed) as j(...)` native query;
+  - MapStruct/kapt dropped (see D5): the generated `KashubianEntryMapperImpl` lost all
+    constructor-only `val` properties; mapper is hand-written now;
+  - Spring GraphQL no longer dispatches async (Framework 7 removed async request types) →
+    the CRUD/SoundFile specs perform `/graphql` directly, `asyncDispatch(...)` removed;
+  - pgjdbc hands a `refcursor` back as a `java.sql.ResultSet` value in the single row of a
+    one-column native query → `findRandomWordOfTheDay` casts and reads it directly;
+  - jOOQ's `DefaultConverterProvider` picks the Jackson 2 converter whenever
+    `com.fasterxml.jackson.databind` is on the classpath (then fails to map jsonb into
+    `tools.jackson` nodes); Jackson 2 had no other business being on the test classpath —
+    it leaked via `groovy-all → groovy-yaml`, now excluded;
+  - GraphQL finders now append every joined id column to `ORDER BY` — the nested
+    collection order was previously whatever the join plan produced (old PG/jOOQ chose
+    DESC for meanings); id ASC is now deterministic and matches what the specs describe;
+  - `WordOfTheDayFinderTest` expectations re-pinned to PG 18's `setseed()+random()`
+    picks (3 / 5 / 2) — PostgreSQL changed its PRNG; values are deterministic for the
+    pinned `postgres:18.6-alpine` test image.
+  MapStruct 1.7.0, Postgres images → `postgres:18.6-alpine` in CI and tests.
+* **P3 — module skeleton.** Create `kashubian/…` tree, empty sources, settings includes with
   the architecture comment, per-module `build.gradle.kts` with the edge list; app boots with
   the old code still in one legacy source set (temporarily included).
-* **P5 — move by slice (additive).** shared → config → infrastructure → persistence (incl.
+* **P4 — move by slice (additive).** shared → config → infrastructure → persistence (incl.
   jooq/flyway plugin configs and migration resources) → entry out/impl. GraphQL schema slices
   move to module resources and app merges them via `spring.graphql.schema.locations`. After
   each slice: its tests are green at the new place; the old copy is deleted in the same
   commit only when nothing references it.
-* **P6 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
+* **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring
   annotations).
-* **P7 — docs and skills.** README (stack, running, tests sections — Testcontainers/
+* **P6 — docs and skills.** README (stack, running, tests sections — Testcontainers/
   `api.version` section becomes history), the settings-include comment, and update the local
   `.opencode/skills/kashubian-*` skills to the new paths; delete this plan or mark it done.
 
-## 5. Decisions to make before starting (defaults are the contra-be answer)
+## 5. Decisions (defaults are the contra-be answer; statuses updated as phases run)
 
 * **D1 — Boot target**: 4.2.1 (newest) vs 4.1.2 (what contra-be pins, longer support window
-  in its config). Default: 4.2.1, realign contra later.
+  in its config). **Decided 2026-12-29: 4.2.1**, realign contra later.
 * **D2 — JDK**: **decided 2026-12-29: 25** (newest LTS; contra-be's 21 may be raised to match
-  later). Install a Temurin 25 alongside the existing 17/21 before P2 starts.
+  later). Temurin 25 installed at `~/tools/jdk-25`; `~/.gradle/gradle.properties` points
+  Gradle at it, `org.gradle.java.installations.paths` also exposes the 17 kept for the
+  pre-upgrade build.
 * **D3 — validators**: keep the 17 Bean-Validation annotations (zero behaviour risk) vs
   convert to plain `BusinessRuleViolation` checks like contra. Default: keep for now, convert
   in a later decision log.
-* **D4 — spring-boot-admin**: bump to 4.2.0 or delete client+server+ui (a hobby deployment
-  watching itself). Default: delete — it is the only consumer of `ADMIN_*` env vars.
-* **D5 — MapStruct**: bump to 1.7.0 vs hand-write 3 mappers (kills kapt). Default: bump now,
-  hand-write in a later phase.
+* **D4 — spring-boot-admin**: **decided 2026-12-29: deleted** in P2 — client+server+ui,
+  `@EnableAdminServer`, `AdminServerModule` and every `spring.boot.admin.*`/`ADMIN_*`
+  property are gone.
+* **D5 — MapStruct**: **decided during P2 (2026-12-29): hand-written, MapStruct + kapt
+  dropped.** Kotlin 2.x kapt stubs expose the kotlin-jpa no-arg constructor, and MapStruct
+  1.7's generated mapper instantiates entities through it + setters, silently dropping every
+  constructor-only `val` (`unmappedTargetPolicy = IGNORE` hid the damage). The plan's
+  "hand-write the 3 mappers" option was pulled forward: `KashubianEntryMapper` is now plain
+  Kotlin; no annotation processors remain in the build.
 * **D6 — Jetty**: keep the Jetty starter vs default Tomcat. Default: keep.
 * **D7 — Spock**: 2.5-groovy-4.0 (keep all specs) vs migrate to JUnit/kotlin-test like
   contra-be. Default: keep Spock — the specs are a real asset.

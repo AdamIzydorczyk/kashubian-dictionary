@@ -9,7 +9,6 @@ import spock.lang.Specification
 
 import static java.nio.charset.StandardCharsets.UTF_8
 import static org.springframework.http.MediaType.APPLICATION_JSON
-import static org.testcontainers.shaded.com.google.common.io.Resources.toString
 
 class BaseTest extends Specification {
 
@@ -19,8 +18,9 @@ class BaseTest extends Specification {
     def authToken = "Basic YWRtaW46YWRtaW4="
 
     protected String asJsonString(String fileName) {
+        // (was Testcontainers' shaded Guava Resources.toString - Testcontainers 2 dropped it)
         def resource = new ClassPathResource(fileName)
-        return toString(resource.getURL(), UTF_8)
+        return resource.inputStream.getText(UTF_8.name())
     }
 
     protected String asJsonQueryString(String fileName) {

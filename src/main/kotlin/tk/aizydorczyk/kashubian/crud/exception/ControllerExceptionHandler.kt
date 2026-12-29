@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.multipart.MaxUploadSizeExceededException
 import tk.aizydorczyk.kashubian.crud.model.dto.ValidationErrorDto
 import javax.naming.SizeLimitExceededException
-import javax.validation.ConstraintViolationException
+import jakarta.validation.ConstraintViolationException
 
 @RestControllerAdvice
 class ControllerExceptionHandler {
@@ -22,13 +22,13 @@ class ControllerExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidationExceptions(
         ex: MethodArgumentNotValidException): ValidationErrorDto {
-        val groupedErrors = ex.bindingResult.allErrors
-            .groupBy { it.javaClass.simpleName }
-        val objectErrors = groupedErrors["ViolationObjectError"].orEmpty()
-            .map { it as ObjectError }
+        // Spring 7 dropped the ViolationFieldError/ViolationObjectError impl classes that
+        // grouping by simple name used to key on; split by type instead (FieldError extends
+        // ObjectError, so the global-error branch must exclude it).
+        val allErrors = ex.bindingResult.allErrors
+        val objectErrors = allErrors.filter { it is ObjectError && it !is FieldError }
             .map { mapOf("message" to it.defaultMessage.toString(), "name" to it.objectName) }
-        val fieldErrors = groupedErrors["ViolationFieldError"].orEmpty()
-            .map { it as FieldError }
+        val fieldErrors = allErrors.filterIsInstance<FieldError>()
             .map { mapOf("message" to it.defaultMessage.toString(), "name" to it.field) }
         val errorDto = ValidationErrorDto(
                 objectErrors = objectErrors.toSortedSet(compareBy { it.hashCode() }),

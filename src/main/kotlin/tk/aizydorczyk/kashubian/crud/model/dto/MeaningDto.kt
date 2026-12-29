@@ -6,8 +6,8 @@ import tk.aizydorczyk.kashubian.crud.validator.NotInUpdatedEntryMeaningsHyponims
 import tk.aizydorczyk.kashubian.crud.validator.NotMeaningOfUpdatedEntry
 import tk.aizydorczyk.kashubian.crud.validator.OnCreate
 import tk.aizydorczyk.kashubian.crud.validator.OnUpdate
-import javax.validation.Valid
-import javax.validation.constraints.NotNull
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotNull
 
 data class MeaningDto(
     @field:Valid

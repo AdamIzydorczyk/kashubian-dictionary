@@ -1,16 +1,15 @@
 package tk.aizydorczyk.kashubian.crud.model.entity
 
-import org.hibernate.annotations.LazyCollection
-import org.hibernate.annotations.LazyCollectionOption
-import javax.persistence.Column
-import javax.persistence.Entity
-import javax.persistence.GeneratedValue
-import javax.persistence.GenerationType.SEQUENCE
-import javax.persistence.Id
-import javax.persistence.JoinColumn
-import javax.persistence.OneToMany
-import javax.persistence.SequenceGenerator
-import javax.persistence.Table
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType.SEQUENCE
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.OneToMany
+import jakarta.persistence.SequenceGenerator
+import jakarta.persistence.Table
 
 @Entity
 @Table(name = "meaning")
@@ -25,29 +24,23 @@ data class Meaning(
     val origin: String? = null,
     @Column(name = "hyperonym_id")
     var hyperonym: Long? = null,
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "meaning_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val proverbs: MutableList<Proverb> = mutableListOf(),
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "meaning_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val idioms: MutableList<Idiom> = mutableListOf(),
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "meaning_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val quotes: MutableList<Quote> = mutableListOf(),
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "meaning_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val examples: MutableList<Example> = mutableListOf(),
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "meaning_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val synonyms: MutableList<Synonym> = mutableListOf(),
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "meaning_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val antonyms: MutableList<Antonym> = mutableListOf(),
     @Column(name = "kashubian_entry_id")
     var kashubianEntry: Long

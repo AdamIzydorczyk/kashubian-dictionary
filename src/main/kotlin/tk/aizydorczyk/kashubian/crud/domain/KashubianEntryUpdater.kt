@@ -6,7 +6,7 @@ import tk.aizydorczyk.kashubian.crud.model.entity.KashubianEntry
 import tk.aizydorczyk.kashubian.crud.model.entity.Meaning
 import tk.aizydorczyk.kashubian.crud.model.entity.Translation
 import tk.aizydorczyk.kashubian.infrastructure.AuditingInformation
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 class KashubianEntryUpdater(private val entityManager: EntityManager) {
     fun update(entryId: Long, updatedEntry: KashubianEntry,

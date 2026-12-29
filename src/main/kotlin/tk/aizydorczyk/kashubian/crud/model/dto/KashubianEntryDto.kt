@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.model.dto
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import io.swagger.v3.oas.annotations.media.Schema
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechType
@@ -20,11 +20,11 @@ import tk.aizydorczyk.kashubian.crud.validator.OnUpdate
 import tk.aizydorczyk.kashubian.crud.validator.PartOfSpeechAndSubTypeConsistent
 import tk.aizydorczyk.kashubian.crud.validator.UnchangedWordToNonUnique
 import tk.aizydorczyk.kashubian.crud.validator.UniqueWord
-import javax.validation.Valid
-import javax.validation.constraints.NotBlank
-import javax.validation.constraints.NotEmpty
-import javax.validation.constraints.NotNull
-import javax.validation.constraints.Size
+import jakarta.validation.Valid
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotEmpty
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 
 @CorrectVariationJsonFormatByPartOfSpeechSubType(groups = [OnCreate::class, OnUpdate::class])
 @PartOfSpeechAndSubTypeConsistent(groups = [OnCreate::class, OnUpdate::class])
@@ -36,7 +36,9 @@ data class KashubianEntryDto(
     @field:Size(max = 100, message = LENGTH_100_EXCEED, groups = [OnCreate::class, OnUpdate::class])
     val word: String?,
     val note: String?,
-    val priority: Boolean,
+    // Jackson 3's kotlin module treats non-null params without defaults as required
+    // creator properties; the old Jackson 2 leniency for absent primitives was false/0.
+    val priority: Boolean = false,
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
     @Schema(example = "NOUN")
     val partOfSpeech: PartOfSpeechType?,

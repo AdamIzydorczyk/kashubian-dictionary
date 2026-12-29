@@ -4,10 +4,10 @@ import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.multipart.MultipartFile
 import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.NOT_AUDIO_EXTENSION_OR_MIME_TYPE
-import javax.validation.Constraint
-import javax.validation.ConstraintValidator
-import javax.validation.ConstraintValidatorContext
-import javax.validation.Payload
+import jakarta.validation.Constraint
+import jakarta.validation.ConstraintValidator
+import jakarta.validation.ConstraintValidatorContext
+import jakarta.validation.Payload
 import kotlin.reflect.KClass
 
 @MustBeDocumented

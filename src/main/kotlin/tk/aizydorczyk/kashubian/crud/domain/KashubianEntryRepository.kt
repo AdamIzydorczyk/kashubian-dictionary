@@ -1,8 +1,8 @@
 package tk.aizydorczyk.kashubian.crud.domain
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.ObjectMapper
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Propagation.SUPPORTS
 import org.springframework.transaction.annotation.Transactional
@@ -11,9 +11,7 @@ import tk.aizydorczyk.kashubian.crud.model.entity.Event
 import tk.aizydorczyk.kashubian.crud.model.entity.SoundFile
 import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.ENTRY_ID
 import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.MEANING_ID
-import java.math.BigInteger
-import javax.persistence.EntityManager
-import javax.persistence.ParameterMode
+import jakarta.persistence.EntityManager
 
 @Repository
 @Transactional(propagation = SUPPORTS)
@@ -135,23 +133,26 @@ class KashubianEntryRepository(val entityManager: EntityManager,
             entityManager.createNativeQuery("select CAST(j AS text) from $procedureName($id) as j").singleResult as String?
 
     fun findRandomWordOfTheDay(seed: Double): List<WordOfTheDayProjection> =
-            with(entityManager.createStoredProcedureQuery("find_word_of_the_day")) {
-                registerStoredProcedureParameter(
-                        1,
-                        Void.TYPE,
-                        ParameterMode.REF_CURSOR
-                )
-                registerStoredProcedureParameter(2, Double::class.java, ParameterMode.IN)
-                setParameter(2, seed)
-                execute()
-
-                return resultList.map { it as Array<*> }
-                        .map {
-                            WordOfTheDayProjection(entryId = (it[0] as BigInteger).toLong(),
-                                    word = it[1] as String,
-                                    definition = it[2] as String)
+            // Hibernate 7 no longer elides the leading REF_CURSOR registration when calling a
+            // PG refcursor-returning function via StoredProcedureQuery (it renders an extra
+            // NULL argument: "procedure find_word_of_the_day(unknown, double precision) does
+            // not exist"). A plain SELECT ... FROM fn() is the equivalent; pgjdbc hands the
+            // cursor back as a java.sql.ResultSet (a single-column native query returns the
+            // column value itself), so cast and read it directly.
+            entityManager.createNativeQuery("select * from find_word_of_the_day(:seed)")
+                    .setParameter("seed", seed)
+                    .singleResult
+                    .let { it as java.sql.ResultSet }
+                    .let { rs ->
+                        buildList {
+                            while (rs.next()) {
+                                add(WordOfTheDayProjection(
+                                        entryId = rs.getLong("id"),
+                                        word = rs.getString("word"),
+                                        definition = rs.getString("definition")))
+                            }
                         }
-            }
+                    }
 }
 
 data class WordOfTheDayProjection(val entryId: Long, val word: String, val definition: String)

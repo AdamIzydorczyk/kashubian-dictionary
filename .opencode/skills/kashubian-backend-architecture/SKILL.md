@@ -3,7 +3,8 @@ name: Kashubian backend architecture
 description: Where things live and how they connect in the Kashubian dictionary backend — event-sourced storage, GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing entities, schemas, or API surface.
 ---
 
-Spring Boot 2.7 (Kotlin) backend; frontend is the sibling repo `../dictionary-fe`.
+Spring Boot 4.2 / Kotlin 2.5 / JDK 25 backend (`jakarta.*`, `tools.jackson.*` since
+refactor P2); frontend is the sibling repo `../dictionary-fe`.
 Base package `tk.aizydorczyk.kashubian`.
 
 ## Two API halves

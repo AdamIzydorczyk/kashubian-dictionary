@@ -9,8 +9,19 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent.STARTED
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.lang.System.getenv
 
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // The flywayMigrate task runs on the buildscript classpath, and Flyway 10+ keeps
+        // Postgres support in a separate artifact; the JDBC driver is needed there too.
+        classpath("org.flywaydb:flyway-database-postgresql:13.15.0")
+        classpath("org.postgresql:postgresql:42.7.15")
+    }
+}
+
 plugins {
-    alias(libs.plugins.spring.dependency.management)
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.flyway)
     alias(libs.plugins.jooq)
@@ -18,13 +29,17 @@ plugins {
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.kotlin.jpa)
     alias(libs.plugins.kotlin.allopen)
-    alias(libs.plugins.kotlin.kapt)
     groovy
 }
 
 group = "tk.aizydorczyk.kashubian"
 version = "0.0.1-SNAPSHOT"
-java.sourceCompatibility = JavaVersion.VERSION_17
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
 
 repositories {
     mavenCentral()
@@ -37,49 +52,62 @@ configurations {
 }
 
 dependencies {
-    implementation(libs.flyway.core)
+    // Spring Boot 4 dropped the io.spring.dependency-management plugin: the BOM is a
+    // plain platform() now, and every version-less library below resolves through it.
+    implementation(platform(libs.spring.boot.dependencies))
+
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.jooq)
-    implementation(libs.spring.boot.starter.web) {
+    implementation(libs.spring.boot.starter.webmvc) {
         exclude("org.springframework.boot", "spring-boot-starter-tomcat")
     }
     implementation(libs.spring.boot.starter.graphql)
     implementation(libs.spring.boot.starter.log4j2)
     implementation(libs.spring.boot.starter.actuator)
-    implementation(libs.hibernate.types)
+    // Flyway moved out of the core starters in Boot 4, and its Postgres dialect is
+    // a separate artifact since Flyway 10.
+    implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.flyway.database.postgresql)
     implementation(libs.spring.boot.starter.validation)
-    implementation(libs.mapstruct)
-    kapt(libs.mapstruct.processor)
+    // MapStruct/kapt dropped (decision D5, forced by reality): Kotlin 2.x kapt stubs expose
+    // the kotlin-jpa no-arg constructor, and MapStruct then maps entity `val` properties away.
+    // KashubianEntryMapper is hand-written; no annotation processors remain.
     implementation(libs.spring.boot.starter.jetty)
-    implementation(libs.spring.boot.admin.starter.client)
-    implementation(libs.spring.boot.admin.starter.server)
-    implementation(libs.spring.boot.admin.server.ui)
+    // Boot 4 ships Jackson 3 (tools.jackson.*); only jackson-annotations stays on com.fasterxml.
     implementation(libs.jackson.module.kotlin)
     implementation(libs.kotlin.reflect)
-    implementation(libs.kotlin.stdlib.jdk8)
     implementation(libs.postgresql)
     implementation(libs.springdoc)
     implementation(libs.graphql.extended.scalars)
     // EasyRandom backs ExampleVariationsGenerator (GET /custom-query/variation-example);
     // the former JavaFaker/EasyRandom *seeding* is gone, this use is not.
     implementation(libs.easy.random)
-    compileOnly(libs.jooq.codegen.maven)
     jooqGenerator(libs.jakarta.xml.bind.api)
-    jooqGenerator(libs.postgresql)
+    jooqGenerator(libs.postgresql.jdbc)
     testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spock.core)
     testImplementation(libs.spock.spring)
-    testImplementation(libs.groovy.all)
+    testImplementation(libs.groovy.all) {
+        // groovy-yaml drags the whole Jackson 2 stack onto the test classpath; jOOQ then
+        // prefers its Jackson 2 converter and can't map jsonb into tools.jackson JsonNode
+        // ("Cannot construct instance of tools.jackson.databind.JsonNode"). Nothing in the
+        // specs uses Groovy YAML/JSON helpers, so drop it.
+        exclude("com.fasterxml.jackson.core")
+        exclude("com.fasterxml.jackson.dataformat")
+        exclude("com.fasterxml.jackson")
+    }
+    // Testcontainers 2 renamed the artifacts and speaks the modern Docker Engine API
+    // natively (the api.version=1.40 workaround of 1.x is gone); there is no :spock
+    // module any more, but TestConfig starts its container manually anyway.
     testImplementation(libs.testcontainers)
-    testImplementation(libs.testcontainers.spock)
     testImplementation(libs.testcontainers.postgresql)
 }
 
 tasks.withType<KotlinCompile> {
-    kotlinOptions {
-        freeCompilerArgs = listOf("-Xjsr305=strict")
-        jvmTarget = "17"
+    compilerOptions {
+        freeCompilerArgs.add("-Xjsr305=strict")
     }
 }
 
@@ -93,11 +121,6 @@ tasks.bootJar {
 
 tasks.withType<Test> {
     useJUnitPlatform()
-    // Testcontainers 1.x always speaks the Docker API as version 1.32, and Docker Engine
-    // 28+ rejects that ("client version 1.32 is too old. Minimum supported API version is
-    // 1.40"), which leaves the specs with no Docker environment at all. Asking for 1.40
-    // works on every Engine from 20.10 (API up to 1.41) to 29 (API from 1.40).
-    systemProperty("api.version", "1.40")
     testLogging {
         events(STARTED,
                 FAILED,
@@ -130,6 +153,7 @@ tasks.withType<Test> {
                 when (result.resultType) {
                     TestResult.ResultType.FAILURE -> failedTests.add(testDescriptor)
                     TestResult.ResultType.SKIPPED -> skippedTests.add(testDescriptor)
+                    else -> {}
                 }
             }
 
@@ -164,10 +188,6 @@ tasks.withType<Test> {
     }
 }
 
-kapt {
-    correctErrorTypes = true
-}
-
 flyway {
     locations = arrayOf("filesystem:./src/main/resources/db/migration")
     driver = "org.postgresql.Driver"
@@ -178,13 +198,12 @@ flyway {
 
 
 jooq {
-    version.set("3.17.3")
+    // [versions].nu-studer-jooq is the plugin, [versions].jooq is the library.
+    version.set(libs.versions.jooq.get())
     edition.set(OSS)
 
     configurations {
         create("main") {
-            generateSchemaSourceOnCompilation.set(true)
-
             jooqConfiguration.apply {
                 jdbc.apply {
                     driver = "org.postgresql.Driver"
@@ -222,4 +241,3 @@ tasks {
     }
 
 }
-

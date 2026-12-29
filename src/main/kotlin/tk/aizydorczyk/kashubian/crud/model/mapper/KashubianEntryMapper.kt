@@ -1,23 +1,57 @@
 package tk.aizydorczyk.kashubian.crud.model.mapper
 
-import org.mapstruct.Mapper
-import org.mapstruct.NullValueMappingStrategy.RETURN_DEFAULT
-import org.mapstruct.ReportingPolicy.IGNORE
+import org.springframework.stereotype.Component
 import tk.aizydorczyk.kashubian.crud.model.dto.AntonymDto
+import tk.aizydorczyk.kashubian.crud.model.dto.ExampleDto
+import tk.aizydorczyk.kashubian.crud.model.dto.IdiomDto
 import tk.aizydorczyk.kashubian.crud.model.dto.KashubianEntryDto
+import tk.aizydorczyk.kashubian.crud.model.dto.MeaningDto
 import tk.aizydorczyk.kashubian.crud.model.dto.OtherDto
 import tk.aizydorczyk.kashubian.crud.model.dto.ProverbDto
+import tk.aizydorczyk.kashubian.crud.model.dto.QuoteDto
 import tk.aizydorczyk.kashubian.crud.model.dto.SynonymDto
+import tk.aizydorczyk.kashubian.crud.model.dto.TranslationDto
 import tk.aizydorczyk.kashubian.crud.model.entity.Antonym
+import tk.aizydorczyk.kashubian.crud.model.entity.Example
+import tk.aizydorczyk.kashubian.crud.model.entity.Idiom
 import tk.aizydorczyk.kashubian.crud.model.entity.KashubianEntry
+import tk.aizydorczyk.kashubian.crud.model.entity.Meaning
 import tk.aizydorczyk.kashubian.crud.model.entity.Other
 import tk.aizydorczyk.kashubian.crud.model.entity.Proverb
+import tk.aizydorczyk.kashubian.crud.model.entity.Quote
 import tk.aizydorczyk.kashubian.crud.model.entity.Synonym
+import tk.aizydorczyk.kashubian.crud.model.entity.Translation
 
-@Mapper(componentModel = "spring", nullValueMappingStrategy = RETURN_DEFAULT, unmappedTargetPolicy = IGNORE)
-abstract class KashubianEntryMapper {
-    abstract fun toEntity(dto: KashubianEntryDto): KashubianEntry
-    abstract fun toEntity(dto: ProverbDto): Proverb
+/**
+ * Hand-written (pulls plan §D5 forward): MapStruct's kapt codegen no longer instantiates
+ * these Kotlin entities reliably — Kotlin 2.x kapt stubs expose the no-arg constructor that
+ * the kotlin-jpa plugin adds, and MapStruct then prefers "no-arg constructor + setters",
+ * silently dropping every `val` (constructor-only) property. Parent ids and normalized
+ * columns are filled in later by KashubianEntryCreator/Updater, so everything relational
+ * is zeroed here, exactly as the generated mapper used to do.
+ */
+@Component
+class KashubianEntryMapper {
+
+    fun toEntity(dto: KashubianEntryDto): KashubianEntry = KashubianEntry(
+            id = 0,
+            createdAt = null,
+            modifiedAt = null,
+            createdBy = null,
+            modifiedBy = null,
+            word = dto.word,
+            normalizedWord = null,
+            note = dto.note,
+            priority = dto.priority,
+            partOfSpeech = dto.partOfSpeech,
+            partOfSpeechSubType = dto.partOfSpeechSubType,
+            variation = dto.variation,
+            base = dto.base,
+            meanings = dto.meanings.map { toEntity(it) }.toMutableList(),
+            others = dto.others.mapNotNull { otherDtoToOther(it) }.toMutableList()
+    )
+
+    fun toEntity(dto: ProverbDto): Proverb = Proverb(0, dto.proverb, dto.note, 0)
 
     fun otherDtoToOther(otherDto: OtherDto?): Other? =
         otherDto?.let {
@@ -48,4 +82,38 @@ abstract class KashubianEntryMapper {
                     0L
             )
         }
+
+    private fun toEntity(dto: MeaningDto): Meaning = Meaning(
+            id = 0,
+            translation = dto.translation?.let { toEntity(it) },
+            definition = dto.definition,
+            origin = dto.origin,
+            hyperonym = dto.hyperonym,
+            proverbs = dto.proverbs.map { toEntity(it) }.toMutableList(),
+            idioms = dto.idioms.map { toEntity(it) }.toMutableList(),
+            quotes = dto.quotes.map { toEntity(it) }.toMutableList(),
+            examples = dto.examples.map { toEntity(it) }.toMutableList(),
+            synonyms = dto.synonyms.mapNotNull { synonymDtoToSynonym(it) }.toMutableList(),
+            antonyms = dto.antonyms.mapNotNull { antonymDtoToAntonym(it) }.toMutableList(),
+            kashubianEntry = 0
+    )
+
+    private fun toEntity(dto: TranslationDto): Translation = Translation(
+            id = 0,
+            polish = dto.polish,
+            normalizedPolish = null,
+            english = dto.english,
+            normalizedEnglish = null,
+            german = dto.german,
+            normalizedGerman = null,
+            ukrainian = dto.ukrainian,
+            normalizedUkrainian = null,
+            meaning = 0
+    )
+
+    private fun toEntity(dto: IdiomDto): Idiom = Idiom(0, dto.idiom, dto.note, 0)
+
+    private fun toEntity(dto: QuoteDto): Quote = Quote(0, dto.quote, dto.note, 0)
+
+    private fun toEntity(dto: ExampleDto): Example = Example(0, dto.example, dto.note, 0)
 }

@@ -1,29 +1,26 @@
 package tk.aizydorczyk.kashubian.crud.model.entity
 
-import com.fasterxml.jackson.databind.node.ObjectNode
-import com.vladmihalcea.hibernate.type.json.JsonNodeBinaryType
-import org.hibernate.annotations.LazyCollection
-import org.hibernate.annotations.LazyCollectionOption
-import org.hibernate.annotations.Type
-import org.hibernate.annotations.TypeDef
+import tools.jackson.databind.node.ObjectNode
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechType
 import java.time.LocalDateTime
-import javax.persistence.Column
-import javax.persistence.Entity
-import javax.persistence.EnumType
-import javax.persistence.Enumerated
-import javax.persistence.GeneratedValue
-import javax.persistence.GenerationType.SEQUENCE
-import javax.persistence.Id
-import javax.persistence.JoinColumn
-import javax.persistence.OneToMany
-import javax.persistence.SequenceGenerator
-import javax.persistence.Table
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.FetchType
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType.SEQUENCE
+import jakarta.persistence.Id
+import jakarta.persistence.JoinColumn
+import jakarta.persistence.OneToMany
+import jakarta.persistence.SequenceGenerator
+import jakarta.persistence.Table
 
 @Entity
 @Table(name = "kashubian_entry")
-@TypeDef(name = "jsonb", typeClass = JsonNodeBinaryType::class)
 data class KashubianEntry(
     @Id
     @GeneratedValue(strategy = SEQUENCE, generator = "kashubian_entry_id_generator")
@@ -44,17 +41,14 @@ data class KashubianEntry(
     val partOfSpeech: PartOfSpeechType?,
     @Enumerated(EnumType.STRING)
     val partOfSpeechSubType: PartOfSpeechSubType?,
-    @Type(type = "jsonb")
-    @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     var variation: ObjectNode?,
     @Column(name = "base_id")
     var base: Long? = null,
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "kashubian_entry_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val meanings: MutableList<Meaning> = mutableListOf(),
-    @OneToMany
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinColumn(name = "kashubian_entry_id", insertable = false, updatable = false, nullable = false)
-    @LazyCollection(value = LazyCollectionOption.FALSE)
     val others: MutableList<Other> = mutableListOf()
 ) : BaseEntity

@@ -11,7 +11,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @ComponentScan(value = "tk.aizydorczyk.kashubian")
 public class TestConfig {
 
-    public static PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:14.5")
+    public static PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:18.6-alpine")
             .withDatabaseName("test-db")
             .withUsername("test")
             .withPassword("test");

@@ -37,7 +37,9 @@ abstract class OneFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                 }
             }
             .where(idField().eq(id))
-            .orderBy(ordersBy)
+            // Joined id columns extend the ordering so nested collections come back in a
+            // stable (id ASC) order instead of whatever order the join plan produces.
+            .orderBy(ordersBy + selectedJoins.map { it.third.asc() })
             .apply { logger.info("Select query: $sql") }
             .let { mapper.map(it.fetch()).firstOrNull() }
     }

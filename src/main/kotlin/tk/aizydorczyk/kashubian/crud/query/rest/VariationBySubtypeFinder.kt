@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.query.rest
 
-import com.fasterxml.jackson.databind.node.ObjectNode
+import tools.jackson.databind.node.ObjectNode
 import org.springframework.stereotype.Component
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
 

@@ -2,7 +2,7 @@ package tk.aizydorczyk.kashubian.crud.domain
 
 import groovy.json.JsonSlurper
 import org.junit.runner.RunWith
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.test.context.ContextConfiguration
@@ -15,7 +15,6 @@ import tk.aizydorczyk.kashubian.TestConfig
 
 import static org.springframework.http.HttpHeaders.CONTENT_DISPOSITION
 import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.AFTER_TEST_METHOD
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
@@ -61,9 +60,8 @@ class KashubianEntryControllerSoundFileTest extends BaseTest {
         downloadResult.andExpect(header().string(CONTENT_DISPOSITION, "inline; filename=\"generated-tone.mp3\""))
 
         when: "an entry is read with its sound file"
-        def findRequest = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH),
-                "{ \"query\": \"{ findKashubianEntry(id: $entryId) { soundFile { type fileName } } }\" }")).andReturn()
-        def findResult = mockMvc.perform(asyncDispatch(findRequest))
+        def findResult = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH),
+                "{ \"query\": \"{ findKashubianEntry(id: $entryId) { soundFile { type fileName } } }\" }"))
 
         then:
         findResult.andExpect(status().isOk())
