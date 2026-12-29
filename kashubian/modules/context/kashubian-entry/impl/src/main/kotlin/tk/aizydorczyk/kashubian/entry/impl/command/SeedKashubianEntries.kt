@@ -106,32 +106,32 @@ internal class SeedKashubianEntries(
     private fun recreateDataFromEvents() {
         repository.findAllEvents().forEach {
             if (it.eventType == "CREATE_ENTRY") {
-                val event = objectMapper.treeToValue(it.event,
+                val event = objectMapper.treeToValue(it.payload,
                         CreateEntryEvent::class.java)
                 kashubianEntryController.create(event.entryDto,
                         event.auditingInformation)
             }
             if (it.eventType == "UPDATE_ENTRY") {
-                val event = objectMapper.treeToValue(it.event,
+                val event = objectMapper.treeToValue(it.payload,
                         UpdateEntryEvent::class.java)
                 kashubianEntryController.update(event.entryId,
                         event.entryDto,
                         event.auditingInformation)
             }
             if (it.eventType == "DELETE_ENTRY") {
-                val event = objectMapper.treeToValue(it.event,
+                val event = objectMapper.treeToValue(it.payload,
                         DeleteEntryEvent::class.java)
                 kashubianEntryController.delete(event.entryId,
                         event.auditingInformation)
             }
             if (it.eventType == "DELETE_SOUND_FILE") {
-                val event = objectMapper.treeToValue(it.event,
+                val event = objectMapper.treeToValue(it.payload,
                         DeleteSoundFileEvent::class.java)
                 kashubianEntryController.deleteFile(event.entryId,
                         event.auditingInformation)
             }
             if (it.eventType == "UPLOAD_SOUND_FILE") {
-                val event = objectMapper.treeToValue(it.event,
+                val event = objectMapper.treeToValue(it.payload,
                         UploadSoundFileEvent::class.java)
                 kashubianEntryController.uploadSoundFile(event.entryId,
                         FakeMultipartFile(event.originalFilename,

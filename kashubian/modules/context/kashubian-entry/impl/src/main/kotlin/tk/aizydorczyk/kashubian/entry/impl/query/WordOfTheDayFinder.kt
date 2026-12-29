@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.WordOfTheDayProjection
+import tk.aizydorczyk.kashubian.persistence.out.entry.view.WordOfTheDayRecord
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalDateTime.now
@@ -46,12 +46,12 @@ class WordOfTheDayFinder(
         currentDay.toLocalDate().toEpochDay() * 3
     }
 
-    private fun groupDefinitions(wordOfTheDayProjections: List<WordOfTheDayProjection>) =
+    private fun groupDefinitions(wordOfTheDayProjections: List<WordOfTheDayRecord>) =
         wordOfTheDayProjections.groupBy { Pair(it.entryId, it.word) }.map {
             WordOfTheDay(
                     entryId = it.key.first,
                     word = it.key.second,
-                    definitions = it.value.map(WordOfTheDayProjection::definition))
+                    definitions = it.value.map(WordOfTheDayRecord::definition))
         }.ifEmpty { listOf(WordOfTheDay(-1L, "", emptyList())) }.first()
 
 

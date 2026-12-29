@@ -39,4 +39,6 @@ data class Translation(
             normalizedUkrainian = this.ukrainian?.normalize(),
             meaning = meaningId)
 
+    fun withAssignedMeaningId(meaningId: Long) = copy(id = meaningId, meaning = meaningId)
+
 }
