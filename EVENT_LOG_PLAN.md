@@ -1,5 +1,11 @@
 # Plan: make the event log trustworthy — atomic recording, versioned contracts, real recovery
 
+> **Status: complete (2026-12-29).** P1 `80595d9`, P2 `b9327a0`, P3 `efc60b1`,
+> P4 `303d197`, P5 = this commit; final gate 43/43 green (29 baseline + 14 added by the
+> phases), `checkContractBoundary` passing. One recorded deviation: P4 expresses "never
+> serialize the audit" as `@JsonProperty(access = WRITE_ONLY)`, not `@JsonIgnore` — a
+> property the event class requires in its constructor cannot be missing on read either.
+
 > Follow-up to the event-mechanism review (2026-12-29). The review is the issue list;
 > this plan fixes all of it. Numbered issues (R1–R12) refer to the review findings as
 > delivered in the review of `TransactionEventListener` / `KashubianEntryEventStore` /

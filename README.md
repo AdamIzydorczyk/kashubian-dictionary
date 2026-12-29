@@ -13,8 +13,11 @@ storage on PostgreSQL. Frontend lives in
 - jOOQ for the write model and the GraphQL read model (one generated schema), Flyway
   migrations (in `:kashubian:modules:persistence:impl`)
 - PostgreSQL 18 (`docker-compose.yml`, port 5555)
-- Event sourcing: every create/update/delete is stored in the `event` table and
-  can be replayed on startup (`SeedKashubianEntries.recreateDataFromEvents`)
+- Event log: every create/update/delete is recorded in the `event` table *in the same
+  transaction* as the write it records, under a versioned payload contract
+  (`event_version`); when entries are lost but the log survives, startup recreates them
+  from it (`ReplayEntryLog`) — in one transaction, with the recorded ids, and any
+  event it cannot replay aborts the start rather than being skipped
 
 ## Module structure
 
@@ -92,7 +95,8 @@ On an empty database the app seeds itself (see below).
 — no more EasyRandom/JavaFaker junk. Entries are created through
 `KashubianEntryController`, so the event log
 stays complete. Seeding runs only when the entry table is empty; with events but
-no entries, data is instead replayed from the event table.
+no entries, data is instead recreated from the event log (`ReplayEntryLog`, see the
+event-log section above).
 
 ### Seed file format
 

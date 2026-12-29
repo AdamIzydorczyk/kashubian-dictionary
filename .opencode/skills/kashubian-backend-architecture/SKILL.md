@@ -1,6 +1,6 @@
 ---
 name: Kashubian backend architecture
-description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, event-sourced storage, GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
+description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, the event log (same-transaction outbox, versioned payloads, replay), GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
 ---
 
 Spring Boot 4.2 / Kotlin 2.5 / JDK 25 backend (`jakarta.*`, `tools.jackson.*` since
@@ -45,7 +45,8 @@ module is named outside those edges:
   JSON shapes (`values/`), event contracts (`events/`)
 - `kashubian/modules/context/kashubian-entry/impl/` — use cases (`command/` — they own the
   business rules: auditing stamps, `normalized*` derivation via `DraftNormalization`, and call
-  the store port; incl. `SeedKashubianEntries` and the event sink `TransactionEventListener`
+  the store port; incl. `SeedKashubianEntries`, the event log replay `ReplayEntryLog`,
+  and the event sink `TransactionEventListener`
   calling `store.recordEvent`), REST adapters (`rest/`), GraphQL finders/mappers (`graph/`),
   DTO→draft mapping (`mapping/KashubianEntryMapper`), `kashubian_entry.graphqls`
   and `seed/` are this module's resources. Its classes are `internal` except
@@ -70,19 +71,41 @@ module is named outside those edges:
   public entry query) and
   `GET /custom-query/variation-example/{partOfSpeechSubType}`.
 
-## Event-sourced storage
+## Event log (same-transaction outbox, versioned payloads, loud replay)
 
-Every create/update/delete goes through a controller and is recorded in the
-`event` table (migration `V1_0_5__event.sql`; event contracts in `entry/out/events/`,
-the sink `TransactionEventListener` in `entry/impl/command/`). The event
-log is the source of truth: `SeedKashubianEntries.recreateDataFromEvents` can replay
-it on startup. When adding mutation paths, write the matching event or replay
-breaks.
+The `event` table is an outbox written in the transaction of the write it records: the
+REST adapters wrap every mutation in `TransactionSupport`, and the sink
+`TransactionEventListener` (`entry/impl/command/`) listens at `BEFORE_COMMIT` and appends
+through the `KashubianEntryEventStore` port. No async, no best-effort append: an event
+commits with its write or not at all, and event ids follow commit order.
+`fallbackExecution = false` is the stated contract — a write path outside a transaction
+records nothing (a spec pins it), so every write path must run in one.
+
+- Payloads are snapshots of the command shapes at record time, versioned by
+  `EVENT_CONTRACT_VERSION` in `entry/out/events/` and stamped into the row's
+  `event_version` column. A v2 `CREATE_ENTRY` carries the ids its write produced
+  (`entryId`, `meaningIds`) — recovery reads the log, not a response.
+- The audit is the row's `invoked_by`/`invoked_at` columns and never travels inside the
+  payload (`auditingInformation` is Jackson-write-only on the event interface).
+- Replay is `ReplayEntryLog` (`entry/impl/command/`), reached from `SeedKashubianEntries`
+  when the event log is not empty but the entries are gone: it maps each event to its
+  command use case (Creator/Updater/Remover/sound commands), runs no Bean-Validation (the
+  log is the trusted source), publishes no events (a replay never doubles the log),
+  restores recorded creates under their recorded ids and then moves the id sequences past
+  the restored data. A replay runs in one transaction and fails loudly — an unknown event
+  type, a contract version this build does not read, or a payload it cannot parse aborts
+  startup with nothing half-recreated.
+- Adding a mutation path means adding its event contract **and** its replay handler in
+  `ReplayEntryLog`, or recovery breaks — deliberately, by throwing rather than skipping.
+
+The `event` table format is owned by migrations `V1_0_5__event.sql` (table),
+`V1_0_6__event_version.sql` (version column, not-null audit columns) — event-log format
+changes are contract changes.
 
 ## Schema ownership
 
 - Flyway owns the schema: `kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_0__initdb.sql`
-  … `V1_0_5__event.sql` (functions and triggers are SQL too). The Flyway plugin is
+  … `V1_0_7__entry_meanings_check_respects_deleted_entry.sql` (functions and triggers are SQL too). The Flyway plugin is
   applied in that module (`apply false` at the root breaks Flyway 10+'s SPI lookup).
 - There is no runtime schema validation any more (no Hibernate): Flyway owns the schema,
   and **any table change flows through `generateJooq`** — the store and the read models are
