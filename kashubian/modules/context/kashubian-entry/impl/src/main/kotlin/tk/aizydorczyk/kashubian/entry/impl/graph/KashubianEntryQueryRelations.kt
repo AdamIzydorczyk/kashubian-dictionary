@@ -21,6 +21,8 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.SYNONYM
 import tk.aizydorczyk.kashubian.shared.graph.FieldWithJoins
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymId
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningEntryWord
@@ -28,12 +30,16 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymMeaningTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.antonymTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBaseId
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBaseHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBaseHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBaseTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBaseWord
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBases
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryBasesWithAlias
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryDerivatives
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryDerivativesWithAlias
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryNormalizedWord
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryPartOfSpeech
@@ -49,9 +55,13 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.idiomId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.idiomPhrasalVerb
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.idiomTable
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningEntryHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningEntryHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningEntryId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningEntryTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningEntryWord
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymEntryHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymEntryHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymEntryId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymEntryTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningHyperonymEntryWord
@@ -65,6 +75,8 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningOrigin
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.meaningsCount
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.otherEntryHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.otherEntryHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.otherEntryId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.otherEntryTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.otherEntryWord
@@ -81,6 +93,8 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.soundFileTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.soundFileType
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymId
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryHomographNumber
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryHomographTotal
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryWord
@@ -96,6 +110,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationPolish
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationPolishNormalizedWord
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationTable
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordMeaningsCount
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationUkrainian
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordFormTable
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.ANTONYMS_NODE
@@ -113,6 +128,8 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.FILE_NAME
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.GERMAN_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.HYPERONYMS_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.HYPERONYM_NODE
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.HOMOGRAPH_NUMBER_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.HOMOGRAPH_TOTAL_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.HYPONYMS_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.IDIOMS_NODE
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.IDIOM_FIELD
@@ -158,6 +175,7 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.TRANSLATION_TYPE_
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.TYPE_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.UKRAINIAN_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_MEANINGS_COUNT_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORMS_NODE
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORM_TYPE_PREFIX
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.SLOT_FIELD
@@ -262,6 +280,12 @@ object KashubianEntryQueryRelations {
                     entryWord(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$NORMALIZED_WORD_FIELD" to
                     entryNormalizedWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    entryHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    entryHomographTotal(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_MEANINGS_COUNT_FIELD" to
+                    wordMeaningsCount(),
             // no `variation` column: the paradigm is `wordForms` below, and composing it back into one
             // JSON object was the contract of P1-P3 only (VARIATION_PLAN.md D7, retired in P4)
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$PRIORITY_FIELD" to
@@ -280,6 +304,10 @@ object KashubianEntryQueryRelations {
                     wordFormForm(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASE_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
                     entryBaseWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASE_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    entryBaseHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASE_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    entryBaseHomographTotal(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASES_FIELD" to
                     entryBasesWithAlias(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$DERIVATIVES_FIELD" to
@@ -290,6 +318,10 @@ object KashubianEntryQueryRelations {
                     otherEntryId(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$OTHERS_NODE$OTHER_TYPE_PREFIX$OTHER_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
                     otherEntryWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$OTHERS_NODE$OTHER_TYPE_PREFIX$OTHER_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    otherEntryHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$OTHERS_NODE$OTHER_TYPE_PREFIX$OTHER_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    otherEntryHomographTotal(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$SOUND_FILE_NODE$SOUND_FILE_TYPE_PREFIX$ID_FIELD" to
                     soundFileId(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$SOUND_FILE_NODE$SOUND_FILE_TYPE_PREFIX$TYPE_FIELD" to
@@ -306,6 +338,10 @@ object KashubianEntryQueryRelations {
                     meaningHyperonymEntryId(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPERONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
                     meaningHyperonymEntryWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPERONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    meaningHyperonymEntryHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPERONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    meaningHyperonymEntryHomographTotal(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPERONYMS_FIELD" to
                     meaningHyperonymsWithAlias(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$HYPONYMS_FIELD" to
@@ -356,12 +392,24 @@ object KashubianEntryQueryRelations {
                     synonymMeaningEntryId(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
                     synonymMeaningEntryWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    synonymMeaningEntryHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$SYNONYMS_NODE$SYNONYM_TYPE_PREFIX$SYNONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    synonymMeaningEntryHomographTotal(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$ID_FIELD" to
                     antonymMeaningEntryId(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
                     antonymMeaningEntryWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    antonymMeaningEntryHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$ANTONYMS_NODE$ANTONYM_TYPE_PREFIX$ANTONYM_NODE$MEANING_SIMPLIFIED_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    antonymMeaningEntryHomographTotal(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
-                    meaningEntryWord()
+                    meaningEntryWord(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_NUMBER_FIELD" to
+                    meaningEntryHomographNumber(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE$MEANING_TYPE_PREFIX$KASHUBIAN_ENTRY_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$HOMOGRAPH_TOTAL_FIELD" to
+                    meaningEntryHomographTotal(),
     ) + localizedTextColumns()
 
     internal val FIND_ONE_FIELD_TO_COLUMN_RELATIONS = FIND_ALL_FIELD_TO_COLUMN_RELATIONS.mapKeys {

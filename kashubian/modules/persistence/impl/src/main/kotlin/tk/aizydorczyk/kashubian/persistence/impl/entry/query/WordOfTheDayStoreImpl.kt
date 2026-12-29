@@ -32,6 +32,8 @@ internal class WordOfTheDayStoreImpl(private val dataSource: DataSource,
                                     add(WordOfTheDayRecord(
                                             entryId = cursor.getLong("id"),
                                             word = cursor.getString("word"),
+                                            homographNumber = cursor.getInt("homograph_number"),
+                                            homographTotal = cursor.getInt("homograph_total"),
                                             // `find_word_of_the_day` answers the definition as the
                                             // jsonb of its languages — the same json `LocalizedText`
                                             // is named by

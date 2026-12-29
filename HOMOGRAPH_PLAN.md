@@ -1,8 +1,8 @@
 # Plan: homographs — move the sense numeral out of `word` and into data
 
-> **Status: P1 and P2 done (2026-12-29).** The data has moved and the write path now owns the
-> number: an entry is created with the next free number of its word and keeps it while its word is
-> unchanged, the log records it, and a replay restores it. The read model and the frontend come next.
+> **Status: P1, P2 and P3 done (2026-12-29) — the backend half.** The read model answers the numbers
+> (`homographNumber`, `homographTotal`, `wordMeaningsCount`) and never a composed label; the frontend
+> that puts them together is P4.
 > The direction (a `homograph_number` on the entry, grouped by the exact `word`, assigned by the store,
 > never by the client; a list row that is a word, counting its
 > senses and opening into a sense picker) and decisions D1–D9 were agreed with the owner on 2026-12-29. The
@@ -181,13 +181,12 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     involved), `trg_word_form_slot_matches_entry_sub_type`, and the four data defects of F8 — the
     migration must not "fix" them.
 * **P2 — the write path.**
-  *(done. The two validators, their messages, their two specs and their fixture are gone.
-  `EventLogRecordingTest` now stamps version 4 and reads the assigned number back out of the payload,
-  and a v3 row — `sql/insert_legacy_v3_event.sql`, the shape just before the number existed — is
-  refused with the existing message rather than replayed under an invented number. What the store does
-  with a repeated word (`(1)`, `(2)`, `(3)`), a rename taking the next free number while an ordinary
-  update keeps its own, and a replay restoring recorded numbers in their recorded order, is pinned in
-  `homograph/HomographsTest`, which comes with P3, its other spec being the read of those numbers.)*
+  *(done. The two validators, their messages, their two specs and their fixture are gone; `HomographsTest`
+  pins that creating one word twice is not a rejection, that a third create takes `(3)`, and that a
+  rename to an existing word takes the next free number while an ordinary update keeps the entry's own.
+  `CreateEntryEvent` carries the number, a v3 row is refused with the existing message, and a v4 replay
+  restores a recorded number rather than deriving one — including the case where an empty table would
+  have answered `1` and the log says `2`.)*
   * Delete `entry/out/validators/UniqueWord.kt` and `UnchangedWordToNonUnique.kt`, their two messages
     in `shared/ValidationMessages.kt:23-24`, both annotations on `KashubianEntryDto.word` (:33-34),
     the two specs in `KashubianEntryControllerValidationTest.groovy:53,293` and the fixture
@@ -202,7 +201,12 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     while its word is.
   * Events: `CreateEntryEvent` payload carries `homographNumber`; `ReplayEntryLog` restores it instead
     of re-deriving; `EVENT_CONTRACT_VERSION` → 4.
-* **P3 — the read model.**
+* **P3 — the read model.** *(done; one addition beyond this text:
+  `homographNumber` and `homographTotal` are on `KashubianEntrySimplified` too — a see-also or synonym
+  chip that cannot say which `czë` it points at would be F9 again, and §4's byte-identity gate covers
+  those chips. `wordMeaningsCount` stays on `KashubianEntry`: only a list of a word needs it. Measured
+  on the migrated dump through the same correlated counts the finder emits: `czë` → 6 senses (3 articles),
+  `lewi` → 8 (2 articles), and for a word with one article the number equals today's `meaningsCount`.)*
   `homographNumber`, `homographTotal` and `wordMeaningsCount` on the GraphQL
   `KashubianEntry` (next to `word` at `kashubian_entry.graphqls:190`), selected as a column plus
   correlated counts in `GraphQLColumnsAndTables`/`KashubianEntryQueryRelations`, mapped in

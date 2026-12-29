@@ -6,6 +6,9 @@
             id(orderBy: ASC)
             word
             normalizedWord
+            homographNumber
+            homographTotal
+            wordMeaningsCount
             wordForms {
                 slot
                 form
@@ -23,6 +26,8 @@
             base {
                 id
                 word
+                homographNumber
+                homographTotal
             }
             bases
             derivatives
@@ -35,6 +40,8 @@
                 other {
                     id
                     word
+                    homographNumber
+                    homographTotal
                 }
                 note {
                     polish

@@ -189,6 +189,14 @@ type KashubianEntry {
     id(orderBy: OrderBy): Int
     word(orderBy: OrderBy): String
     normalizedWord(orderBy: OrderBy): String
+    # the homograph facts (HOMOGRAPH_PLAN.md D7): which sense of this exact word this entry is,
+    # how many entries share the word, and how many senses (definitions) the word has across them
+    # all. The backend carries the numbers; composing `czë (2)` from them is the client's call,
+    # exactly as which language of a text a reader sees is. `wordMeaningsCount` is a correlated
+    # count, never a join — a joined row would multiply the page being paged.
+    homographNumber(orderBy: OrderBy): Int
+    homographTotal(orderBy: OrderBy): Int
+    wordMeaningsCount(orderBy: OrderBy): Int
     priority(orderBy: OrderBy): Boolean
     note: LocalizedText
     partOfSpeech(orderBy: OrderBy): PartOfSpeechType
@@ -231,6 +239,10 @@ type WordFormSlot {
 type KashubianEntrySimplified {
     id(orderBy: OrderBy): Int
     word(orderBy: OrderBy): String
+    # enough to label a linked headword the way its own page labels it (D7): a client rendering a
+    # `czë` chip must be able to say which `czë` it points at, and only these numbers say that
+    homographNumber(orderBy: OrderBy): Int
+    homographTotal(orderBy: OrderBy): Int
 }
 
 type SoundFile{

@@ -96,7 +96,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     KashubianEntrySimplifiedGraphQL(
                             id = id,
                             word = record.fetchValueOrNull("meaning_hyperonym_entry_word",
-                                    String::class.java))
+                                    String::class.java),
+                            homographNumber = record.fetchValueOrNull("meaning_hyperonym_entry_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("meaning_hyperonym_entry_homograph_total",
+                                    Int::class.java))
                 },
                 "meaning_hyperonym_id",
                 simplifyMeanings,
@@ -115,8 +119,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     KashubianEntrySimplifiedGraphQL(
                             id = id,
                             word = record.fetchValueOrNull("entry_base_word",
-                                    String::class.java)
-                    )
+                                    String::class.java),
+                            homographNumber = record.fetchValueOrNull("entry_base_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("entry_base_homograph_total",
+                                    Int::class.java))
                 },
                 "entry_id",
                 entries,
@@ -306,8 +313,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     KashubianEntrySimplifiedGraphQL(
                             id = id,
                             word = record.fetchValueOrNull("other_entry_word",
-                                    String::class.java)
-                    )
+                                    String::class.java),
+                            homographNumber = record.fetchValueOrNull("other_entry_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("other_entry_homograph_total",
+                                    Int::class.java))
                 },
                 "other_id",
                 others,
@@ -346,6 +356,12 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                                     String::class.java),
                             normalizedWord = record.fetchValueOrNull("entry_normalized_word",
                                     String::class.java),
+                            homographNumber = record.fetchValueOrNull("entry_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("entry_homograph_total",
+                                    Int::class.java),
+                            wordMeaningsCount = record.fetchValueOrNull("word_meanings_count",
+                                    Long::class.java),
                             note = record.localizedText("entry_note"),
                             priority = record.fetchValueOrNull("entry_priority",
                                     Boolean::class.java),
@@ -444,7 +460,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     KashubianEntrySimplifiedGraphQL(
                             id = id,
                             word = record.fetchValueOrNull("synonym_meaning_entry_word",
-                                    String::class.java))
+                                    String::class.java),
+                            homographNumber = record.fetchValueOrNull("synonym_meaning_entry_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("synonym_meaning_entry_homograph_total",
+                                    Int::class.java))
                 },
                 "synonym_meaning_id",
                 simplifyMeanings,
@@ -463,7 +483,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     KashubianEntrySimplifiedGraphQL(
                             id = id,
                             word = record.fetchValueOrNull("antonym_meaning_entry_word",
-                                    String::class.java))
+                                    String::class.java),
+                            homographNumber = record.fetchValueOrNull("antonym_meaning_entry_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("antonym_meaning_entry_homograph_total",
+                                    Int::class.java))
                 },
                 "antonym_meaning_id",
                 simplifyMeanings,
@@ -483,7 +507,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     KashubianEntrySimplifiedGraphQL(
                             id = id,
                             word = record.fetchValueOrNull("meaning_entry_word",
-                                    String::class.java))
+                                    String::class.java),
+                            homographNumber = record.fetchValueOrNull("meaning_entry_homograph_number",
+                                    Int::class.java),
+                            homographTotal = record.fetchValueOrNull("meaning_entry_homograph_total",
+                                    Int::class.java))
                 },
                 "meaning_id",
                 meanings,

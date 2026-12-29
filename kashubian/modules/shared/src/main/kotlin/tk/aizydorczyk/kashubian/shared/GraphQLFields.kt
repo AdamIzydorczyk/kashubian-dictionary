@@ -65,6 +65,10 @@ class GraphQLFields {
         const val IDIOM_FIELD = ".idiom"
         const val WORD_FIELD = ".word"
         const val NORMALIZED_WORD_FIELD = ".normalizedWord"
+        // the homograph facts of an entry and of its word (HOMOGRAPH_PLAN.md D7, D9)
+        const val HOMOGRAPH_NUMBER_FIELD = ".homographNumber"
+        const val HOMOGRAPH_TOTAL_FIELD = ".homographTotal"
+        const val WORD_MEANINGS_COUNT_FIELD = ".wordMeaningsCount"
         // the forms of an entry as a criterion (`wordForms.normalizedForm`): a paradigm is rows, so
         // it is reached through a node, not through one value field any more
         const val WORD_FORMS_NODE = ".wordForms"

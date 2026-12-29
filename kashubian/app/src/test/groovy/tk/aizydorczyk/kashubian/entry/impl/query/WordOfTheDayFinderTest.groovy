@@ -46,6 +46,9 @@ class WordOfTheDayFinderTest extends Specification {
         then:
         wordOfTheDay.entryId == 3
         wordOfTheDay.word == "test_word_3"
+        and: "every fixture word stands alone, so the card names a lone sense of a lone article (F11)"
+        wordOfTheDay.homographNumber == 1
+        wordOfTheDay.homographTotal == 1
     }
 
     @SqlGroup([

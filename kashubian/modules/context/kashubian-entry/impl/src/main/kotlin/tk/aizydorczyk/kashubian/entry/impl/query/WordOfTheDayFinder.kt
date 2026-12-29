@@ -22,7 +22,7 @@ class WordOfTheDayFinder(
     val clock = clockProvider.get()
 
     val logger: Logger = LoggerFactory.getLogger(javaClass.simpleName)
-    val cache = AtomicReference(CachedWordOfTheDay(0L, WordOfTheDay(-1L, "", emptyList())))
+    val cache = AtomicReference(CachedWordOfTheDay(0L, WordOfTheDay(-1L, "", 1, 1, emptyList())))
 
     @Transactional(readOnly = true)
     fun find(): WordOfTheDay {
@@ -49,12 +49,16 @@ class WordOfTheDayFinder(
     }
 
     private fun groupDefinitions(wordOfTheDayProjections: List<WordOfTheDayRecord>) =
-        wordOfTheDayProjections.groupBy { Pair(it.entryId, it.word) }.map {
+        wordOfTheDayProjections.groupBy { Pair(it.entryId, it.word) }.map { (word, records) ->
+            // one entry, one label: the sense numbers are the same on every row of this group,
+            // and the card needs them to name *which* sense of the word it picked (F11)
             WordOfTheDay(
-                    entryId = it.key.first,
-                    word = it.key.second,
-                    definitions = it.value.map { record -> record.definition.toGraph() })
-        }.ifEmpty { listOf(WordOfTheDay(-1L, "", emptyList())) }.first()
+                    entryId = word.first,
+                    word = word.second,
+                    homographNumber = records.first().homographNumber,
+                    homographTotal = records.first().homographTotal,
+                    definitions = records.map { record -> record.definition.toGraph() })
+        }.ifEmpty { listOf(WordOfTheDay(-1L, "", 1, 1, emptyList())) }.first()
 
 
     data class CachedWordOfTheDay(val seed: Long, val wordOfTheDay: WordOfTheDay)
@@ -64,5 +68,8 @@ fun AtomicReference<WordOfTheDayFinder.CachedWordOfTheDay>.seed() = this.get().s
 
 fun AtomicReference<WordOfTheDayFinder.CachedWordOfTheDay>.wordOfTheDay() = this.get().wordOfTheDay
 
+/** The day's word and its definitions; the two homograph values are what lets the card say
+ *  which article of a spelled-alike word was picked (HOMOGRAPH_PLAN.md F11, D7). */
 data class WordOfTheDay(val entryId: Long, val word: String,
+    val homographNumber: Int, val homographTotal: Int,
     val definitions: List<LocalizedTextGraphQL>)

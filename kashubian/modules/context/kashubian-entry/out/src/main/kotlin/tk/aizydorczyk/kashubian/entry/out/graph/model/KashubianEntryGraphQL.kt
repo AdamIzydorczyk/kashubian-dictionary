@@ -7,6 +7,12 @@ data class KashubianEntryGraphQL(
     val id: Long,
     val word: String?,
     val normalizedWord: String?,
+    // the homograph facts (D7 of HOMOGRAPH_PLAN.md): this entry's sense number within its exact
+    // word, how many entries share the word, and how many senses (definitions) the word has
+    // across them all (the D9 badge). Numbers, never a composed label.
+    val homographNumber: Int? = null,
+    val homographTotal: Int? = null,
+    val wordMeaningsCount: Long? = 0L,
     val note: LocalizedTextGraphQL?,
     val priority: Boolean?,
     val partOfSpeech: String?,

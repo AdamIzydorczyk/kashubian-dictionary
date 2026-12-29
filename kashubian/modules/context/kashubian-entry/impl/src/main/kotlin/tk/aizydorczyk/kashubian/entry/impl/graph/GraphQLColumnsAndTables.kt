@@ -128,6 +128,59 @@ internal class GraphQLColumnsAndTables {
         fun meaningsCount() = field(selectCount().from(Tables.MEANING)
             .where(Tables.MEANING.KASHUBIAN_ENTRY_ID.eq(entryTable().ID))).`as`("meanings_count")
 
+        /**
+         * The senses a *word* has: every `meaning` of every entry sharing this exact `word`
+         * (`wordMeaningsCount`, D9 of HOMOGRAPH_PLAN.md). A correlated count in the style of
+         * [localizedText] — never a join, which would multiply the page being paged (F6 of
+         * VARIATION_PLAN.md) — and never a client-side sum, because a word's entries can
+         * straddle a page boundary: only the database sees all of them.
+         */
+        fun wordMeaningsCount() = field(selectCount().from(Tables.MEANING)
+            .join(Tables.KASHUBIAN_ENTRY)
+            .on(Tables.MEANING.KASHUBIAN_ENTRY_ID.eq(Tables.KASHUBIAN_ENTRY.ID))
+            .where(Tables.KASHUBIAN_ENTRY.WORD.eq(entryTable().WORD))).`as`("word_meanings_count")
+
+        // the homograph facts of an entry and of its word (D7): the number is a column, the
+        // total is the same correlated count over the exact word — the group is the exact
+        // spelling, never the normalized form (D2)
+        fun homographTotalOf(other: Field<String>, alias: String) =
+            field(selectCount().from(Tables.KASHUBIAN_ENTRY)
+                    .where(Tables.KASHUBIAN_ENTRY.WORD.eq(other))).`as`("${alias}_homograph_total")
+
+        fun entryHomographNumber() =
+            entryTable().HOMOGRAPH_NUMBER.`as`("entry_homograph_number")
+
+        fun entryHomographTotal() = homographTotalOf(entryTable().WORD, "entry")
+        fun otherEntryHomographNumber() =
+            otherEntryTable().HOMOGRAPH_NUMBER.`as`("other_entry_homograph_number")
+
+        fun otherEntryHomographTotal() = homographTotalOf(otherEntryTable().WORD, "other_entry")
+        fun entryBaseHomographNumber() =
+            entryBaseTable().HOMOGRAPH_NUMBER.`as`("entry_base_homograph_number")
+
+        fun entryBaseHomographTotal() = homographTotalOf(entryBaseTable().WORD, "entry_base")
+        fun meaningEntryHomographNumber() =
+            meaningEntryTable().HOMOGRAPH_NUMBER.`as`("meaning_entry_homograph_number")
+
+        fun meaningEntryHomographTotal() = homographTotalOf(meaningEntryTable().WORD, "meaning_entry")
+        fun meaningHyperonymEntryHomographNumber() =
+            meaningHyperonymEntryTable().HOMOGRAPH_NUMBER.`as`("meaning_hyperonym_entry_homograph_number")
+
+        fun meaningHyperonymEntryHomographTotal() =
+            homographTotalOf(meaningHyperonymEntryTable().WORD, "meaning_hyperonym_entry")
+
+        fun synonymMeaningEntryHomographNumber() =
+            synonymMeaningEntryTable().HOMOGRAPH_NUMBER.`as`("synonym_meaning_entry_homograph_number")
+
+        fun synonymMeaningEntryHomographTotal() =
+            homographTotalOf(synonymMeaningEntryTable().WORD, "synonym_meaning_entry")
+
+        fun antonymMeaningEntryHomographNumber() =
+            antonymMeaningEntryTable().HOMOGRAPH_NUMBER.`as`("antonym_meaning_entry_homograph_number")
+
+        fun antonymMeaningEntryHomographTotal() =
+            homographTotalOf(antonymMeaningEntryTable().WORD, "antonym_meaning_entry")
+
         fun entryPartOfSpeechSubType() = entryTable().PART_OF_SPEECH_SUB_TYPE.`as`("entry_part_of_speech_sub_type")
         fun entryPartOfSpeech() = entryTable().PART_OF_SPEECH.`as`("entry_part_of_speech")
         fun entryPriority() = entryTable().PRIORITY.`as`("entry_priority")
