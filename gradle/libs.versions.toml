@@ -57,6 +57,8 @@ springdoc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", vers
 # --- kotlin / jackson (Jackson 3: Boot 4 ships tools.jackson) ------------------------
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+spring-context = { module = "org.springframework:spring-context" }
+spring-tx = { module = "org.springframework:spring-tx" }
 # managed by the Boot BOM (Extensions.normalize)
 commons-lang3 = { module = "org.apache.commons:commons-lang3" }
 

@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.infrastructure.configuration
+package tk.aizydorczyk.kashubian.infrastructure
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
