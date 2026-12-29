@@ -22,13 +22,14 @@ import java.time.LocalDateTime
 internal class KashubianEntryEventStoreImpl(private val dsl: DSLContext,
     private val objectMapper: ObjectMapper) : KashubianEntryEventStore {
 
-    override fun recordEvent(eventType: String, invokedAt: LocalDateTime, invokedBy: String,
-        payload: ObjectNode?) {
+    override fun recordEvent(eventType: String, eventVersion: Int, invokedAt: LocalDateTime,
+        invokedBy: String, payload: ObjectNode?) {
         dsl.insertInto(EVENT)
                 .set(EVENT.ID, nextIdField(EVENT_ID_SEQUENCE))
                 .set(EVENT.INVOKED_BY, invokedBy)
                 .set(EVENT.INVOKED_AT, invokedAt)
                 .set(EVENT.EVENT_TYPE, eventType)
+                .set(EVENT.EVENT_VERSION, eventVersion)
                 .set(EVENT.EVENT_, jsonb(payload))
                 .execute()
     }
@@ -36,11 +37,13 @@ internal class KashubianEntryEventStoreImpl(private val dsl: DSLContext,
     override fun countEvents(): Long = dsl.fetchCount(EVENT).toLong()
 
     override fun findAllEvents(): List<EventRecord> =
-            dsl.select(EVENT.EVENT_TYPE, EVENT.INVOKED_AT, EVENT.INVOKED_BY, EVENT.EVENT_)
+            dsl.select(EVENT.EVENT_TYPE, EVENT.EVENT_VERSION, EVENT.INVOKED_AT, EVENT.INVOKED_BY,
+                    EVENT.EVENT_)
                     .from(EVENT)
                     .orderBy(EVENT.ID)
                     .fetch {
                         EventRecord(eventType = it.get(EVENT.EVENT_TYPE),
+                                eventVersion = it.get(EVENT.EVENT_VERSION),
                                 invokedAt = it.get(EVENT.INVOKED_AT),
                                 invokedBy = it.get(EVENT.INVOKED_BY),
                                 payload = objectNode(it.get(EVENT.EVENT_)))

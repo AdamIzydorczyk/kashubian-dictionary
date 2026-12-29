@@ -27,6 +27,7 @@ internal class TransactionEventListener(
     @TransactionalEventListener(phase = BEFORE_COMMIT)
     fun handleEvent(event: KashubianEntryApplicationEvent) {
         store.recordEvent(event.eventType(),
+                event.eventVersion(),
                 event.auditingInformation.executionTime,
                 event.auditingInformation.userName,
                 objectMapper.valueToTree(event))

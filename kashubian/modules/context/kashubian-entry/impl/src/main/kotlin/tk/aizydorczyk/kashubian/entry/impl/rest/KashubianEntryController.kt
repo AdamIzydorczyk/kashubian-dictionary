@@ -73,8 +73,12 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation): ResponseDto {
         logger.info("Entry creating with payload: $entryDto")
         return transactionSupport.executeInTransaction {
-            eventPublisher.publishEvent(CreateEntryEvent(entryDto, auditingInformation))
+            // the write first: what it produces (the ids) belongs to the record of it
             creator.create(kashubianMapper.toDraft(entryDto), auditingInformation)
+                    .also { ids ->
+                        eventPublisher.publishEvent(CreateEntryEvent(entryDto, ids.entryId,
+                                ids.meaningIds, auditingInformation))
+                    }
         }.run { ResponseDto(this.entryId, this.meaningIds) }
     }
 
@@ -85,17 +89,17 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation) {
         logger.info("File uploading with name: ${soundFile.name}")
         transactionSupport.executeInTransaction {
+            uploader.upload(entryId,
+                    soundFile.originalFilename.toString(),
+                    soundFile.contentType.toString(),
+                    soundFile.bytes,
+                    auditingInformation)
             eventPublisher.publishEvent(UploadSoundFileEvent(
                     entryId,
                     soundFile.originalFilename.toString(),
                     soundFile.contentType.toString(),
                     getEncoder().encodeToString(soundFile.bytes),
                     auditingInformation))
-            uploader.upload(entryId,
-                    soundFile.originalFilename.toString(),
-                    soundFile.contentType.toString(),
-                    soundFile.bytes,
-                    auditingInformation)
         }
     }
 
@@ -127,8 +131,9 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation): ResponseDto {
         logger.info("Entry id: $entryId updating with payload: $entryDto")
         return transactionSupport.executeInTransaction {
-            eventPublisher.publishEvent(UpdateEntryEvent(entryId, entryDto, auditingInformation))
             updater.update(entryId, kashubianMapper.toDraft(entryDto), auditingInformation)
+                    .also { eventPublisher.publishEvent(UpdateEntryEvent(entryId, entryDto,
+                            auditingInformation)) }
         }.run { ResponseDto(this.entryId, this.meaningIds) }
     }
 
@@ -139,8 +144,8 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation) {
         logger.info("Entry id: $entryId deleting")
         return transactionSupport.executeInTransaction {
-            eventPublisher.publishEvent(DeleteEntryEvent(entryId, auditingInformation))
             remover.remove(entryId)
+            eventPublisher.publishEvent(DeleteEntryEvent(entryId, auditingInformation))
         }
     }
 
@@ -151,8 +156,8 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation) {
         logger.info("File entry id: $entryId deleting")
         return transactionSupport.executeInTransaction {
-            eventPublisher.publishEvent(DeleteSoundFileEvent(entryId, auditingInformation))
             fileRemover.remove(entryId)
+            eventPublisher.publishEvent(DeleteSoundFileEvent(entryId, auditingInformation))
         }
     }
 }

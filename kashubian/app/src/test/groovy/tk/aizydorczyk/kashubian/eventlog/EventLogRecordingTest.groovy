@@ -2,6 +2,7 @@ package tk.aizydorczyk.kashubian.eventlog
 
 import org.junit.runner.RunWith
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.DefaultApplicationArguments
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.ApplicationEventPublisher
@@ -13,6 +14,7 @@ import org.springframework.test.context.junit4.SpringRunner
 import tk.aizydorczyk.kashubian.BaseTest
 import tk.aizydorczyk.kashubian.TestConfig
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryCreator
+import tk.aizydorczyk.kashubian.entry.impl.command.SeedKashubianEntries
 import tk.aizydorczyk.kashubian.entry.impl.mapping.KashubianEntryMapper
 import tk.aizydorczyk.kashubian.entry.out.command.KashubianEntryDto
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
@@ -68,6 +70,9 @@ class EventLogRecordingTest extends BaseTest {
 
     @Autowired
     private ObjectMapper objectMapper
+
+    @Autowired
+    private SeedKashubianEntries seeder
 
     @SqlGroup([
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
@@ -141,8 +146,9 @@ class EventLogRecordingTest extends BaseTest {
         when:
         try {
             transactionSupport.executeInTransaction {
-                entryCreator.create(entryMapper.toDraft(entry), audit)
-                eventPublisher.publishEvent(new CreateEntryEvent(entry, audit))
+                def written = entryCreator.create(entryMapper.toDraft(entry), audit)
+                eventPublisher.publishEvent(new CreateEntryEvent(entry, written.entryId,
+                        written.meaningIds, audit))
                 throw new IllegalStateException("the write fails after its event was recorded")
             }
         } catch (Exception expected) {
@@ -180,6 +186,67 @@ class EventLogRecordingTest extends BaseTest {
         and: "and the write did not survive it"
         entryStore.countAllEntries() == 0L
         eventStore.countEvents() == 0L
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "a create is recorded with the ids its write produced, under the current contract version"() {
+        when: "an entry with two meanings is created"
+        def created = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH),
+                asJsonString("json/post_entry_single_all_fields.json")))
+        created.andExpect(status().isCreated())
+        def response = new groovy.json.JsonSlurper()
+                .parseText(created.andReturn().response.getContentAsString())
+
+        then: "the event carries exactly what the response answered - recovery reads the log, not the response"
+        def event = eventStore.findAllEvents().first()
+        event.eventType == "CREATE_ENTRY"
+        event.eventVersion == 2
+        event.payload.get("entryId").asLong() == (response.entryId as long)
+        event.payload.get("meaningIds").collect { it.asLong() } == response.meaningIds.collect { it as long }
+        and: "and the payload still carries the operation itself"
+        event.payload.get("entryDto").get("meanings").size() == 2
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_legacy_v1_event.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "a row recorded before the version column existed reads back as version 1"() {
+        when: "the store reads a log written by the previous contract"
+        def events = eventStore.findAllEvents()
+
+        then: "the migration's default marks it, and its payload is still handed over as it is"
+        events.size() == 1
+        events.first().eventType == "CREATE_ENTRY"
+        events.first().eventVersion == 1
+        events.first().invokedBy == "seeded"
+        events.first().payload.get("entryDto").get("word").asText() == "legacy-word"
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_legacy_v1_event.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "data recreation refuses a legacy log by name instead of half-replaying it"() {
+        given: "a log of the previous contract and no entries"
+        def failure = null
+
+        when: "the startup recreation runs"
+        try {
+            seeder.run(new DefaultApplicationArguments(new String[0]))
+        } catch (Exception expected) {
+            failure = expected
+        }
+
+        then: "it says what is wrong and what to do about it"
+        failure != null
+        failure.message.contains("legacy event log")
+        failure.message.contains("contract version 1")
+        failure.message.contains("recreate the data from the seed")
+        and: "nothing was replayed into the database"
+        entryStore.countAllEntries() == 0L
     }
 
     private List<String> eventTypes() {

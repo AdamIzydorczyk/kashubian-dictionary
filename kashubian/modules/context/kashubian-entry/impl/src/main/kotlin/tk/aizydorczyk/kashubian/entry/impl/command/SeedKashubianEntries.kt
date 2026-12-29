@@ -14,6 +14,7 @@ import tk.aizydorczyk.kashubian.entry.impl.rest.KashubianEntryController
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
+import tk.aizydorczyk.kashubian.entry.out.events.EVENT_CONTRACT_VERSION
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteSoundFileEvent
 import tk.aizydorczyk.kashubian.entry.out.events.UpdateEntryEvent
@@ -107,6 +108,14 @@ internal class SeedKashubianEntries(
 
     private fun recreateDataFromEvents() {
         eventStore.findAllEvents().forEach {
+            // A payload is a snapshot of the command shapes of the build that recorded it:
+            // version 1 recorded no ids, so it is not readable as version 2 (D3).
+            if (it.eventVersion != EVENT_CONTRACT_VERSION) {
+                throw IllegalStateException("legacy event log: the event recorded as " +
+                        "'${it.eventType}' is of contract version ${it.eventVersion}, this build " +
+                        "replays version $EVENT_CONTRACT_VERSION only - recreate the data from the " +
+                        "seed or replay the log with the version that wrote it")
+            }
             if (it.eventType == "CREATE_ENTRY") {
                 val event = objectMapper.treeToValue(it.payload,
                         CreateEntryEvent::class.java)
