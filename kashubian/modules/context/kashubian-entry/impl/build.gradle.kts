@@ -28,8 +28,7 @@ dependencies {
 
     // implementation: everything this module adds is invisible from the outside - the creators,
     // the controllers, the resolvers and the mappers are all internal (P5 makes that literal)
-    implementation(project(":kashubian:modules:persistence:out")) // the store contracts
-    implementation(project(":kashubian:modules:persistence:impl")) // entities and the store (P4 deviation)
+    implementation(project(":kashubian:modules:persistence:out")) // the store port and its vocabulary
     implementation(project(":kashubian:infrastructure")) // TransactionSupport
     implementation(project(":kashubian:modules:shared")) // path constants, extensions, envelopes
 }

@@ -64,13 +64,10 @@ val internalImportEdges: Map<String, Set<String>> = mapOf(
         "kashubian/modules/context/kashubian-entry/impl",
         "kashubian/app",
     ),
-    // the store's internals: the store itself, the aggregate (documented P4 deviation: the
-    // write path is EntityManager-centric), the command contract whose validators query it,
-    // and the composition root
+    // the store's internals: only the store itself and the composition root (which wires it
+    // and owns the whole-context tests); the aggregate speaks to the store through its port
     "tk.aizydorczyk.persistence.impl." to setOf(
         "kashubian/modules/persistence/impl",
-        "kashubian/modules/context/kashubian-entry/impl",
-        "kashubian/modules/context/kashubian-entry/out",
         "kashubian/app",
     ),
     // framework plumbing: never reachable from the leaf modules (shared, config,

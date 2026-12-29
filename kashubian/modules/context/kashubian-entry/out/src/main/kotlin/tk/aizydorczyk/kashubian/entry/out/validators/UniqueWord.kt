@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.out.validators
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.WORD_NOT_UNIQUE
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
@@ -28,7 +28,7 @@ annotation class UniqueWord(
 class UniqueWordValidator : ConstraintValidator<UniqueWord, String?> {
 
     @Autowired
-    private lateinit var repository: KashubianEntryRepository
+    private lateinit var repository: KashubianEntryStore
 
     override fun isValid(word: String?, context: ConstraintValidatorContext?): Boolean =
         word?.let { repository.notExistsEntriesByWord(it) } ?: true

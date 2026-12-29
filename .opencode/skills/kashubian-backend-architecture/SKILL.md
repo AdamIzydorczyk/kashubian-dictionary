@@ -20,18 +20,24 @@ module is named outside those edges:
 - `kashubian/modules/shared/` — error contract (`ControllerExceptionHandler`,
   `ResponseDto`), constants, extensions, the *generic* GraphQL/finder machinery
   (`FinderBase`/`AllFinderBase`/`OneFinderBase`, criteria) — depends on no other module
-- `kashubian/modules/persistence/out/` — the generated `entitysearch` schema (jOOQ
-  codegen runs **here**), stored enums (`entry/values/PartOfSpeechType…`)
-- `kashubian/modules/persistence/impl/` — JPA entities + `KashubianEntryRepository`
-  (`entry/store/`), the Flyway history (`src/main/resources/db/migration`), the
-  event table access
+- `kashubian/modules/persistence/out/` — the store's contract: `entry/store/KashubianEntryStore`
+  (the write/read port of the aggregate), `entry/command/*Draft` (the graph as the store takes
+  it), `entry/view/*Record` (event rows, hierarchy rows, word-of-day rows, sound files as the
+  store hands them out), the generated `entitysearch` schema (jOOQ codegen runs **here**),
+  stored enums (`entry/values/PartOfSpeechType…`)
+- `kashubian/modules/persistence/impl/` — the JPA adapter (`KashubianEntryJpaStore`, `internal`):
+  the entities, all JPQL, the aggregate's child-list reconciliation, the `find_*` SQL function
+  calls, the event table, the Flyway history (`src/main/resources/db/migration`).
+  **No JPA type crosses this boundary any more** — entities are private here.
 - `kashubian/modules/context/kashubian-entry/out/` — command DTOs (`command/`) with
   their Bean-Validation contract (`validators/` — the constraints are the contract, so
-  the validator stack lives here), view shapes, graph types/criteria (`graph/`),
-  inflection JSON shapes (`values/`), event contracts (`events/`)
-- `kashubian/modules/context/kashubian-entry/impl/` — use cases (`command/` incl.
-  `SeedKashubianEntries` and the event sink `TransactionEventListener`), REST
-  adapters (`rest/`), GraphQL finders/mappers (`graph/`), `kashubian_entry.graphqls`
+  the validator stack lives here; they ask the `KashubianEntryStore` port), inflection
+  JSON shapes (`values/`), event contracts (`events/`)
+- `kashubian/modules/context/kashubian-entry/impl/` — use cases (`command/` — they own the
+  business rules: auditing stamps, `normalized*` derivation via `DraftNormalization`, and call
+  the store port; incl. `SeedKashubianEntries` and the event sink `TransactionEventListener`
+  calling `store.recordEvent`), REST adapters (`rest/`), GraphQL finders/mappers (`graph/`),
+  DTO→draft mapping (`mapping/KashubianEntryMapper`), `kashubian_entry.graphqls`
   and `seed/` are this module's resources. Its classes are `internal` except
   `WordOfTheDayFinder`.
 
@@ -75,7 +81,8 @@ breaks.
   `persistence:out` — the read models above the store name those tables, so the
   generated schema is the contract module's vocabulary. See the kashubian-run-test
   skill for why compiling needs a reachable DB.
-- JPA entities + store in `persistence/impl/entry/store/`, command DTOs in
+- JPA entities are private to `persistence/impl/entry/store/` (behind the
+  `KashubianEntryStore` port in `persistence.out`), command DTOs in
   `entry/out/command/`, GraphQL types in `entry/out/graph/`, entity→DTO mappers in
   `entry/impl/mapping|graph/`, inflection JSON shapes in `entry/out/values/` (see
   kashubian-seed-data skill), Bean validators in `entry/out/validators/` (e.g.

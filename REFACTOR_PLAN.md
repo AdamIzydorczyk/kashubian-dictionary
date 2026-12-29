@@ -288,6 +288,20 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
     are whitelisted there, everything else fails the build;
   - integration specs stay in `:kashubian:app` (it is the only place a full `@SpringBootTest`
     context exists); `WordOfTheDayFinderTest` therefore keeps `WordOfTheDayFinder` public.
+  <!-- Follow-up (2026-12-29, closes the "store interface deferred" deviation): -->
+  - the store port was introduced (contra-shaped Draft/Store/Record): `persistence.out` now
+    carries `entry/store/KashubianEntryStore` (interface), `entry/command/*Draft` (the
+    aggregate graph as the store receives it) and `entry/view/*Record` (event rows, hierarchy
+    rows, word-of-the-day rows, sound files as the store hands them out); the JPA entities,
+    all JPQL, the child-list reconciliation and the `find_*` function calls are private to
+    `persistence.impl` again (its adapter class is `internal`);
+  - the aggregate commands keep the business decisions (auditing, normalized* columns via
+    `DraftNormalization`) and delegate persistence mechanics to the store; the validators ask
+    the store interface, the event sink calls `recordEvent`;
+  - both P4 deviations are therefore gone: `entry.out`/`entry.impl` have no
+    `persistence.impl` edge and contain zero `jakarta.persistence` references;
+    `checkContractBoundary` now allows `persistence.impl` imports only in the store module
+    itself and the composition root; `:kashubian:app` holds it as `runtimeOnly` again.
 * **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring

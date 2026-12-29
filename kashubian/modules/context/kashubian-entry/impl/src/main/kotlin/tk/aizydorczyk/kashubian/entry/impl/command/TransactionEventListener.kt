@@ -7,22 +7,21 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionalEventListener
 import tk.aizydorczyk.kashubian.entry.out.events.KashubianEntryApplicationEvent
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Event
-import jakarta.persistence.EntityManager
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 
 
 @Component
 internal class TransactionEventListener(
-    val entityManager: EntityManager,
+    val store: KashubianEntryStore,
     val objectMapper: ObjectMapper) {
 
     @Async
     @TransactionalEventListener
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     fun handleEvent(event: KashubianEntryApplicationEvent) {
-        entityManager.persist(Event(event = objectMapper.valueToTree(event),
-                eventType = event.eventType(),
-                invokedAt = event.auditingInformation.executionTime,
-                invokedBy = event.auditingInformation.userName))
+        store.recordEvent(event.eventType(),
+                event.auditingInformation.executionTime,
+                event.auditingInformation.userName,
+                objectMapper.valueToTree(event))
     }
 }

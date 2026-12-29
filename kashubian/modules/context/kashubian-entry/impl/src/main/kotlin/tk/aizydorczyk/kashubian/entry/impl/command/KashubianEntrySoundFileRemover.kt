@@ -1,7 +1,7 @@
 package tk.aizydorczyk.kashubian.entry.impl.command
 
-internal class KashubianEntrySoundFileRemover(private val removeSoundFileByEntryIdFunction: (Long) -> Unit) {
-    fun remove(entryId: Long) {
-        removeSoundFileByEntryIdFunction.invoke(entryId)
-    }
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
+
+internal class KashubianEntrySoundFileRemover(private val store: KashubianEntryStore) {
+    fun remove(entryId: Long) = store.removeSoundFileByEntryId(entryId)
 }

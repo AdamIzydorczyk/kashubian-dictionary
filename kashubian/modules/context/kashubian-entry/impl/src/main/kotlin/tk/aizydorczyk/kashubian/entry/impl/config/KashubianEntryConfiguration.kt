@@ -2,8 +2,7 @@ package tk.aizydorczyk.kashubian.entry.impl.config
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import jakarta.persistence.EntityManager
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryCreator
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryUpdater
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryRemover
@@ -14,26 +13,26 @@ import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileUpload
 @Configuration
 internal class KashubianEntryConfiguration {
     @Bean
-    fun kashubianEntryCreator(entityManager: EntityManager): KashubianEntryCreator =
-        KashubianEntryCreator(entityManager)
+    fun kashubianEntryCreator(store: KashubianEntryStore): KashubianEntryCreator =
+        KashubianEntryCreator(store)
 
     @Bean
-    fun kashubianEntryUpdater(entityManager: EntityManager): KashubianEntryUpdater =
-        KashubianEntryUpdater(entityManager)
+    fun kashubianEntryUpdater(store: KashubianEntryStore): KashubianEntryUpdater =
+        KashubianEntryUpdater(store)
 
     @Bean
-    fun kashubianEntryRemover(repository: KashubianEntryRepository): KashubianEntryRemover =
-        KashubianEntryRemover(repository::deleteEntryById)
+    fun kashubianEntryRemover(store: KashubianEntryStore): KashubianEntryRemover =
+        KashubianEntryRemover(store)
 
     @Bean
-    fun kashubianEntrySoundFileDownloader(repository: KashubianEntryRepository): KashubianEntrySoundFileDownloader =
-        KashubianEntrySoundFileDownloader(repository::findSoundFileByEntryId)
+    fun kashubianEntrySoundFileDownloader(store: KashubianEntryStore): KashubianEntrySoundFileDownloader =
+        KashubianEntrySoundFileDownloader(store)
 
     @Bean
-    fun kashubianEntrySoundFileRemover(repository: KashubianEntryRepository): KashubianEntrySoundFileRemover =
-        KashubianEntrySoundFileRemover(repository::removeSoundFileByEntryId)
+    fun kashubianEntrySoundFileRemover(store: KashubianEntryStore): KashubianEntrySoundFileRemover =
+        KashubianEntrySoundFileRemover(store)
 
     @Bean
-    fun kashubianEntrySoundFileUploader(entityManager: EntityManager): KashubianEntrySoundFileUploader =
-        KashubianEntrySoundFileUploader(entityManager::merge)
+    fun kashubianEntrySoundFileUploader(store: KashubianEntryStore): KashubianEntrySoundFileUploader =
+        KashubianEntrySoundFileUploader(store)
 }

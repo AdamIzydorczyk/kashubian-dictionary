@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import tk.aizydorczyk.kashubian.entry.impl.rest.KashubianEntryController
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteSoundFileEvent
@@ -41,7 +41,7 @@ import kotlin.math.min
 @EnableConfigurationProperties(RandomSeedKashubianEntriesProperties::class)
 internal class SeedKashubianEntries(
     private val kashubianEntryController: KashubianEntryController,
-    private val repository: KashubianEntryRepository,
+    private val repository: KashubianEntryStore,
     private val properties: RandomSeedKashubianEntriesProperties,
     private val objectMapper: ObjectMapper
 ) : ApplicationRunner {

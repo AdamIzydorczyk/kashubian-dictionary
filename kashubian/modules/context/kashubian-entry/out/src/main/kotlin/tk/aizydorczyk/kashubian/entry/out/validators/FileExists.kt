@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.out.validators
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.FILE_NOT_EXISTS
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
@@ -28,7 +28,7 @@ annotation class FileExists(
 class FileExistsIdValidator : ConstraintValidator<FileExists, Long?> {
 
     @Autowired
-    private lateinit var repository: KashubianEntryRepository
+    private lateinit var repository: KashubianEntryStore
 
     override fun isValid(entryId: Long?, context: ConstraintValidatorContext?): Boolean {
         return entryId?.let(repository::existsFileByEntryId) ?: true

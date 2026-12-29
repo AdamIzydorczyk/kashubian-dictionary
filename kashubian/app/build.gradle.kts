@@ -38,7 +38,9 @@ dependencies {
     // the write model and the aggregate beans: app's wiring and its remaining classes see the
     // store classes at compile time (P4 edge deviation noted in the plan: single aggregate,
     // EntityManager-centric write path); the aggregate impl only arrives as a jar
-    implementation(project(":kashubian:modules:persistence:impl"))
+    // the store and the aggregate arrive as jars: since the store port exists, nothing above
+    // them compiles against these implementations - the wiring and the tests speak ports only
+    runtimeOnly(project(":kashubian:modules:persistence:impl"))
     runtimeOnly(project(":kashubian:modules:context:kashubian-entry:impl"))
     // the integration specs drive the aggregate through HTTP/GraphQL and its classes directly
     testImplementation(project(":kashubian:modules:context:kashubian-entry:impl"))

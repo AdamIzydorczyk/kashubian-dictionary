@@ -74,8 +74,8 @@ internal class KashubianEntryController(
         logger.info("Entry creating with payload: $entryDto")
         return transactionSupport.executeInTransaction {
             eventPublisher.publishEvent(CreateEntryEvent(entryDto, auditingInformation))
-            creator.create(kashubianMapper.toEntity(entryDto), auditingInformation)
-        }.run { ResponseDto(this.id, this.meanings.map { it.id }) }
+            creator.create(kashubianMapper.toDraft(entryDto), auditingInformation)
+        }.run { ResponseDto(this.entryId, this.meaningIds) }
     }
 
     @PostMapping(FILE_PATH)
@@ -128,8 +128,8 @@ internal class KashubianEntryController(
         logger.info("Entry id: $entryId updating with payload: $entryDto")
         return transactionSupport.executeInTransaction {
             eventPublisher.publishEvent(UpdateEntryEvent(entryId, entryDto, auditingInformation))
-            updater.update(entryId, kashubianMapper.toEntity(entryDto), auditingInformation)
-        }.run { ResponseDto(this.id, this.meanings.map { it.id }) }
+            updater.update(entryId, kashubianMapper.toDraft(entryDto), auditingInformation)
+        }.run { ResponseDto(this.entryId, this.meaningIds) }
     }
 
     @DeleteMapping(ENTRY_ID_PATH)

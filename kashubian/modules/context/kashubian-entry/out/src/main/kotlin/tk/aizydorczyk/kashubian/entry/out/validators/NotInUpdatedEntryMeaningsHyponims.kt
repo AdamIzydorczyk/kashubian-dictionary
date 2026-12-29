@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE
-import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IN_UPDATED_ENTRY_MEANINGS_HYPONIMS
 import jakarta.servlet.http.HttpServletRequest
@@ -29,7 +29,7 @@ class NotInUpdatedEntryMeaningsHyponimsValidator : ConstraintValidator<NotInUpda
     @Autowired
     private lateinit var request: HttpServletRequest
     @Autowired
-    private lateinit var kashubianEntryRepository: KashubianEntryRepository
+    private lateinit var kashubianEntryRepository: KashubianEntryStore
     @Transactional(readOnly = true)
     override fun isValid(entryId: Long?, context: ConstraintValidatorContext?): Boolean {
         return entryId?.let(this::isNotInUpdatedEntryMeaningsHyponims) ?: true

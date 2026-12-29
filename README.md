@@ -29,10 +29,13 @@ kashubian/
 └── modules/
     ├── shared/           error contract, constants, generic GraphQL/finder machinery (leaf)
     ├── persistence/
-    │   ├── out/          the store's vocabulary: generated `entitysearch` schema, stored enums
-    │   └── impl/         JPA entities + store, the Flyway history, the read-model SQL
+    │   ├── out/          the store's contract: `KashubianEntryStore` port + drafts/records,
+    │   │                 generated `entitysearch` schema, stored enums
+    │   └── impl/         the JPA adapter: entities, JPQL, aggregate reconciliation, the
+    │                     Flyway history (its adapter class is `internal`)
     └── context/kashubian-entry/
-        ├── out/          command DTOs + their validators, view shapes, graph types, events
+        ├── out/          command DTOs + their validators (they ask the store port), view
+        │                 shapes, graph types, event contracts
         └── impl/         use cases, REST/GraphQL adapters, finders, mappers, seeder;
                           `kashubian_entry.graphqls` and `seed/` are this module's resources
 ```

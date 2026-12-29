@@ -37,7 +37,7 @@ import jakarta.persistence.EntityManager
  */
 @Repository
 @Transactional(propagation = SUPPORTS)
-class KashubianEntryRepository(val entityManager: EntityManager,
+internal class KashubianEntryJpaStore(val entityManager: EntityManager,
     val objectMapper: ObjectMapper) : KashubianEntryStore {
 
     override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation): EntryIds {
