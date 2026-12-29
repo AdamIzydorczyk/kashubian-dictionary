@@ -3,7 +3,7 @@
 Spring Boot (Kotlin) backend for the Kashubian–Polish–English dictionary:
 GraphQL read API, REST mutation API with HTTP Basic auth, event-sourced
 storage on PostgreSQL. Frontend lives in
-[kashubian-dictionary-fe](../kashubian-dictionary-fe).
+[dictionary-fe](../dictionary-fe).
 
 ## Stack
 
@@ -20,12 +20,11 @@ storage on PostgreSQL. Frontend lives in
 docker compose up -d                                   # kas-db on localhost:5555
 export DB_URL=jdbc:postgresql://localhost:5555/kas
 export DB_USER=kas DB_PASSWORD=kas
-export MAIL_HOST=localhost MAIL_PORT=25 MAIL_USER_NAME=x MAIL_PASSWORD=x  # dummy values OK
 ./gradlew bootRun
 ```
 
-- `MAIL_*` are mandatory placeholders (the mail starter fails without them;
-  connection-refused errors in the log are harmless locally).
+- No `MAIL_*` variables any more: the mail starter and the `/email` endpoint were
+  dead code and were removed in refactor P1.
 - Admin credentials: `AUTH_CREDENTIALS=user;pass;ROLE`, default `admin;admin;ADMIN`.
 - Swagger UI at `/swagger-ui.html`, actuator under `/actuator`.
 

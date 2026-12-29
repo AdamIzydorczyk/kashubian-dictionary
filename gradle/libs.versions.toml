@@ -1,0 +1,90 @@
+# Central place for every dependency/plugin version of the build.
+# Versions marked "managed" are left empty on purpose: they come from the Spring Boot BOM.
+# P1 (REFACTOR_PLAN.md) keeps every version at its current value; the bumps happen in P2/P3.
+
+[versions]
+kotlin = "1.6.21"
+spring-boot = "2.7.4"
+spring-dependency-management = "1.0.13.RELEASE"
+# The Flyway Gradle plugin (used only by the flywayMigrate task that feeds generateJooq)
+# and flyway-core (what the application actually runs) were two versions on purpose:
+# plugin 8.5.13, core 9.2.0. P3 unifies both under the Boot-managed Flyway.
+flyway-plugin = "8.5.13"
+flyway-core = "9.2.0"
+jooq-plugin = "7.1.1"
+jooq = "3.17.3"
+hibernate-types = "2.18.0"
+mapstruct = "1.5.2.Final"
+spring-boot-admin = "2.7.4"
+postgresql = "42.5.0"
+springdoc = "1.6.11"
+graphql-extended-scalars = "18.1"
+easy-random = "5.0.0"
+spock = "2.0-M2-groovy-3.0"
+groovy = "3.0.13"
+testcontainers = "1.20.6"
+
+[libraries]
+# --- flyway (the codegen helper above the app's own migrations) --------------------
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway-core" }
+
+# --- write model -------------------------------------------------------------------
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-jooq = { module = "org.springframework.boot:spring-boot-starter-jooq" }
+hibernate-types = { module = "com.vladmihalcea:hibernate-types-4", version.ref = "hibernate-types" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+
+# --- read model (GraphQL) -------------------------------------------------------------
+spring-boot-starter-graphql = { module = "org.springframework.boot:spring-boot-starter-graphql" }
+graphql-extended-scalars = { module = "com.graphql-java:graphql-java-extended-scalars", version.ref = "graphql-extended-scalars" }
+
+# --- web ----------------------------------------------------------------------------
+# tomcat is excluded from web in the module build in favour of jetty, as before
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-jetty = { module = "org.springframework.boot:spring-boot-starter-jetty" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-log4j2 = { module = "org.springframework.boot:spring-boot-starter-log4j2" }
+springdoc = { module = "org.springdoc:springdoc-openapi-ui", version.ref = "springdoc" }
+
+# --- spring boot admin (client + server + ui, all one version) ----------------------
+spring-boot-admin-starter-client = { module = "de.codecentric:spring-boot-admin-starter-client", version.ref = "spring-boot-admin" }
+spring-boot-admin-starter-server = { module = "de.codecentric:spring-boot-admin-starter-server", version.ref = "spring-boot-admin" }
+spring-boot-admin-server-ui = { module = "de.codecentric:spring-boot-admin-server-ui", version.ref = "spring-boot-admin" }
+
+# --- kotlin / jackson ---------------------------------------------------------------
+jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8" }
+
+# --- mapping ------------------------------------------------------------------------
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
+
+# --- sample-variation generation (ExampleVariationsGenerator - kept on purpose) ------
+easy-random = { module = "org.jeasy:easy-random-core", version.ref = "easy-random" }
+
+# --- jooq codegen (compileOnly keeps the maven codegen artifact off the runtime) ----
+jooq-codegen-maven = { module = "org.jooq:jooq-codegen-maven", version.ref = "jooq" }
+jakarta-xml-bind-api = { module = "jakarta.xml.bind:jakarta.xml.bind-api", version = "4.0.0" }
+
+# --- testing ------------------------------------------------------------------------
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spock-core = { module = "org.spockframework:spock-core", version.ref = "spock" }
+spock-spring = { module = "org.spockframework:spock-spring", version.ref = "spock" }
+groovy-all = { module = "org.codehaus.groovy:groovy-all", version.ref = "groovy" }
+testcontainers = { module = "org.testcontainers:testcontainers", version.ref = "testcontainers" }
+testcontainers-spock = { module = "org.testcontainers:spock", version.ref = "testcontainers" }
+testcontainers-postgresql = { module = "org.testcontainers:postgresql", version.ref = "testcontainers" }
+
+[plugins]
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+flyway = { id = "org.flywaydb.flyway", version.ref = "flyway-plugin" }
+jooq = { id = "nu.studer.jooq", version.ref = "jooq-plugin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+kotlin-jpa = { id = "org.jetbrains.kotlin.plugin.jpa", version.ref = "kotlin" }
+kotlin-allopen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin" }
+kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
