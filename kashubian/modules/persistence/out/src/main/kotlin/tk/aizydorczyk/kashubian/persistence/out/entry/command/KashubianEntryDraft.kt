@@ -14,6 +14,14 @@ data class KashubianEntryDraft(
     val modifiedBy: String?,
     val word: String?,
     val normalizedWord: String?,
+    /**
+     * The sense number of this article within its exact word (HOMOGRAPH_PLAN.md D4). `null`
+     * means *take the next free one* — the store assigns it beside the ids, because "next free
+     * number for this word" is a fact about rows, not a text transformation. Only a recorded
+     * create (`CreateEntryEvent.homographNumber`, replay) hands a number in; the REST contract
+     * never carries one, so no client can skip or duplicate it — that is how F4 happened.
+     */
+    val homographNumber: Int? = null,
     val note: tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText?,
     val priority: Boolean,
     val partOfSpeech: tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType?,

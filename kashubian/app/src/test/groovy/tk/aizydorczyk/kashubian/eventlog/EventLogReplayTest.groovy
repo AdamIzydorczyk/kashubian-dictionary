@@ -119,7 +119,7 @@ class EventLogReplayTest extends BaseTest {
             insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
             values (nextval('event_id_sequence'), 'RENAME_ENTRY',
                     '{"entryId": 1, "newWord": "whatever"}',
-                    'tester', timestamp '2026-01-01 00:00:00', 3)
+                    'tester', timestamp '2026-01-01 00:00:00', 4)
         """)
 
         when: "the entries are gone and the startup recreation runs"
@@ -153,7 +153,7 @@ class EventLogReplayTest extends BaseTest {
                        "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
                        "meanings": [{"translation": {"polish": "nic"},
                                      "definition": {"polish": "nic"}}]}}',
-                    'tester', timestamp '2026-01-01 00:00:00', 3)
+                    'tester', timestamp '2026-01-01 00:00:00', 4)
         """)
 
         when:
@@ -184,10 +184,10 @@ class EventLogReplayTest extends BaseTest {
                        "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
                        "meanings": [{"translation": {"polish": "słowo"},
                                      "definition": {"polish": "słowo"}}]},
-                       "entryId": 7, "meaningIds": [7],
+                       "entryId": 7, "meaningIds": [7], "homographNumber": 1,
                        "auditingInformation": {"userName": "inside-the-payload",
                                               "executionTime": "2025-01-01T00:00:00"}}',
-                    'in-the-columns', timestamp '2026-01-01 00:00:00', 3)
+                    'in-the-columns', timestamp '2026-01-01 00:00:00', 4)
         """)
 
         when: "the startup recreation runs"

@@ -40,4 +40,10 @@ interface KashubianEntryStore {
     fun moveIdSequencesPastStoredIds()
 }
 
-data class EntryIds(val entryId: Long, val meaningIds: List<Long>)
+/**
+ * What an aggregate write produced: its id, its meaning ids, and the sense number the store
+ * assigned this word (HOMOGRAPH_PLAN.md D4 — the number is the store's, so the record of the
+ * write reads it back from here rather than deriving it twice). A REST create/update answers
+ * with the ids; the number is for the record of the write, not for the client.
+ */
+data class EntryIds(val entryId: Long, val meaningIds: List<Long>, val homographNumber: Int)

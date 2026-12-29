@@ -15,6 +15,11 @@ or the seeder (`.../kotlin/tk/aizydorczyk/kashubian/entry/impl/command/SeedKashu
   word referencing it, otherwise startup dies with a "must be created earlier"
   error. When inserting a new word, check every name it references is already
   defined above it.
+- **A `word` is a bare word: no sense numeral.** A headword ending in ` (2)` is the old
+  spelling of a homograph — the numeral is a column now (`homograph_number`,
+  `V1_0_17__homograph_number.sql`), and that migration stripped 272 such rows from the
+  production corpus. Two seed words may now share a spelling: the store numbers them 1, 2,
+  … in the order the file creates them. Never write the number into the word.
 - **`initializer.size` (`kashubian/config/src/main/resources/application.properties`)
   must stay >= the number
   of entries in the file**, or words get silently dropped.

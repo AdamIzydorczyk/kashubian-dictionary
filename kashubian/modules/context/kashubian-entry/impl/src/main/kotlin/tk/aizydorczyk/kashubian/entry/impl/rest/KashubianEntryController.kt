@@ -77,7 +77,7 @@ internal class KashubianEntryController(
             creator.create(kashubianMapper.toDraft(entryDto), auditingInformation)
                     .also { ids ->
                         eventPublisher.publishEvent(CreateEntryEvent(entryDto, ids.entryId,
-                                ids.meaningIds, auditingInformation))
+                                ids.meaningIds, ids.homographNumber, auditingInformation))
                     }
         }.run { ResponseDto(this.entryId, this.meaningIds) }
     }

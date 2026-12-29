@@ -13,10 +13,14 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * which is what lets a replay reproduce them instead of hoping the sequences line up.
  * Version 3 is the localized text: a payload's notes and definitions are no longer strings but
  * objects of the four languages (`LocalizedTextDto`), so a version 2 payload would either fail
- * to read or invent a Polish slot out of an untyped string. Old logs stay on disk; the replay
- * says so loudly, and the data comes from a reseed or a migrated copy of production.
+ * to read or invent a Polish slot out of an untyped string. Version 4 is the homograph sense
+ * number (`CreateEntryEvent.homographNumber`, D5 of HOMOGRAPH_PLAN.md): recovery restores a
+ * create under the number that write was assigned, because re-deriving it would restore the
+ * renumbered groups of the P1 migration in the wrong order — those numbers came from the
+ * migration, not from the log. Old logs stay on disk; the replay says so loudly, and the data
+ * comes from a reseed or a migrated copy of production.
  */
-const val EVENT_CONTRACT_VERSION: Int = 3
+const val EVENT_CONTRACT_VERSION: Int = 4
 
 /**
  * An operation on the kashubian-entry aggregate, as the event log records it. The REST adapter

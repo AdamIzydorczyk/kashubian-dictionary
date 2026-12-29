@@ -74,6 +74,10 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * [writeWordForms] is the only way those rows are written, and it replaces them whole — unlike the
  * child lists, a form is addressed by its slot, so there is nothing to pair by position. Removing
  * an entry needs nothing here: `fk_word_form_kashubian_entry` of `V1_0_9__word_form.sql` cascades.
+ *
+ * And a spelled-alike word is not a suffixed string either: the sense number of a new article is
+ * taken here, beside the ids, and kept across updates while its word is (D4 of HOMOGRAPH_PLAN.md);
+ * the unique index on `(word, homograph_number)` is the guard a race falls into.
  */
 @Repository
 @Transactional(propagation = SUPPORTS)
@@ -98,11 +102,18 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
     private fun insertAggregate(draft: KashubianEntryDraft,
         auditingInformation: AuditingInformation, entryId: Field<Long>,
         meaningIdAt: (Int) -> Field<Long>): EntryIds {
+        // the sense number is taken here, beside the ids (HOMOGRAPH_PLAN.md D4): it is a fact
+        // about the rows that exist, not a transformation of text. A draft that names none —
+        // every REST create — gets the next free one for its word; a recovery hands the recorded
+        // number in, because re-deriving would restore the renumbered groups in the wrong order
+        // (D5). A race — two concurrent creates of one word — is caught by the unique index on
+        // (word, homograph_number), which is the honest guard; the REST path is single-writer.
+        val homographNumber = draft.homographNumber ?: nextFreeHomographNumber(draft.word, null)
         val createdEntryId = dsl.insertInto(KASHUBIAN_ENTRY)
                 .set(KASHUBIAN_ENTRY.ID, entryId)
                 .set(KASHUBIAN_ENTRY.CREATED_AT, auditingInformation.executionTime)
                 .set(KASHUBIAN_ENTRY.CREATED_BY, auditingInformation.userName)
-                .setEntryFields(draft)
+                .setEntryFields(draft, homographNumber)
                 .returning(KASHUBIAN_ENTRY.ID)
                 .fetchOne()!!.getId()
                 .also { writeWordForms(it, draft) }
@@ -114,15 +125,21 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
             insertMeaning(createdEntryId, meaningDraft, meaningIdAt(index))
                     .also { insertChildren(it, meaningDraft) }
         }
-        return EntryIds(createdEntryId, createdMeaningIds)
+        return EntryIds(createdEntryId, createdMeaningIds, homographNumber)
     }
 
     override fun updateEntry(entryId: Long, draft: KashubianEntryDraft,
         auditingInformation: AuditingInformation): EntryIds {
+        // an entry's sense number is stable while its word is: it is the label the reader of that
+        // article sees, and only a rename moves it — into the next free number of the word it
+        // moved to (D6: nothing links by the number, so that is safe, and it is why D4 is safe)
+        val homographNumber = storedHomographNumberIfWordUnchanged(entryId, draft.word)
+                ?: draft.homographNumber
+                ?: nextFreeHomographNumber(draft.word, entryId)
         dsl.update(KASHUBIAN_ENTRY)
                 .set(KASHUBIAN_ENTRY.MODIFIED_AT, auditingInformation.executionTime)
                 .set(KASHUBIAN_ENTRY.MODIFIED_BY, auditingInformation.userName)
-                .setEntryFields(draft)
+                .setEntryFields(draft, homographNumber)
                 .where(KASHUBIAN_ENTRY.ID.eq(entryId))
                 .execute()
         writeLocalizedText(LocalizedTextOwner.KASHUBIAN_ENTRY, entryId, LocalizedTextField.NOTE, draft.note)
@@ -155,7 +172,7 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                         .also { insertChildren(it, meaningDraft) }
             }
         }
-        return EntryIds(entryId, resultIds)
+        return EntryIds(entryId, resultIds, homographNumber)
     }
 
     override fun deleteEntryById(entryId: Long) {
@@ -201,21 +218,52 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.MEANING, meaningId, LocalizedTextField.DEFINITION, draft.definition)
     }
 
-    private fun org.jooq.InsertSetMoreStep<KashubianEntryRecord>.setEntryFields(draft: KashubianEntryDraft) = set(
+    private fun org.jooq.InsertSetMoreStep<KashubianEntryRecord>.setEntryFields(
+        draft: KashubianEntryDraft, homographNumber: Int) = set(
             KASHUBIAN_ENTRY.WORD, draft.word)
             .set(KASHUBIAN_ENTRY.NORMALIZED_WORD, draft.normalizedWord)
+            .set(KASHUBIAN_ENTRY.HOMOGRAPH_NUMBER, homographNumber.toShort())
             .set(KASHUBIAN_ENTRY.PRIORITY, draft.priority)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH, draft.partOfSpeech?.name)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH_SUB_TYPE, draft.partOfSpeechSubType?.name)
             .set(KASHUBIAN_ENTRY.BASE_ID, draft.base)
 
-    private fun org.jooq.UpdateSetMoreStep<KashubianEntryRecord>.setEntryFields(draft: KashubianEntryDraft) = set(
+    private fun org.jooq.UpdateSetMoreStep<KashubianEntryRecord>.setEntryFields(
+        draft: KashubianEntryDraft, homographNumber: Int) = set(
             KASHUBIAN_ENTRY.WORD, draft.word)
             .set(KASHUBIAN_ENTRY.NORMALIZED_WORD, draft.normalizedWord)
+            .set(KASHUBIAN_ENTRY.HOMOGRAPH_NUMBER, homographNumber.toShort())
             .set(KASHUBIAN_ENTRY.PRIORITY, draft.priority)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH, draft.partOfSpeech?.name)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH_SUB_TYPE, draft.partOfSpeechSubType?.name)
             .set(KASHUBIAN_ENTRY.BASE_ID, draft.base)
+
+    /**
+     * The number this entry keeps: its stored one, as long as the draft carries the same word
+     * it was stored under (an entry's sense number is stable while its word is). `null` says
+     * this is a rename — or a first write — and the caller takes the next free number instead.
+     */
+    private fun storedHomographNumberIfWordUnchanged(entryId: Long, word: String?): Int? =
+            dsl.select(KASHUBIAN_ENTRY.HOMOGRAPH_NUMBER)
+                    .from(KASHUBIAN_ENTRY)
+                    .where(KASHUBIAN_ENTRY.ID.eq(entryId))
+                    .and(KASHUBIAN_ENTRY.WORD.isNotDistinctFrom(word))
+                    .fetchOne(0, Int::class.java)
+
+    /** One past the highest number this exact word already has (D2: the exact string, never the
+     *  normalized form). `exclude` is the entry being renamed — its own number is not the next
+     *  free one for the word it is already in. */
+    private fun nextFreeHomographNumber(word: String?, exclude: Long?): Int {
+        word ?: return 1
+        val wordCondition = exclude?.let {
+            KASHUBIAN_ENTRY.WORD.eq(word).and(KASHUBIAN_ENTRY.ID.ne(it))
+        } ?: KASHUBIAN_ENTRY.WORD.eq(word)
+        val highest = dsl.select(DSL.max(KASHUBIAN_ENTRY.HOMOGRAPH_NUMBER))
+                .from(KASHUBIAN_ENTRY)
+                .where(wordCondition)
+                .fetchOne(0, Int::class.java)
+        return (highest ?: 0) + 1
+    }
 
     private fun org.jooq.InsertSetMoreStep<MeaningRecord>.setMeaningFields(draft: MeaningDraft) = set(
             MEANING.ORIGIN, draft.origin)

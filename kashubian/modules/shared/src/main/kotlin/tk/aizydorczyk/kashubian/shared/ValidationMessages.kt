@@ -20,8 +20,8 @@ class ValidationMessages {
         const val FILE_NOT_EXISTS = "FILE_NOT_EXISTS"
         const val MEANING_NOT_EXISTS = "MEANING_NOT_EXISTS"
         const val PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT = "PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT"
-        const val WORD_CHANGED_TO_NON_UNIQUE = "WORD_CHANGED_TO_NON_UNIQUE"
-        const val WORD_NOT_UNIQUE = "WORD_NOT_UNIQUE"
+        // WORD_NOT_UNIQUE / WORD_CHANGED_TO_NON_UNIQUE are gone: a word may name several articles
+        // (homographs), the store numbers the senses (HOMOGRAPH_PLAN.md P2)
         const val NOT_CONTAINS_AT_LEAST_ONE_MEANING = "NOT_CONTAINS_AT_LEAST_ONE_MEANING"
         const val MEANING_OF_UPDATED_ENTRY = "MEANING_OF_UPDATED_ENTRY"
         const val IS_UPDATED_ENTRY = "IS_UPDATED_ENTRY"

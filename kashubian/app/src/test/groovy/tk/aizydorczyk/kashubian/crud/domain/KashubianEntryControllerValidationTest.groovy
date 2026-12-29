@@ -37,8 +37,6 @@ import static tk.aizydorczyk.kashubian.shared.ValidationMessages.MEANING_OF_UPDA
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.NOT_CONTAINS_AT_LEAST_ONE_MEANING
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.VARIATION_IS_NOT_NULL
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.WORD_CHANGED_TO_NON_UNIQUE
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.WORD_NOT_UNIQUE
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = [TestConfig.class])
@@ -46,23 +44,9 @@ import static tk.aizydorczyk.kashubian.shared.ValidationMessages.WORD_NOT_UNIQUE
 @ContextConfiguration(initializers = TestConfig.Initializer.class)
 class KashubianEntryControllerValidationTest extends BaseTest {
 
-    @SqlGroup([
-            @Sql(scripts = "/sql/insert_entry.sql"),
-            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
-    ])
-    def "should return status 400 and WORD_NOT_UNIQUE message"() {
-        given:
-        def requestBody = asJsonString("json/post_put_entry_non_unique_word.json")
-
-        when:
-        def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
-
-        then:
-        result.andExpect(status().isBadRequest())
-        and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(WORD_NOT_UNIQUE))
-        result.andExpect(jsonPath('$.fieldErrors[0].name').value("word"))
-    }
+    // the WORD_NOT_UNIQUE / WORD_CHANGED_TO_NON_UNIQUE specs are gone with their validators:
+    // a repeated word is no longer a rejection, it is a numbered second article
+    // (HOMOGRAPH_PLAN.md P2)
 
     @SqlGroup([
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
@@ -284,24 +268,6 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         and:
         result.andExpect(jsonPath('$.fieldErrors[0].message').value(HYPERONIM_IDS_REPEATED_IN_MEANINGS))
         result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings"))
-    }
-
-    @SqlGroup([
-            @Sql(scripts = "/sql/insert_2_entries.sql"),
-            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
-    ])
-    def "should return status 400 and WORD_CHANGED_TO_NON_UNIQUE message"() {
-        given:
-        def requestBody = asJsonString("json/post_put_entry_non_unique_word.json")
-
-        when:
-        def result = mockMvc.perform(prepareRequest(put(KASHUBIAN_ENTRY_PATH + ENTRY_ID_PATH, 1L), requestBody))
-
-        then:
-        result.andExpect(status().isBadRequest())
-        and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(WORD_CHANGED_TO_NON_UNIQUE))
-        result.andExpect(jsonPath('$.fieldErrors[0].name').value("word"))
     }
 
     @SqlGroup([

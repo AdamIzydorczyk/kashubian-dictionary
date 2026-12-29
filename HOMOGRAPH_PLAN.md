@@ -1,8 +1,8 @@
 # Plan: homographs — move the sense numeral out of `word` and into data
 
-> **Status: P1 done (2026-12-29) — the data has moved; nothing else has.** The migration is applied
-> and every loudness check in it passes on the production dump; the write path, the read model and
-> the frontend are the phases that come next.
+> **Status: P1 and P2 done (2026-12-29).** The data has moved and the write path now owns the
+> number: an entry is created with the next free number of its word and keeps it while its word is
+> unchanged, the log records it, and a replay restores it. The read model and the frontend come next.
 > The direction (a `homograph_number` on the entry, grouped by the exact `word`, assigned by the store,
 > never by the client; a list row that is a word, counting its
 > senses and opening into a sense picker) and decisions D1–D9 were agreed with the owner on 2026-12-29. The
@@ -181,7 +181,13 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     involved), `trg_word_form_slot_matches_entry_sub_type`, and the four data defects of F8 — the
     migration must not "fix" them.
 * **P2 — the write path.**
-
+  *(done. The two validators, their messages, their two specs and their fixture are gone.
+  `EventLogRecordingTest` now stamps version 4 and reads the assigned number back out of the payload,
+  and a v3 row — `sql/insert_legacy_v3_event.sql`, the shape just before the number existed — is
+  refused with the existing message rather than replayed under an invented number. What the store does
+  with a repeated word (`(1)`, `(2)`, `(3)`), a rename taking the next free number while an ordinary
+  update keeps its own, and a replay restoring recorded numbers in their recorded order, is pinned in
+  `homograph/HomographsTest`, which comes with P3, its other spec being the read of those numbers.)*
   * Delete `entry/out/validators/UniqueWord.kt` and `UnchangedWordToNonUnique.kt`, their two messages
     in `shared/ValidationMessages.kt:23-24`, both annotations on `KashubianEntryDto.word` (:33-34),
     the two specs in `KashubianEntryControllerValidationTest.groovy:53,293` and the fixture
@@ -220,7 +226,7 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     `note` — both are already in the read model, and the entry page renders them today
     (`entry-page.html:18,75-77`). The only new work is P4.2's meaning anchor, and that is frontend.
 * **P4 — the frontend half** (`../dictionary-fe`).
-  * **P4.1 one label, one place (F9).**A new `headwordLabel({ word, homographNumber, homographTotal })`
+  * **P4.1 one label, one place (F9).** A new `headwordLabel({ word, homographNumber, homographTotal })`
     in `src/app/modules/shared/`, beside `word-pill.ts`: it prints the numeral **only when
     `homographTotal > 1`**, in the shape `czë (2)` the data displays today. All three render sites call
     it — `word-pill.ts` (covering `search-page.html:190,250`, the see-also chips `entry-page.html:145`,
@@ -261,21 +267,21 @@ the answer"*. The only thing distinguishing those rows is the suffix.
       `word: { EQ: … }` instead of trusting what happens to be in the page.
     * A translation search keeps the matched translation beside each sense line
       (`search-page.html:193-200`), so folding never hides which translation matched.
-  * **P4.3 types and selections.**`entry.models.ts` (`KashubianEntry:11`, the Word-of-the-Day record
+  * **P4.3 types and selections.** `entry.models.ts` (`KashubianEntry:11`, the Word-of-the-Day record
     :23, the shapes at :45,72,133) gains `homographNumber`, `homographTotal` and `wordMeaningsCount`;
     every query in
     `graphql.service.ts` that selects `word` for display
     (:50,64,80,143,284,303,320,342,369,391) selects them next to it, so a missing one fails in review
     instead of rendering blank.
-  * **P4.4 the autocomplete changes, on purpose (F10).**Clean words make `foldSuggestions`
+  * **P4.4 the autocomplete changes, on purpose (F10).** Clean words make `foldSuggestions`
     (`graphql.service.ts:244-262`) fold every sense of `czë` into **one** suggestion row carrying
     `entryIds: [ … ]`; `suggestionSelected` then keeps the list instead of jumping, which is already the
     coded intent (`search-page.ts:306-318`). That list is the folded one of P4.2 — so choosing a word
     with several senses no longer drops the reader on an arbitrary one of them. Pin it in specs: one row
     per word, not per sense; a single-sense word still opens its entry; the freed slots show other words.
-  * **P4.5 Word of the Day**(`word-of-the-day.html:5`) renders through `headwordLabel` once P3 feeds
+  * **P4.5 Word of the Day** (`word-of-the-day.html:5`) renders through `headwordLabel` once P3 feeds
     it. Land that pair together.
-  * **P4.6 the admin, where the deleted validator used to speak.**`entry-edit-page.ts` learns of a
+  * **P4.6 the admin, where the deleted validator used to speak.** `entry-edit-page.ts` learns of a
     duplicate word today only from a rejected save (`errorText`/`fieldErrors`, :299-334). Instead: on
     word blur, `findAllKashubianEntries(page: {0,5}, where: { word: { EQ: <word> } })`, and an
     informational line — "this word already has N senses; this will be sense N+1". Never a blocker:
@@ -283,14 +289,14 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     (D4); the edit page shows what the server assigned. The admin table deliberately **keeps one row per
     entry** — an editor works on entries and labels them with their number; P4.2's folding is for
     readers.
-  * **P4.7 sibling senses on the entry page (optional, second pass).**"inne znaczenia" under the
+  * **P4.7 sibling senses on the entry page (optional, second pass).** "inne znaczenia" under the
     heading, built from the same component and the same `EQ` query as the P4.2 picker; `homographTotal`
     only decides whether the section renders at all.
   * **P4.8 reordering is *not* in this plan (correction).** The first draft of P4 promised a reorder
     control. D4 gives the number to the server and no use case renumbers a group, so reordering needs a
     mutation (`MoveHomographSense`) with its event contract and replay handler — a decision of its own,
     not a control on a form. Recorded as open rather than deferred silently.
-  * **P4.9 i18n.**The count reuses `MEANINGS_COUNT`; the numeral is not translatable text. New keys:
+  * **P4.9 i18n.** The count reuses `MEANINGS_COUNT`; the numeral is not translatable text. New keys:
     the admin's line (`SENSES_OF_THIS_WORD`, `WILL_BE_SENSE_N`) and, if the disclosure wants one, a
     prompt for the picker (`CHOOSE_MEANING`) — in the dictionaries the app already carries.
 

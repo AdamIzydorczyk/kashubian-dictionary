@@ -18,8 +18,6 @@ import tk.aizydorczyk.kashubian.entry.out.validators.NotUpdatedEntry
 import tk.aizydorczyk.kashubian.entry.out.validators.OnCreate
 import tk.aizydorczyk.kashubian.entry.out.validators.OnUpdate
 import tk.aizydorczyk.kashubian.entry.out.validators.PartOfSpeechAndSubTypeConsistent
-import tk.aizydorczyk.kashubian.entry.out.validators.UnchangedWordToNonUnique
-import tk.aizydorczyk.kashubian.entry.out.validators.UniqueWord
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
@@ -29,9 +27,9 @@ import jakarta.validation.constraints.Size
 @CorrectVariationJsonFormatByPartOfSpeechSubType(groups = [OnCreate::class, OnUpdate::class])
 @PartOfSpeechAndSubTypeConsistent(groups = [OnCreate::class, OnUpdate::class])
 data class KashubianEntryDto(
+    // no uniqueness validator on the word: a word may name several articles (homographs), and the
+    // store assigns the sense number that makes (word, number) unique (HOMOGRAPH_PLAN.md D1, D4)
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
-    @field:UniqueWord(groups = [OnCreate::class])
-    @field:UnchangedWordToNonUnique(groups = [OnUpdate::class])
     @field:NotBlank(message = IS_BLANK, groups = [OnCreate::class, OnUpdate::class])
     @field:Size(max = 100, message = LENGTH_100_EXCEED, groups = [OnCreate::class, OnUpdate::class])
     val word: String?,

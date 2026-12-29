@@ -10,7 +10,9 @@ internal class KashubianEntryCreator(private val store: KashubianEntryStore) {
         store.createEntry(draft.withNormalizedFields(), auditingInformation)
 
     /** Recovery of a recorded create: the same aggregate, written under the ids that create
-     *  produced, so restoring it does not depend on how sequences were consumed around it. */
+     *  produced, so restoring it does not depend on how sequences were consumed around it. The
+     *  draft carries the recorded sense number; a draft without one would take the next free
+     *  one, which is not what recovery means (D5 of HOMOGRAPH_PLAN.md). */
     fun restore(draft: KashubianEntryDraft, auditingInformation: AuditingInformation,
         entryId: Long, meaningIds: List<Long>): EntryIds =
         store.createEntry(draft.withNormalizedFields(), auditingInformation, entryId, meaningIds)

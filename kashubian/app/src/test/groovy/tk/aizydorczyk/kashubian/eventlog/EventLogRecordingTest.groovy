@@ -149,7 +149,7 @@ class EventLogRecordingTest extends BaseTest {
             transactionSupport.executeInTransaction {
                 def written = entryCreator.create(entryMapper.toDraft(entry), audit)
                 eventPublisher.publishEvent(new CreateEntryEvent(entry, written.entryId,
-                        written.meaningIds, audit))
+                        written.meaningIds, written.homographNumber, audit))
                 throw new IllegalStateException("the write fails after its event was recorded")
             }
         } catch (Exception expected) {
@@ -203,9 +203,11 @@ class EventLogRecordingTest extends BaseTest {
         then: "the event carries exactly what the response answered - recovery reads the log, not the response"
         def event = eventStore.findAllEvents().first()
         event.eventType == "CREATE_ENTRY"
-        event.eventVersion == 3
+        event.eventVersion == 4
         event.payload.get("entryId").asLong() == (response.entryId as long)
         event.payload.get("meaningIds").collect { it.asLong() } == response.meaningIds.collect { it as long }
+        and: "and the sense number the store assigned, which no client could have typed (D4/D5)"
+        event.payload.get("homographNumber").asInt() == 1
         and: "and the payload still carries the operation itself"
         event.payload.get("entryDto").get("meanings").size() == 2
     }
@@ -269,6 +271,29 @@ class EventLogRecordingTest extends BaseTest {
         failure != null
         failure.message.contains("legacy event log")
         failure.message.contains("contract version 2")
+        and: "and the log's data stayed out of the database"
+        entryStore.countAllEntries() == 0L
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_legacy_v3_event.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "data recreation refuses the log recorded before the sense number existed"() {
+        given: "a version 3 log: its creates name no sense number, and re-deriving one would be guessing (D5)"
+        def failure = null
+
+        when: "the startup recreation runs"
+        try {
+            seeder.run(new DefaultApplicationArguments(new String[0]))
+        } catch (Exception expected) {
+            failure = expected
+        }
+
+        then: "the v3 row is refused with the existing message, not replayed under an invented number"
+        failure != null
+        failure.message.contains("legacy event log")
+        failure.message.contains("contract version 3")
         and: "and the log's data stayed out of the database"
         entryStore.countAllEntries() == 0L
     }

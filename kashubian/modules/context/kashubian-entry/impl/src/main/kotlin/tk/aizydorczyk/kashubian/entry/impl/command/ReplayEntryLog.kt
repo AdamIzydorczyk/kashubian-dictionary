@@ -68,8 +68,13 @@ internal class ReplayEntryLog(
         when (record.eventType) {
             CreateEntryEvent.CREATE_ENTRY -> {
                 val created = read(record, CreateEntryEvent::class.java, auditingInformation)
-                creator.restore(entryMapper.toDraft(created.entryDto), auditingInformation,
-                        created.entryId, created.meaningIds)
+                // the recorded sense number rides into the draft: recovery restores it, it does
+                // not re-derive it (D5 of HOMOGRAPH_PLAN.md) — the numbers of the migrated groups
+                // came from the migration, not from this log
+                creator.restore(
+                        entryMapper.toDraft(created.entryDto)
+                                .copy(homographNumber = created.homographNumber),
+                        auditingInformation, created.entryId, created.meaningIds)
             }
             UpdateEntryEvent.UPDATE_ENTRY -> {
                 val updated = read(record, UpdateEntryEvent::class.java, auditingInformation)
