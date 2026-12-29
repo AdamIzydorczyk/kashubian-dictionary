@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.exception
+package tk.aizydorczyk.kashubian.shared.error
 
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.multipart.MaxUploadSizeExceededException
-import tk.aizydorczyk.kashubian.crud.model.dto.ValidationErrorDto
+import tk.aizydorczyk.kashubian.shared.rest.ValidationErrorDto
 import javax.naming.SizeLimitExceededException
 import jakarta.validation.ConstraintViolationException
 

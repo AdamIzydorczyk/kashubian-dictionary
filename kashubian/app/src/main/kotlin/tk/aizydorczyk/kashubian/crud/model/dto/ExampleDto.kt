@@ -1,7 +1,7 @@
 package tk.aizydorczyk.kashubian.crud.model.dto
 
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IS_NULL
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.LENGTH_150_EXCEED
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_NULL
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.LENGTH_150_EXCEED
 import tk.aizydorczyk.kashubian.crud.validator.OnCreate
 import tk.aizydorczyk.kashubian.crud.validator.OnUpdate
 import jakarta.validation.constraints.NotNull

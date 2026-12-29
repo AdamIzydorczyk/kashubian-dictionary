@@ -4,10 +4,10 @@ import tools.jackson.databind.node.ObjectNode
 import io.swagger.v3.oas.annotations.media.Schema
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
 import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechType
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IS_BLANK
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IS_NULL
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.LENGTH_100_EXCEED
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.NOT_CONTAINS_AT_LEAST_ONE_MEANING
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_BLANK
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_NULL
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.LENGTH_100_EXCEED
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.NOT_CONTAINS_AT_LEAST_ONE_MEANING
 import tk.aizydorczyk.kashubian.crud.validator.CorrectVariationJsonFormatByPartOfSpeechSubType
 import tk.aizydorczyk.kashubian.crud.validator.EntryExists
 import tk.aizydorczyk.kashubian.crud.validator.HyperonimIdNotInUpdatedEntryMeaningsHyperonims

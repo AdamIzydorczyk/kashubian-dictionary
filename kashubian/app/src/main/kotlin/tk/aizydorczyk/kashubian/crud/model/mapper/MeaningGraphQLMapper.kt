@@ -14,7 +14,7 @@ import tk.aizydorczyk.kashubian.crud.model.graphql.model.ProverbGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.QuoteGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.SynonymGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.TranslationGraphQL
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.GraphQLMapper
+import tk.aizydorczyk.kashubian.shared.graph.GraphQLMapper
 
 class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
     override fun map(results: Result<Record>): List<MeaningGraphQL> {

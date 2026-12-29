@@ -1,7 +1,7 @@
 package tk.aizydorczyk.kashubian.crud.model.graphql.model
 
 import tools.jackson.databind.JsonNode
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.GraphQLModel
+import tk.aizydorczyk.kashubian.shared.graph.GraphQLModel
 
 data class MeaningGraphQL(
     val id: Long,

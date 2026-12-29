@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.model.entity
 
-import tk.aizydorczyk.kashubian.crud.extension.normalize
+import tk.aizydorczyk.kashubian.shared.normalize
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id

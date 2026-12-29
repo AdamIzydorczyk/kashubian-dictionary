@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.query.graphql.base
+package tk.aizydorczyk.kashubian.shared.graph
 
 import tools.jackson.databind.JsonNode
 import graphql.schema.SelectedField
@@ -15,9 +15,9 @@ import org.jooq.impl.TableImpl
 import org.jooq.impl.UpdatableRecordImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import tk.aizydorczyk.kashubian.crud.extension.normalize
-import tk.aizydorczyk.kashubian.crud.model.graphql.criteria.PageCriteria
-import tk.aizydorczyk.kashubian.crud.model.value.GraphQLFields.Companion.SELECT_PREFIX
+import tk.aizydorczyk.kashubian.shared.normalize
+import tk.aizydorczyk.kashubian.shared.graph.criteria.PageCriteria
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.SELECT_PREFIX
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.createType

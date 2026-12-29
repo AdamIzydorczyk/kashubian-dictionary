@@ -6,14 +6,14 @@ import org.jooq.Field
 import org.jooq.QueryPart
 import org.springframework.stereotype.Component
 import tk.aizydorczyk.kashubian.crud.model.graphql.criteria.KashubianEntryCriteriaExpression
-import tk.aizydorczyk.kashubian.crud.model.graphql.criteria.PageCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.PageCriteria
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.KashubianEntryGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.page.KashubianEntriesPaged
 import tk.aizydorczyk.kashubian.crud.model.mapper.KashubianEntryGraphQLMapper
 import tk.aizydorczyk.kashubian.crud.model.value.GraphQLColumnsAndTables.Companion.entryId
 import tk.aizydorczyk.kashubian.crud.model.value.GraphQLColumnsAndTables.Companion.entryTable
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.AllFinderBase
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.JoinTableWithCondition
+import tk.aizydorczyk.kashubian.shared.graph.AllFinderBase
+import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 import tk.aizydorczyk.kashubian.crud.query.graphql.entry.KashubianEntryQueryRelations.CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN
 import tk.aizydorczyk.kashubian.crud.query.graphql.entry.KashubianEntryQueryRelations.FIND_ALL_FIELD_TO_COLUMN_RELATIONS
 import tk.aizydorczyk.kashubian.crud.query.graphql.entry.KashubianEntryQueryRelations.FIND_ALL_FIELD_TO_JOIN_RELATIONS

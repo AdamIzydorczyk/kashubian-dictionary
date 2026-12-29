@@ -35,10 +35,6 @@ plugins {
 // group/version come from the root build; P3 (REFACTOR_PLAN.md): :kashubian:app is the module
 // the old single source set lives in until P4 moves it out slice by slice.
 
-repositories {
-    mavenCentral()
-}
-
 configurations {
     all {
         exclude("org.springframework.boot", "spring-boot-starter-logging")

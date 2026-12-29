@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.crud.validator
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import tk.aizydorczyk.kashubian.crud.model.dto.MeaningDto
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.HYPERONIM_IDS_REPEATED_IN_MEANINGS
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.HYPERONIM_IDS_REPEATED_IN_MEANINGS
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext

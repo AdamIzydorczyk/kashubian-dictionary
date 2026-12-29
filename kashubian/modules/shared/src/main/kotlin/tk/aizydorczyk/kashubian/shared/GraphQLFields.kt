@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.value
+package tk.aizydorczyk.kashubian.shared
 
 class GraphQLFields {
     companion object {

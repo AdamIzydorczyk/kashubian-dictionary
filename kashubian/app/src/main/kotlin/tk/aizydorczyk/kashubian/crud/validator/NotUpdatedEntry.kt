@@ -3,8 +3,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.ENTRY_ID
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IS_UPDATED_ENTRY
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_UPDATED_ENTRY
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator

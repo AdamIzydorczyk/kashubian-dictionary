@@ -57,3 +57,11 @@ include(
     // graph adapters, the REST-only finders, the mappers, the seeder
     ":kashubian:app", // Spring Boot application: wiring, security chain, integration tests
 )
+
+// One repository definition for every module, contra-style; the per-module build files stay
+// about edges only.
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}

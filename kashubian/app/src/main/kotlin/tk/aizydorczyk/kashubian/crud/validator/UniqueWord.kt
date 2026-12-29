@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import tk.aizydorczyk.kashubian.crud.domain.KashubianEntryRepository
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.WORD_NOT_UNIQUE
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.WORD_NOT_UNIQUE
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext

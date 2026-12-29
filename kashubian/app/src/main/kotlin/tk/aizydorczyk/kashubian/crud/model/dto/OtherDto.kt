@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.model.dto
 
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.IS_NULL
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_NULL
 import tk.aizydorczyk.kashubian.crud.validator.EntryExists
 import tk.aizydorczyk.kashubian.crud.validator.NotUpdatedEntry
 import tk.aizydorczyk.kashubian.crud.validator.OnCreate

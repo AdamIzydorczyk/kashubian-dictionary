@@ -9,8 +9,8 @@ import org.springframework.transaction.annotation.Transactional
 import tk.aizydorczyk.kashubian.crud.model.entity.BaseEntity
 import tk.aizydorczyk.kashubian.crud.model.entity.Event
 import tk.aizydorczyk.kashubian.crud.model.entity.SoundFile
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.ENTRY_ID
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.MEANING_ID
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.MEANING_ID
 import jakarta.persistence.EntityManager
 
 @Repository

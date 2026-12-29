@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.domain
 
-import tk.aizydorczyk.kashubian.crud.extension.normalize
+import tk.aizydorczyk.kashubian.shared.normalize
 import tk.aizydorczyk.kashubian.crud.model.entity.ChildEntity
 import tk.aizydorczyk.kashubian.crud.model.entity.KashubianEntry
 import tk.aizydorczyk.kashubian.crud.model.entity.Meaning

@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.crud.validator
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import tk.aizydorczyk.kashubian.crud.model.dto.KashubianEntryDto
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext

@@ -6,8 +6,8 @@ import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.servlet.HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE
 import tk.aizydorczyk.kashubian.crud.domain.KashubianEntryRepository
 import tk.aizydorczyk.kashubian.crud.model.dto.MeaningDto
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.ENTRY_ID
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.HYPERONIM_ID_IN_UPDATED_ENTRY_MEANINGS_HYPERONIMS
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.HYPERONIM_ID_IN_UPDATED_ENTRY_MEANINGS_HYPERONIMS
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator

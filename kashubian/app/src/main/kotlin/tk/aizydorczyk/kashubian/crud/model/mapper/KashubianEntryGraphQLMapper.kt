@@ -18,7 +18,7 @@ import tk.aizydorczyk.kashubian.crud.model.graphql.model.QuoteGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.SoundFileGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.SynonymGraphQL
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.TranslationGraphQL
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.GraphQLMapper
+import tk.aizydorczyk.kashubian.shared.graph.GraphQLMapper
 
 class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL> {
     override fun map(results: Result<Record>): List<KashubianEntryGraphQL> {

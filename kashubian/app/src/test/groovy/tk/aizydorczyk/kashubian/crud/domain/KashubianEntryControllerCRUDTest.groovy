@@ -14,8 +14,8 @@ import static org.springframework.test.context.jdbc.Sql.ExecutionPhase.AFTER_TES
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
-import static tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.GRAPH_QL_PATH
-import static tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.KASHUBIAN_ENTRY_PATH
+import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.GRAPH_QL_PATH
+import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.KASHUBIAN_ENTRY_PATH
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = [TestConfig.class])

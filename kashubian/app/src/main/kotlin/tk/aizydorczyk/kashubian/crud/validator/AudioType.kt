@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.crud.validator
 import org.springframework.stereotype.Component
 import org.springframework.web.context.annotation.RequestScope
 import org.springframework.web.multipart.MultipartFile
-import tk.aizydorczyk.kashubian.crud.model.value.ValidationMessages.Companion.NOT_AUDIO_EXTENSION_OR_MIME_TYPE
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.NOT_AUDIO_EXTENSION_OR_MIME_TYPE
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext

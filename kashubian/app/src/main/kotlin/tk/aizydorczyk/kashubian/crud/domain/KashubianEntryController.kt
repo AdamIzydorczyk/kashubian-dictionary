@@ -29,11 +29,11 @@ import tk.aizydorczyk.kashubian.crud.event.DeleteSoundFileEvent
 import tk.aizydorczyk.kashubian.crud.event.UpdateEntryEvent
 import tk.aizydorczyk.kashubian.crud.event.UploadSoundFileEvent
 import tk.aizydorczyk.kashubian.crud.model.dto.KashubianEntryDto
-import tk.aizydorczyk.kashubian.crud.model.dto.ResponseDto
+import tk.aizydorczyk.kashubian.shared.rest.ResponseDto
 import tk.aizydorczyk.kashubian.crud.model.mapper.KashubianEntryMapper
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.ENTRY_ID_PATH
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.FILE_PATH
-import tk.aizydorczyk.kashubian.crud.model.value.AnnotationConstants.Companion.KASHUBIAN_ENTRY_PATH
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID_PATH
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.FILE_PATH
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.KASHUBIAN_ENTRY_PATH
 import tk.aizydorczyk.kashubian.crud.validator.AudioType
 import tk.aizydorczyk.kashubian.crud.validator.EntryExists
 import tk.aizydorczyk.kashubian.crud.validator.FileExists

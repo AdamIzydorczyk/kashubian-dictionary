@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.query.graphql.base
+package tk.aizydorczyk.kashubian.shared.graph
 
 import org.jooq.Condition
 import org.jooq.impl.TableImpl

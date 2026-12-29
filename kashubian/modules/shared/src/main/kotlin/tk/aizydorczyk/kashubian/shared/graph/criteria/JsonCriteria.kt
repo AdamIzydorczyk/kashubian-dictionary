@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.graphql.criteria
+package tk.aizydorczyk.kashubian.shared.graph.criteria
 
 import tools.jackson.databind.JsonNode
 

@@ -1,6 +1,11 @@
 package tk.aizydorczyk.kashubian.crud.model.graphql.criteria
 
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.CriteriaExpression
+import tk.aizydorczyk.kashubian.shared.graph.CriteriaExpression
+import tk.aizydorczyk.kashubian.shared.graph.criteria.NumericCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.StringCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.JsonCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.NormalizedCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.BooleanCriteria
 
 data class KashubianEntryCriteriaExpression(
     val id: NumericCriteria?,

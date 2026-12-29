@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.dto
+package tk.aizydorczyk.kashubian.shared.rest
 
 data class ValidationErrorDto(
     val objectErrors: Set<Map<String, String>> = emptySet(),

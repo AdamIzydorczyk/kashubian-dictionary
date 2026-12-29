@@ -1,11 +1,11 @@
-package tk.aizydorczyk.kashubian.crud.extension
+package tk.aizydorczyk.kashubian.shared
 
 import org.apache.commons.lang3.StringUtils
 import org.jooq.Condition
 import org.jooq.QueryPart
 import org.jooq.impl.TableImpl
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.FieldWithJoins
-import tk.aizydorczyk.kashubian.crud.query.graphql.base.JoinTableWithCondition
+import tk.aizydorczyk.kashubian.shared.graph.FieldWithJoins
+import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 
 fun String.normalize(): String = this.let(StringUtils::stripAccents)
     .replace("\\s".toRegex(), "")
