@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.event.TransactionalEventListener
 import tk.aizydorczyk.kashubian.crud.event.KashubianEntryApplicationEvent
-import tk.aizydorczyk.kashubian.crud.model.entity.Event
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Event
 import jakarta.persistence.EntityManager
 
 

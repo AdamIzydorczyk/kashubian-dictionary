@@ -1,8 +1,8 @@
 package tk.aizydorczyk.kashubian.crud.domain
 
 import tk.aizydorczyk.kashubian.shared.normalize
-import tk.aizydorczyk.kashubian.crud.model.entity.ChildEntity
-import tk.aizydorczyk.kashubian.crud.model.entity.KashubianEntry
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.ChildEntity
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntry
 import tk.aizydorczyk.kashubian.infrastructure.AuditingInformation
 import jakarta.persistence.EntityManager
 

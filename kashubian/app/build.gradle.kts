@@ -1,4 +1,3 @@
-import nu.studer.gradle.jooq.JooqEdition.OSS
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent.FAILED
 import org.gradle.api.tasks.testing.logging.TestLogEvent.PASSED
@@ -7,24 +6,9 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_ERROR
 import org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_OUT
 import org.gradle.api.tasks.testing.logging.TestLogEvent.STARTED
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import java.lang.System.getenv
-
-buildscript {
-    repositories {
-        mavenCentral()
-    }
-    dependencies {
-        // The flywayMigrate task runs on the buildscript classpath, and Flyway 10+ keeps
-        // Postgres support in a separate artifact; the JDBC driver is needed there too.
-        classpath("org.flywaydb:flyway-database-postgresql:13.15.0")
-        classpath("org.postgresql:postgresql:42.7.15")
-    }
-}
 
 plugins {
     alias(libs.plugins.spring.boot)
-    alias(libs.plugins.flyway)
-    alias(libs.plugins.jooq)
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.spring)
     alias(libs.plugins.kotlin.jpa)
@@ -51,8 +35,10 @@ dependencies {
     implementation(project(":kashubian:infrastructure")) // TransactionSupport, the Clock
     implementation(project(":kashubian:modules:persistence:out")) // the store and event contracts
     implementation(project(":kashubian:modules:context:kashubian-entry:out")) // the aggregate's contracts
-    // the write model and the aggregate beans, as jars: the stores, the migrations, the controllers
-    runtimeOnly(project(":kashubian:modules:persistence:impl"))
+    // the write model and the aggregate beans: app's wiring and its remaining classes see the
+    // store classes at compile time (P4 edge deviation noted in the plan: single aggregate,
+    // EntityManager-centric write path); the aggregate impl only arrives as a jar
+    implementation(project(":kashubian:modules:persistence:impl"))
     runtimeOnly(project(":kashubian:modules:context:kashubian-entry:impl"))
 
     // Spring Boot 4 dropped the io.spring.dependency-management plugin: the BOM is a
@@ -86,8 +72,6 @@ dependencies {
     // EasyRandom backs ExampleVariationsGenerator (GET /custom-query/variation-example);
     // the former JavaFaker/EasyRandom *seeding* is gone, this use is not.
     implementation(libs.easy.random)
-    jooqGenerator(libs.jakarta.xml.bind.api)
-    jooqGenerator(libs.postgresql.jdbc)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spock.core)
@@ -191,56 +175,5 @@ tasks.withType<Test> {
     }
 }
 
-flyway {
-    locations = arrayOf("filesystem:./src/main/resources/db/migration")
-    driver = "org.postgresql.Driver"
-    url = getenv("DB_URL")
-    user = getenv("DB_USER")
-    password = getenv("DB_PASSWORD")
-}
-
-
-jooq {
-    // [versions].nu-studer-jooq is the plugin, [versions].jooq is the library.
-    version.set(libs.versions.jooq.get())
-    edition.set(OSS)
-
-    configurations {
-        create("main") {
-            jooqConfiguration.apply {
-                jdbc.apply {
-                    driver = "org.postgresql.Driver"
-                    url = getenv("DB_URL")
-                    user = getenv("DB_USER")
-                    password = getenv("DB_PASSWORD")
-                }
-                generator.apply {
-                    name = "org.jooq.codegen.DefaultGenerator"
-                    database.apply {
-                        name = "org.jooq.meta.postgres.PostgresDatabase"
-                        inputSchema = "public"
-                        excludes = "flyway_schema_history"
-                    }
-                    generate.apply {
-                        isDeprecated = false
-                        isRecords = true
-                        isImmutablePojos = true
-                        isFluentSetters = true
-                    }
-                    target.apply {
-                        packageName = "tk.aizydorczyk.kashubian.crud.model.entitysearch"
-                        directory = "build/generated/source/jooq/main"
-                    }
-                    strategy.name = "org.jooq.codegen.DefaultGeneratorStrategy"
-                }
-            }
-        }
-    }
-}
-
-tasks {
-    named("generateJooq") {
-        dependsOn(flywayMigrate)
-    }
-
-}
+// The Flyway history and the jOOQ codegen live in the persistence modules (P4): the migrations
+// in :persistence:impl, the generated `entitysearch` schema in :persistence:out.

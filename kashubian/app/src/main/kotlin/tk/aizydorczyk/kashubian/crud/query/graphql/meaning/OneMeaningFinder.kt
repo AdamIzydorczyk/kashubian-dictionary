@@ -4,7 +4,7 @@ import graphql.schema.SelectedField
 import org.jooq.DSLContext
 import org.jooq.Field
 import org.springframework.stereotype.Component
-import tk.aizydorczyk.kashubian.crud.model.entitysearch.tables.Meaning
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.Meaning
 import tk.aizydorczyk.kashubian.crud.model.graphql.model.MeaningGraphQL
 import tk.aizydorczyk.kashubian.crud.model.mapper.MeaningGraphQLMapper
 import tk.aizydorczyk.kashubian.crud.model.value.GraphQLColumnsAndTables.Companion.meaningId

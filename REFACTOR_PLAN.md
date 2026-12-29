@@ -234,6 +234,23 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
   move to module resources and app merges them via `spring.graphql.schema.locations`. After
   each slice: its tests are green at the new place; the old copy is deleted in the same
   commit only when nothing references it.
+  <!-- P4 execution notes (deviations from §2/§3, all behavior-neutral): -->
+  - generated `entitysearch` moved to **persistence:out**, not impl: the GraphQL read models
+    above the boundary name the generated tables, so the schema is the store's contract
+    vocabulary (the jooq plugin + `jooqGenerator` classpath live there; `generateJooq`
+    depends on `:persistence:impl:flywayMigrate`, and the Flyway plugin + migrations sit in
+    persistence:impl — applied in-module for the SPI classloader reason from P3);
+  - stored enums (`PartOfSpeechType/SubType`) → `persistence.out.entry.values` as planned;
+  - store interfaces were **not** introduced: `entry:impl` (and app's remaining classes during
+    the move) name `KashubianEntryRepository`/entities through a compile edge
+    `→ persistence:impl`. Documented single-aggregate deviation: the write path is
+    EntityManager-centric and an indirection-only interface adds nothing; introducing
+    `KashubianEntryStore` in persistence:out is the P5 option if wanted;
+  - `crud/event/*` carries the aggregate's own command DTOs, so the event contracts land in
+    **entry.out** (not persistence.out — that would invert the dependency), and
+    `TransactionEventListener` lands with the aggregate's sink in `entry.impl`;
+  - shared carries the error contract, constants and the *generic* GraphQL/finder machinery;
+    concrete graph models/criteria stay for entry.out (slice 5).
 * **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring

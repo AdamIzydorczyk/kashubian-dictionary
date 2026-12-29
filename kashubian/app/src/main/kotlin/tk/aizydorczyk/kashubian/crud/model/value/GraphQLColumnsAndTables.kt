@@ -3,8 +3,8 @@ package tk.aizydorczyk.kashubian.crud.model.value
 import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.select
 import org.jooq.impl.DSL.selectCount
-import tk.aizydorczyk.kashubian.crud.model.entitysearch.Routines
-import tk.aizydorczyk.kashubian.crud.model.entitysearch.Tables
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Routines
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables
 
 class GraphQLColumnsAndTables {
     companion object {

@@ -1,6 +1,6 @@
 package tk.aizydorczyk.kashubian.crud.domain
 
-import tk.aizydorczyk.kashubian.crud.model.entity.SoundFile
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.SoundFile
 import tk.aizydorczyk.kashubian.infrastructure.AuditingInformation
 
 class KashubianEntrySoundFileUploader(private val mergeFunction: (SoundFile) -> SoundFile) {

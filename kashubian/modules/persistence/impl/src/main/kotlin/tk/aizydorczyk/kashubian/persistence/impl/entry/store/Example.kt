@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.entity
+package tk.aizydorczyk.kashubian.persistence.impl.entry.store
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -9,15 +9,14 @@ import jakarta.persistence.SequenceGenerator
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "antonym")
-data class Antonym(
+@Table(name = "example")
+data class Example(
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "antonym_id_generator")
-    @SequenceGenerator(name = "antonym_id_generator", sequenceName = "antonym_id_sequence", allocationSize = 1)
+    @GeneratedValue(strategy = SEQUENCE, generator = "example_id_generator")
+    @SequenceGenerator(name = "example_id_generator", sequenceName = "example_id_sequence", allocationSize = 1)
     override var id: Long,
+    val example: String?,
     val note: String?,
-    @Column(name = "antonym_id")
-    var antonym: Long,
     @Column(name = "meaning_id")
     var meaning: Long
 ) : ChildEntity {

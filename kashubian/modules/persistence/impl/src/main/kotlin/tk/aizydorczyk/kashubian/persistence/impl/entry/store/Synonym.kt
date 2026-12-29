@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.entity
+package tk.aizydorczyk.kashubian.persistence.impl.entry.store
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
@@ -9,18 +9,20 @@ import jakarta.persistence.SequenceGenerator
 import jakarta.persistence.Table
 
 @Entity
-@Table(name = "example")
-data class Example(
+@Table(name = "synonym")
+data class Synonym(
     @Id
-    @GeneratedValue(strategy = SEQUENCE, generator = "example_id_generator")
-    @SequenceGenerator(name = "example_id_generator", sequenceName = "example_id_sequence", allocationSize = 1)
+    @GeneratedValue(strategy = SEQUENCE, generator = "synonym_id_generator")
+    @SequenceGenerator(name = "synonym_id_generator", sequenceName = "synonym_id_sequence", allocationSize = 1)
     override var id: Long,
-    val example: String?,
     val note: String?,
+    @Column(name = "synonym_id")
+    var synonym: Long,
     @Column(name = "meaning_id")
     var meaning: Long
 ) : ChildEntity {
     override fun setParentId(parentId: Long) {
         meaning = parentId
     }
+
 }

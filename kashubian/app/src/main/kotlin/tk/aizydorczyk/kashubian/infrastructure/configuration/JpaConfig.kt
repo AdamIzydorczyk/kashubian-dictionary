@@ -5,6 +5,6 @@ import org.springframework.context.annotation.Configuration
 
 
 @Configuration
-@EntityScan("tk.aizydorczyk.kashubian.crud.model.entity")
+@EntityScan("tk.aizydorczyk.kashubian.persistence.impl.entry.store")
 class JpaConfig
 

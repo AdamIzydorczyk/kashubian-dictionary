@@ -11,7 +11,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import tk.aizydorczyk.kashubian.crud.domain.KashubianEntryController
-import tk.aizydorczyk.kashubian.crud.domain.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
 import tk.aizydorczyk.kashubian.crud.event.CreateEntryEvent
 import tk.aizydorczyk.kashubian.crud.event.DeleteEntryEvent
 import tk.aizydorczyk.kashubian.crud.event.DeleteSoundFileEvent
@@ -27,8 +27,8 @@ import tk.aizydorczyk.kashubian.crud.model.dto.ProverbDto
 import tk.aizydorczyk.kashubian.crud.model.dto.QuoteDto
 import tk.aizydorczyk.kashubian.crud.model.dto.SynonymDto
 import tk.aizydorczyk.kashubian.crud.model.dto.TranslationDto
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType
 import tk.aizydorczyk.kashubian.infrastructure.AuditingInformation
 import java.io.ByteArrayInputStream
 import java.io.File

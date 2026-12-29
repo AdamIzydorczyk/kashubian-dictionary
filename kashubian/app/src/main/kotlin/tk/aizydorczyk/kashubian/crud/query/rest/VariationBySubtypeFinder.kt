@@ -2,7 +2,7 @@ package tk.aizydorczyk.kashubian.crud.query.rest
 
 import tools.jackson.databind.node.ObjectNode
 import org.springframework.stereotype.Component
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
 
 @Component
 class VariationBySubtypeFinder(val exampleVariationsGenerator: ExampleVariationsGenerator) {

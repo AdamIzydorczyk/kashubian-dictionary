@@ -4,8 +4,8 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import tk.aizydorczyk.kashubian.crud.domain.KashubianEntryRepository
-import tk.aizydorczyk.kashubian.crud.domain.WordOfTheDayProjection
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.WordOfTheDayProjection
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.LocalDateTime.now

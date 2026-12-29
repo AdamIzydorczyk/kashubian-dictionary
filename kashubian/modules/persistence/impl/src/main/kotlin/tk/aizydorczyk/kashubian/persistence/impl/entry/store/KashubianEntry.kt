@@ -1,10 +1,10 @@
-package tk.aizydorczyk.kashubian.crud.model.entity
+package tk.aizydorczyk.kashubian.persistence.impl.entry.store
 
 import tools.jackson.databind.node.ObjectNode
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType
 import java.time.LocalDateTime
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

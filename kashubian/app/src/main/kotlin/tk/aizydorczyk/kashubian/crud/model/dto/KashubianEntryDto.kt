@@ -2,8 +2,8 @@ package tk.aizydorczyk.kashubian.crud.model.dto
 
 import tools.jackson.databind.node.ObjectNode
 import io.swagger.v3.oas.annotations.media.Schema
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechSubType
-import tk.aizydorczyk.kashubian.crud.model.value.PartOfSpeechType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_BLANK
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_NULL
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.LENGTH_100_EXCEED

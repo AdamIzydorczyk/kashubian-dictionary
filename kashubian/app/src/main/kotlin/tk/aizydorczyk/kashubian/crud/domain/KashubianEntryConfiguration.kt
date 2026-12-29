@@ -3,6 +3,7 @@ package tk.aizydorczyk.kashubian.crud.domain
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import jakarta.persistence.EntityManager
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
 
 @Configuration
 class KashubianEntryConfiguration {

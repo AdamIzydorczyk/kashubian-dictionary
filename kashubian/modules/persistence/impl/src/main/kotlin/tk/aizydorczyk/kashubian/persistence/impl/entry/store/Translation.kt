@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.entity
+package tk.aizydorczyk.kashubian.persistence.impl.entry.store
 
 import tk.aizydorczyk.kashubian.shared.normalize
 import jakarta.persistence.Column

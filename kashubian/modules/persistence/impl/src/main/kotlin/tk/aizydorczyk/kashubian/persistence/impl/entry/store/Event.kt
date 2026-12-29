@@ -1,4 +1,4 @@
-package tk.aizydorczyk.kashubian.crud.model.entity
+package tk.aizydorczyk.kashubian.persistence.impl.entry.store
 
 import tools.jackson.databind.node.ObjectNode
 import org.hibernate.annotations.JdbcTypeCode

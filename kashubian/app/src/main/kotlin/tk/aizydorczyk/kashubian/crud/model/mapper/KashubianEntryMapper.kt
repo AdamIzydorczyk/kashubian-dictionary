@@ -11,16 +11,16 @@ import tk.aizydorczyk.kashubian.crud.model.dto.ProverbDto
 import tk.aizydorczyk.kashubian.crud.model.dto.QuoteDto
 import tk.aizydorczyk.kashubian.crud.model.dto.SynonymDto
 import tk.aizydorczyk.kashubian.crud.model.dto.TranslationDto
-import tk.aizydorczyk.kashubian.crud.model.entity.Antonym
-import tk.aizydorczyk.kashubian.crud.model.entity.Example
-import tk.aizydorczyk.kashubian.crud.model.entity.Idiom
-import tk.aizydorczyk.kashubian.crud.model.entity.KashubianEntry
-import tk.aizydorczyk.kashubian.crud.model.entity.Meaning
-import tk.aizydorczyk.kashubian.crud.model.entity.Other
-import tk.aizydorczyk.kashubian.crud.model.entity.Proverb
-import tk.aizydorczyk.kashubian.crud.model.entity.Quote
-import tk.aizydorczyk.kashubian.crud.model.entity.Synonym
-import tk.aizydorczyk.kashubian.crud.model.entity.Translation
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Antonym
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Example
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Idiom
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntry
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Meaning
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Other
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Proverb
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Quote
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Synonym
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Translation
 
 /**
  * Hand-written (pulls plan §D5 forward): MapStruct's kapt codegen no longer instantiates

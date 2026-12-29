@@ -12,7 +12,7 @@ import org.springframework.test.context.jdbc.SqlGroup
 import org.springframework.test.context.junit4.SpringRunner
 import spock.lang.Specification
 import tk.aizydorczyk.kashubian.TestConfig
-import tk.aizydorczyk.kashubian.crud.domain.KashubianEntryRepository
+import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntryRepository
 import tk.aizydorczyk.kashubian.infrastructure.TransactionSupport
 
 
