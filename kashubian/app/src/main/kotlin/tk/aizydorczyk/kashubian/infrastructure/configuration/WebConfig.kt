@@ -13,7 +13,7 @@ import org.springframework.web.servlet.AsyncHandlerInterceptor
 import org.springframework.web.servlet.HandlerInterceptor
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
-import tk.aizydorczyk.kashubian.infrastructure.AuditingInformation
+import tk.aizydorczyk.kashubian.shared.AuditingInformation
 import java.lang.System.currentTimeMillis
 import java.time.Clock
 import java.time.LocalDateTime.now

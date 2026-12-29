@@ -26,12 +26,10 @@ description = "Implementation of the write model: the JPA entities and the store
 dependencies {
     implementation(platform(libs.spring.boot.dependencies))
 
-    // the write model itself: JPA entities (jakarta.persistence + Hibernate's @JdbcTypeCode)
-    // and the @Repository/@Transactional store over them
-    implementation(libs.spring.boot.starter.data.jpa)
-    // the event row carries a jsonb payload as a tools.jackson tree, and the store reads
-    // event json back through an ObjectMapper
-    implementation(libs.jackson.module.kotlin)
+    // api: the store's surface names JPA types (entities, EntityManager in the store's
+    // constructor) and tools.jackson for the jsonb event tree — visible to everyone above
+    api(libs.spring.boot.starter.data.jpa)
+    api(libs.jackson.module.kotlin)
 
     // api: this module provides the beans behind those interfaces, and the wiring of the
     // application hands them out as the `persistence.out` types

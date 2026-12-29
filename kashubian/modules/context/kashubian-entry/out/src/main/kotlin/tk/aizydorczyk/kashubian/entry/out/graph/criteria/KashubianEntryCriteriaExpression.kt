@@ -1,0 +1,21 @@
+package tk.aizydorczyk.kashubian.entry.out.graph.criteria
+
+import tk.aizydorczyk.kashubian.shared.graph.CriteriaExpression
+import tk.aizydorczyk.kashubian.shared.graph.criteria.NumericCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.StringCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.JsonCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.NormalizedCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.BooleanCriteria
+
+data class KashubianEntryCriteriaExpression(
+    val id: NumericCriteria?,
+    val note: StringCriteria?,
+    val word: StringCriteria?,
+    val variation: JsonCriteria?,
+    val bases: JsonCriteria?,
+    val derivatives: JsonCriteria?,
+    val normalizedWord: NormalizedCriteria?,
+    val priority: BooleanCriteria?,
+    val soundFile: SoundFileCriteriaExpression?,
+    val others: OthersCriteriaExpression?,
+    val meanings: MeaningsCriteriaExpression?) : CriteriaExpression

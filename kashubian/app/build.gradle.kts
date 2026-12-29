@@ -40,6 +40,8 @@ dependencies {
     // EntityManager-centric write path); the aggregate impl only arrives as a jar
     implementation(project(":kashubian:modules:persistence:impl"))
     runtimeOnly(project(":kashubian:modules:context:kashubian-entry:impl"))
+    // the integration specs drive the aggregate through HTTP/GraphQL and its classes directly
+    testImplementation(project(":kashubian:modules:context:kashubian-entry:impl"))
 
     // Spring Boot 4 dropped the io.spring.dependency-management plugin: the BOM is a
     // plain platform() now, and every version-less library below resolves through it.

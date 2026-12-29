@@ -1,0 +1,9 @@
+package tk.aizydorczyk.kashubian.entry.out.graph.criteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.NumericCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.StringCriteria
+import tk.aizydorczyk.kashubian.shared.graph.criteria.NormalizedCriteria
+
+data class KashubianEntryCriteriaExpressionSimplified(
+    val id: NumericCriteria?,
+    val word: StringCriteria?,
+    val normalizedWord: NormalizedCriteria?)

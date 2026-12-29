@@ -250,7 +250,21 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
     **entry.out** (not persistence.out — that would invert the dependency), and
     `TransactionEventListener` lands with the aggregate's sink in `entry.impl`;
   - shared carries the error contract, constants and the *generic* GraphQL/finder machinery;
-    concrete graph models/criteria stay for entry.out (slice 5).
+    concrete graph models/criteria stay for entry.out (slice 5);
+  - GraphQL schema slices: `kashubian_entry.graphqls` is a resource of **entry:impl**, and the
+    config module sets `spring.graphql.schema.locations=classpath*:graphql/` — Boot 4's default
+    (`classpath:graphql/**/`) scans a single classpath root and finds no slice in a dependency
+    (silent 404 on /graphql, the whole GraphQL autoconfig backs off via `@ConditionalOnGraphQlSchema`);
+  - the Bean-Validation guard stack lives with the command DTOs in **entry.out** (the constraint
+    annotations are declared on the commands; a `@Constraint(validatedBy=…)` cannot reach into
+    another module), which needs the kotlin-spring plugin there (validators are `@Transactional`)
+    and an `entry.out → persistence:impl` edge for the stores it asks;
+  - `AuditingInformation` → **shared** (it is the write envelope named by the event contracts;
+    it cannot sit in `infrastructure` if `entry.out` names it); the event contracts →
+    `entry.out.events`; the event-log sink (`TransactionEventListener`) → `entry.impl.command`;
+  - `DataInitializer` → `entry.impl.command.SeedKashubianEntries`, and `seed/` (json + mock
+    sounds) are entry:impl resources; registration stays component-scan (a `@Component`
+    `ApplicationRunner` — an explicit app `@Bean` would add nothing).
 * **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring
