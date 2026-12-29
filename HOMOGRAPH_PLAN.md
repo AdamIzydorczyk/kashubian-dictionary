@@ -235,7 +235,7 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     `note` — both are already in the read model, and the entry page renders them today
     (`entry-page.html:18,75-77`). The only new work is P4.2's meaning anchor, and that is frontend.
 * **P4 — the frontend half** (`../dictionary-fe`, `46a4584`). *(done below except P4.7, which stays
-  optional; 146 unit specs there, and the ones named per phase are its gates.)*
+  optional; 149 unit specs there, and the ones named per phase are its gates.)*
   * **P4.1 one label, one place (F9).** *(done — `shared/headword-label.ts`, and every site named below calls it: the entry page heading,
   see-also/base/hyperonym/synonym/antonym labels, the search list and its last-added chips, the Word of
   the Day card, the admin table and the admin heading. A query that displays a word displays its numbers,
@@ -291,8 +291,13 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     `graphql.service.ts` that selects `word` for display
     (:50,64,80,143,284,303,320,342,369,391) selects them next to it, so a missing one fails in review
     instead of rendering blank.
-  * **P4.4 the autocomplete changes, on purpose (F10).** *(done; no code change was needed, as predicted — the specs say one row per word, that a multi-entry
-  word keeps the folded list and a single-entry word still opens its entry.)* Clean words make `foldSuggestions`
+  * **P4.4 the autocomplete changes, on purpose (F10).** *(done; no production code changed, as
+    predicted — `foldSuggestions` already folded every row of one word into one suggestion, and did so
+    for homonyms before the migration made homographs legal (`graphql.service.spec.ts` pins that at the
+    service level today). A corpus of three real `czë` rows is what could still falsify it, so the
+    reader-level case is now a spec too: `abe78da` types `czë`, answers the query with 18442/13531/13554,
+    and counts **one** rendered `.mat-mdc-option` whose model carries all three ids; choosing it keeps
+    the folded list. A single-article word still navigates.)* Clean words make `foldSuggestions`
     (`graphql.service.ts:244-262`) fold every sense of `czë` into **one** suggestion row carrying
     `entryIds: [ … ]`; `suggestionSelected` then keeps the list instead of jumping, which is already the
     coded intent (`search-page.ts:306-318`). That list is the folded one of P4.2 — so choosing a word
@@ -333,7 +338,7 @@ Every phase ends with the whole gate green and is committed:
 `kas-db` container up, since `generateJooq` and `flywayMigrate` need it), every spec in
 `kashubian/app/src/test/groovy` — 63 feature methods at P2, 68 at P3, the five of
 `homograph/HomographsTest` among them — and on the frontend `npx ng build` and `npx ng test`
-(146 specs in 17 files). P2 and P3 were each re-run as a commit, in a worktree at that commit, so
+(149 specs in 17 files). P2 and P3 were each re-run as a commit, in a worktree at that commit, so
 the history builds and tests at every step: the port sources that had been swallowed by the `out/`
 ignore rule (`a3e6fa3`) made that possible, and one of them (`WordOfTheDayRecord`) had to be
 recorded without this plan's two fields for P2 to compile on its own.
@@ -363,7 +368,7 @@ distinct count of entries, which is what `HomographsTest`'s paging spec checks o
 *Run for P4, on 2026-12-29:* `ng build` has no error; the pre-existing `anyComponentStyle` warning on
 `search-page.css` moves from 7.39 kB to 7.99 kB of the 4 kB warning budget (8 kB error budget
 unmet by design — the sense picker's styles live in its own component, which is why the page's file
-grew by 44 lines and not by the picker). `ng test` is 146 green. The byte-identity gate is
+grew by 44 lines and not by the picker). `ng test` is 149 green. The byte-identity gate is
 `entry-page.spec.ts`: an h1 of `czë` article two renders `czë (2)` and a see-also chip to article
 three renders `czë (3)`, both composed from numbers. The folding gates are `search-page.spec.ts`
 (one row for a word held by two articles of three, badge 6 not 3, the picker listing exactly six
@@ -371,8 +376,18 @@ lines under three article headers, the Sychta note only as a remark, a chosen li
 `/entries/13531?meaning=43`, a lone word still a pill), `word-of-the-day.spec.ts` (`czë (2)` from a
 pick that carries the numbers), `admin-entries-page.spec.ts` (three entries, three rows, two of them
 `czë (1)` and `czë (2)`) and `entry-edit-page.spec.ts` (typing `czë` yields a line naming `czë (3)`
-without any field holding a number, and saving is not blocked). `grep` over `src` finds no word with
-a `(n)` suffix typed into it.
+without any field holding a number, and saving is not blocked). The autocomplete gate is the three
+specs added to `search-page.spec.ts` in `abe78da`: typing `czë` and answering the suggestion query with the three
+articles the corpus really has renders **one** option (`document.querySelectorAll('.mat-mdc-option')`,
+the panel actually opened), whose model carries all three entry ids; choosing it navigates nowhere and
+re-asks the list by that word, while a word with one article still goes straight to `/entries/65`.
+Nothing in `search-page.ts` or `graphql.service.ts` had to change for that: the fold is
+`foldSuggestions`, and `graphql.service.spec.ts` already pinned it for homonyms — "suggests Kashubian
+headwords as pairs with themselves" answers two rows of one word and expects one row carrying both
+entry ids, and "suggests deduplicated translation pairs of the searched language" shows a limit of 3
+filling its third slot with another word once the duplicates folded ("the freed slots show other
+words"). Homographs go through that same rule, which is the point F10 makes about the data being the
+only thing that changed. `grep` over `src` finds no word with a `(n)` suffix typed into it.
 
 * P1: the assertions under "Loudness" pass on the dump, and `select word from kashubian_entry where word
   ~ '\([0-9]+\)$'` returns zero rows on a migrated database. A search for `czë` returns the same entry
