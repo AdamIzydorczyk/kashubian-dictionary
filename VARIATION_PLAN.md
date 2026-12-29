@@ -74,6 +74,11 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
   noun pronoun, adjective pronoun, adverb, plus `lemma` for the headword row of D6),
   `paradigm_sub_type` (the table the validator's `when` implements), `form_slot` (slot path,
   paradigm, `label_key`, render kind, order).
+  *Correction, built:* the paradigm and the order are not columns of `form_slot` — one path can
+  belong to several paradigms and stands in a different place in each, so they are a row of
+  `form_slot_paradigm` (slot, paradigm, ordering); and `form_slot` holds the 22 group rows above the
+  leaves too, so that a section and its title are data (F3, P4). Reading the vocabulary of one part
+  of speech is the `applicable_form_slot` view.
   Seeded by a generated migration in P3 from the model classes, with two parity specs (F8):
   reflection over `values/` ≡ `form_slot`, and the validator's map ≡ `paradigm_sub_type`.
   None of the three carries a surrogate id: `form_slot` is keyed by its `slot`,
@@ -257,13 +262,34 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
     forms while no headword in the corpus starts with that prefix.
   * P3's vocabulary migration is `V1_0_14__inflection_vocabulary.sql` now: 1.0.12 and 1.0.13 were
     taken by the two corrections above.
-* **P3 — the vocabulary becomes data, backend only (F3-partial, F4, F7, F8).**
+* **P3 — the vocabulary becomes data, backend only (F3-partial, F4, F7, F8).** *(done; three
+  corrections to this text, marked below, and one measurement P4 should read before it starts)*
   * `scripts/generate-form-slots.sh` (the `scripts/generate-mock-sounds.sh` precedent) walks
-    `entry/out/values/*.kt` and writes `V1_0_12__inflection_vocabulary.sql`: `inflection_paradigm`,
+    `entry/out/values/*.kt` and writes `V1_0_14__inflection_vocabulary.sql`: `inflection_paradigm`,
     `paradigm_sub_type`, the 510 `form_slot` rows of those classes (each with a `label_key` taken
     from the frontend's existing i18n keys — see D3 — a render kind and an order), plus the lemma
     row below, then `alter table word_form add
     constraint fk_word_form_slot foreign key (slot) references form_slot (slot)`.
+  * *Correction, built:* **533 rows, not 510.** The 510 are the leaves; the paths above them
+    (`pastVariations`, `gerundiumVariations`, …) are 22 more rows, so that the grouping and the
+    section titles are data too — F3 is that the frontend's field tables can be deleted, and those
+    tables carry the section titles and the order. `render_kind` says which is which (`section`,
+    `text`, `choice`; `choice` is the one enum-valued field, `gerundiumGrammaticalType`). What the
+    migration inserts: 533 slots, 540 slot/paradigm pairs, 38 paradigm/sub type pairs, 8 paradigms.
+    The generator prints those counts, and with `SLOT_CORPUS_FILE` (a `select distinct slot` listing
+    — psql is not on every host) it prints the corpus diff too: 461 slots in use, **0 outside the
+    vocabulary**, 50 declared and unused. Regenerating over the corpus gives no diff.
+  * *Correction, built:* **`ordering` is a column of `form_slot_paradigm`, not of `form_slot`.** The
+    plan put it on the slot, but a shared path stands in a different place in each paradigm:
+    `base`/`comparative`/`superlative`/`inAssemblies` are fields of adjective, numeral and adverb
+    alike, in three different orders. The pair is the only place an order can mean anything.
+    `ordering` is the 0-based index among siblings under the same parent — the order the model class
+    declares its properties in.
+  * The read side of the vocabulary is `V1_0_15__applicable_form_slot.sql`: **a view**, `(sub_type,
+    slot, label_key, render_kind, ordering)`, over `paradigm_sub_type` ⋈ `form_slot_paradigm` ⋈
+    `form_slot`. It exists so that “the slots of this entry’s part of speech” is one join on a column
+    the entry already has. There is deliberately **no `paradigm` column**: the sub type already
+    determines it, and a column repeating a derivable fact is a second thing to keep true.
   * The extra row is the headword: a `lemma` paradigm carrying slot `word` and applicable to
     every sub type, so the foreign key and the applicability trigger below hold for the lemma row
     P2 introduced (D6) as well. Its `label_key` is empty — the entry's word is the label.
@@ -271,6 +297,12 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
     its entry's sub type, through `paradigm_sub_type` — the invariant the jsonb column could
     never state (F4). Deferred for the usual reason here: the store writes rows one by one
     inside one transaction.
+  * *Correction, found by the replay spec:* the trigger returns early when the row’s **entry no
+    longer exists**. A deferred trigger is asked at commit, and PostgreSQL keeps the pending event for
+    a row that was inserted and then removed — including by `on delete cascade`. `EventLogReplayTest`
+    deletes and rewrites an entry inside one transaction, and the commit then answered `the form of
+    slot word is not a form of a <NULL> entry`: a row of a missing entry is no longer a form of
+    anything, so there is no paradigm to compare it with.
   * A stricter applicability per conjugation is explicitly **not** claimed: the corpus shows
     `CONJUGATION_III` entries using 321 slots where `CONJUGATION_II` entries use 29, which is a
     fact about the sources, not a rule to invent (data policy). Applicability is seeded from the
@@ -285,12 +317,36 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
     `prePastFirstVariations` (6), `prePastImpersonal` and one imperative-person form. The generator
     should print those two counts and the diff: a vocabulary that is not a superset of the corpus
     is a bug in the generator, not in the data.
-  * GraphQL: `KashubianEntry.wordFormSlots` (ordered, for that entry's sub type) and
-    `KashubianEntry.wordForms` (the stored values) as typed relations; delete
-    `VariationBySubtypeFinder`, `ExampleVariationsGenerator` and the `variation-example` mapping
-    of `CustomQueryController` (F7 — no consumer). `variation: JSON` stays (D7).
-  * Specs: the two parity specs (F8); an inapplicable slot is rejected; an unknown slot is
-    rejected by the FK.
+  * GraphQL: `KashubianEntry.wordForms` (the stored values) and `KashubianEntry.wordFormSlots`
+    (the vocabulary of that entry’s sub type, ordered) as typed relations — `WordForm{slot, form}`
+    and `WordFormSlot{slot, labelKey, renderKind, ordering}`, each with the `(orderBy:)` the other
+    fields take. Built like every other relation, with one addition: neither row has an id to be
+    recognized by, so `KashubianEntryGraphQLMapper.mapAndAssignByNaturalKey` groups by the slot name
+    — and a name identifies nothing on its own, so the caller says what does: `(entry, slot)`, which
+    is the primary key of `word_form`. The join machinery in `FinderBase` widened from
+    `Field<Long>` to `Field<*>` for the same reason: a form and a slot are addressed by their name.
+    Delete `VariationBySubtypeFinder`, `ExampleVariationsGenerator` and the `variation-example`
+    mapping of `CustomQueryController` (F7 — no consumer), **and with them the
+    `org.jeasy:easy-random-core` dependency**: that generator was its only user, so it left
+    `libs.versions.toml` and both `build.gradle.kts` files. `variation: JSON` stays (D7).
+  * *Measured on the corpus, for P4 to read before it builds an editor:* the two relations are
+    correct and cheap apart (`lëdac`, CONJUGATION_III: 322 forms answered in 0.37 s — exactly the
+    entry’s 322 rows; its 391 applicable slots in 5.2 s), and **expensive together**: 15.3 s for that
+    one entry. Two to-many relations in one query multiply, and this read model is one flat query —
+    322 × 391 = 125 902 rows, which the page-of-ids subquery (`select distinct … offset … fetch
+    next`) then sorts. The view itself is not the problem: the same join in psql is 1.5 ms, index
+    scans. P4 should ask for the vocabulary of a sub type once, not once per entry — and if it wants
+    it per entry anyway, that subquery is the thing to fix.
+  * Specs: the two parity specs (F8) — reflecting over `entry/out/values` must give exactly the
+    `form_slot` rows including their order and labels, and the validator’s part-of-speech `when` must
+    give exactly the `paradigm_sub_type` rows; an inapplicable slot is rejected; an unknown slot is
+    rejected by the FK; the headword slot exists for every sub type; and the read model round-trips
+    through the entry query (`WordFormsTest`). Two things that parity cannot prove, recorded rather
+    than smoothed over: `adverb`’s three fields are also fields of the adjective and the numeral, so
+    **no probe can tell the validator’s adverb branch from theirs** — the spec asserts the mapping for
+    the six paradigms that do have a key of their own and names `adverb` as the one that is not
+    provable that way; and whether a mapper ignores an unknown key is the mapper’s own choice, so the
+    spec measures that this one refuses a foreign key instead of assuming it.
 * **P4 — one vocabulary, the JSON field retires (touches `../dictionary-fe`).**
   * The admin editor builds its form from `wordFormSlots` and the reader's tables from
     `wordForms` + `label_key` → its own i18n text. `variation.models.ts`, `kindForSubType`,
@@ -308,11 +364,11 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
 Every phase ends with the full gate of the previous plans green and is committed:
 `DB_URL=jdbc:postgresql://localhost:5555/kas DB_USER=kas DB_PASSWORD=kas ./gradlew clean build
 bootJar`, `checkContractBoundary` passing, every spec green (44 feature methods in
-`kashubian/app/src/test/groovy` at the time of writing, 50 since P1 added six) plus everything a
-phase adds. Any table
+`kashubian/app/src/test/groovy` at the time of writing, 50 since P1 added six, 62 since P3 added
+nine) plus everything a phase adds. Any table
 change goes through `generateJooq`, which needs the dev DB up (see the run-and-test skill).
 
-P1 and P2 have one extra gate, run against a scratch restore of `../db/kas-prod-2026-12-28.dump`
+P1, P2 and P3 have one extra gate, run against a scratch restore of `../db/kas-prod-2026-12-28.dump`
 (35 147 entries, 198 330 form values): the migration's own parity check, and after P2 a count
 confirming every non-headword string in the corpus is reachable. Note the two Postgres versions
 in play — the dump and the dev DB are 14.5, `kas-mig`/the README name 18 — so the migration and
@@ -328,6 +384,22 @@ an md5 over `(entry, slot, form, normalized_form)` ordered by key, and an md5 ov
 `(id, word_forms_json(id))`, are **identical on 14.5 and on 18.6**. The scratch databases are
 `kas_prod_move` (14.5) and the `kas-mig18` container (18.6); the dev `kas` database is left at the
 migrated schema, since `generateJooq` needs it.
+
+*Run for P3, on 2026-12-29:* the dump was restored twice again (`kas_prod_move` on 14.5,
+`kas-mig18` on 18.6) and the built jar migrated both, 1.0.5 → **1.0.15** in 8.0 s and 11.5 s. Both
+end up holding the same 233 477 form rows over the same 461 slots, plus 533 `form_slot` rows, 540
+slot/paradigm pairs, 38 paradigm/sub type pairs and 1 871 `applicable_form_slot` rows. The point of
+the phase measured on the corpus: `fk_word_form_slot` and the applicability trigger reject **nothing
+that exists** — asked directly, 0 of 233 477 rows hold a slot that is not applicable to their entry’s
+sub type, and 0 have no row in the view. The 50 declared slots no entry uses are the same 50 §3
+lists. And D5 holds: a third restore migrated only as far as **V1_0_13** (`--spring.flyway.target
+= 1.0.13`), and `md5(string_agg(md5(id::text || word_forms_json(id)::text), '' order by id))` over
+all 35 147 entries is the same there as on both versions at 1.0.15 — `199dbdd97058aba5520d7d6c0618a5e0`
+on 14.5 and on 18.6; the digest over every form row, `5b4adbe391632f0b70799c228f4908b4`, likewise.
+(That expression is written out because P2’s recorded `010255c5…` was a different one and cannot be
+compared with this; P3’s claim is same expression, three databases, two Postgres versions.) Through
+the running application, `wordForms` answers exactly the entry’s own rows and `wordFormSlots` its
+sub type’s vocabulary; what that costs when both are asked in one query is recorded in §3, P3.
 
 One thing that gate taught, worth repeating for P2: editing the *comment* of a migration that a
 database has already applied changes its checksum, and `flywayMigrate` (the codegen path) then

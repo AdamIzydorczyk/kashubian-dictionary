@@ -19,8 +19,6 @@ dependencies {
     implementation(libs.kotlin.reflect)
     // the OpenAPI `@Tag` of the REST adapters
     implementation(libs.springdoc)
-    // ExampleVariationsGenerator (GET /custom-query/variation-example)
-    implementation(libs.easy.random)
 
     // api: this module provides the beans behind those interfaces, and the wiring of the
     // application hands them out as the `entry.out` types

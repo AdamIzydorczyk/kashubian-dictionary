@@ -6,7 +6,7 @@ import org.jooq.DSLContext
 import org.jooq.Field
 import org.jooq.SelectFieldOrAsterisk
 import org.jooq.impl.TableImpl
-import org.jooq.impl.UpdatableRecordImpl
+import org.jooq.impl.TableRecordImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -50,6 +50,6 @@ abstract class OneFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
 
     protected abstract fun table(): TableImpl<*>
 
-    protected abstract fun fieldToJoinRelations(): Map<String, Triple<TableImpl<out UpdatableRecordImpl<*>>, Condition, Field<Long>>>
+    protected abstract fun fieldToJoinRelations(): Map<String, Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>
     protected abstract fun fieldToColumnRelations(): Map<String, Field<*>>
 }

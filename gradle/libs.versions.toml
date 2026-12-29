@@ -18,7 +18,6 @@ jooq = "3.21.10"
 springdoc = "3.3.1"
 # the newest real release; the date-stamped 0.0.0-* versions on Central are snapshot builds
 graphql-extended-scalars = "24.1"
-easy-random = "5.0.0"
 # groovy-5.0 flavor on purpose: the Gradle 9.9 groovy plugin conventionally adds
 # org.apache.groovy:groovy:5.1.4 to the classpath, and Spock's AST transform hard-fails
 # if the flavors differ — so the whole test stack moves to Groovy 5.
@@ -64,8 +63,8 @@ commons-lang3 = { module = "org.apache.commons:commons-lang3" }
 
 # --- mapping ------------------------------------------------------------------------
 
-# --- sample-variation generation (ExampleVariationsGenerator - kept on purpose) ------
-easy-random = { module = "org.jeasy:easy-random-core", version.ref = "easy-random" }
+# --- sample-variation generation (removed with GET /custom-query/variation-example: a paradigm's
+#     shape is data now, `form_slot`, generated from the model classes - no sample needed) ---------
 
 # --- codegen-time only (their configs sit outside the Boot BOM) ----------------------
 jakarta-xml-bind-api = { module = "jakarta.xml.bind:jakarta.xml.bind-api", version.ref = "jakarta-xml-bind" }

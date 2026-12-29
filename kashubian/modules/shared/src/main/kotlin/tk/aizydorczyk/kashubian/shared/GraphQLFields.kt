@@ -22,6 +22,9 @@ class GraphQLFields {
         const val KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX = "/KashubianEntrySimplified"
         // a text field is no longer a scalar: its value is this type, one field per language
         const val LOCALIZED_TEXT_TYPE_PREFIX = "/LocalizedText"
+        // a form of an entry, and a slot of its paradigm: both are addressed by their slot (D3)
+        const val WORD_FORM_TYPE_PREFIX = "/WordForm"
+        const val WORD_FORM_SLOT_TYPE_PREFIX = "/WordFormSlot"
 
         const val OTHERS_NODE = ".others"
         const val SOUND_FILE_NODE = ".soundFile"
@@ -42,6 +45,12 @@ class GraphQLFields {
         const val ORIGIN_FIELD = ".origin"
 
         const val ID_FIELD = ".id"
+        // a word form and a form slot are both addressed by the slot they are
+        const val SLOT_FIELD = ".slot"
+        const val FORM_FIELD = ".form"
+        const val LABEL_KEY_FIELD = ".labelKey"
+        const val RENDER_KIND_FIELD = ".renderKind"
+        const val ORDERING_FIELD = ".ordering"
         const val HYPERONYMS_FIELD = "${HYPERONYM_NODE}s"
         const val DEFINITION_FIELD = ".definition"
         const val HYPONYMS_FIELD = ".hyponyms"
@@ -63,6 +72,8 @@ class GraphQLFields {
         // the forms of an entry as a criterion (`wordForms.normalizedForm`): a paradigm is rows, so
         // it is reached through a node, not through one value field any more
         const val WORD_FORMS_NODE = ".wordForms"
+        // the slots of the paradigm that describes this entry's part of speech
+        const val WORD_FORM_SLOTS_NODE = ".wordFormSlots"
         const val NORMALIZED_FORM_FIELD = ".normalizedForm"
         const val VARIATION_FIELD = ".variation"
         const val PRIORITY_FIELD = ".priority"

@@ -18,6 +18,8 @@ import tk.aizydorczyk.kashubian.entry.out.graph.model.QuoteGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.model.SoundFileGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.model.SynonymGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.model.TranslationGraphQL
+import tk.aizydorczyk.kashubian.entry.out.graph.model.WordFormGraphQL
+import tk.aizydorczyk.kashubian.entry.out.graph.model.WordFormSlotGraphQL
 import tk.aizydorczyk.kashubian.shared.graph.GraphQLMapper
 
 internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL> {
@@ -35,6 +37,11 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
         val antonyms = mutableMapOf<Long, AntonymGraphQL>()
         val simplifiedEntries = mutableMapOf<Long, KashubianEntrySimplifiedGraphQL>()
         val simplifiedMeanings = mutableMapOf<Long, MeaningSimplifiedGraphQL>()
+        // a form of an entry and a slot of a paradigm are both addressed by their slot, not by an id,
+        // so these two are keyed by that name - together with the entry it is a form of, since a slot
+        // only names a form within one entry
+        val wordForms = mutableMapOf<String, WordFormGraphQL>()
+        val wordFormSlots = mutableMapOf<String, WordFormSlotGraphQL>()
 
         for (record in results) {
             mapEntries(record, entries)
@@ -42,6 +49,8 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
             mapOtherEntries(record, simplifiedEntries, others)
             mapBase(record, simplifiedEntries, entries)
             mapSoundFile(record, soundFiles, entries)
+            mapWordForms(record, wordForms, entries)
+            mapWordFormSlots(record, wordFormSlots, entries)
             mapMeanings(record, meanings, entries)
             mapTranslation(record, translations, meanings)
             mapHyperonym(record, simplifiedMeanings, meanings)
@@ -488,10 +497,88 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 })
     }
 
+    private fun mapWordForms(record: Record,
+        wordForms: MutableMap<String, WordFormGraphQL>,
+        entries: MutableMap<Long, KashubianEntryGraphQL>) {
+        record.mapAndAssignByNaturalKey(
+                "word_form_slot",
+                wordForms,
+                { slot ->
+                    WordFormGraphQL(
+                            slot = slot,
+                            form = record.fetchValueOrNull("word_form_form", String::class.java))
+                },
+                "entry_id",
+                entries,
+                { entry, wordForm ->
+                    entry.wordForms.add(wordForm)
+                },
+                // a form is the pair (entry, slot): that is the primary key of `word_form`, and the
+                // only thing that makes its text this entry's text
+                { ownerId, slot -> "$ownerId.$slot" })
+    }
+
+    private fun mapWordFormSlots(record: Record,
+        wordFormSlots: MutableMap<String, WordFormSlotGraphQL>,
+        entries: MutableMap<Long, KashubianEntryGraphQL>) {
+        record.mapAndAssignByNaturalKey(
+                "form_slot_slot",
+                wordFormSlots,
+                { slot ->
+                    WordFormSlotGraphQL(
+                            slot = slot,
+                            labelKey = record.fetchValueOrNull("form_slot_label_key", String::class.java),
+                            renderKind = record.fetchValueOrNull("form_slot_render_kind", String::class.java),
+                            // `ordering` is a smallint: the vocabulary of a paradigm is a few hundred rows
+                            ordering = record.fetchValueOrNull("form_slot_ordering", Short::class.java)?.toInt())
+                },
+                "entry_id",
+                entries,
+                { entry, wordFormSlot ->
+                    entry.wordFormSlots.add(wordFormSlot)
+                },
+                // and a slot of a paradigm likewise: what a slot is called is the same everywhere, but
+                // where it stands belongs to the pair (`form_slot_paradigm`), which is this entry's
+                // part of speech that chooses
+                { ownerId, slot -> "$ownerId.$slot" })
+    }
+
     private fun <T> Record.fetchValueOrNull(fieldName: String, type: Class<T>) =
         if (this.indexOf(fieldName) >= 0) {
             this.get(fieldName, type)
         } else null
+
+    /**
+     * The same as [mapAndAssignById] for the rows that have no id of their own to be recognized by: a
+     * form of an entry is addressed by the slot it fills, and a slot of a paradigm by its own name —
+     * that is what makes them mean something (`form_slot`, VARIATION_PLAN.md D3). Unlike an id, a name
+     * does not identify a row on its own, so the caller says what does: for both of these, the entry
+     * the row belongs to.
+     */
+    private fun <CreatedType, AssignType> Record.mapAndAssignByNaturalKey(
+        createNaturalKeyFieldName: String,
+        createMap: MutableMap<String, CreatedType>,
+        createFunction: (String) -> CreatedType,
+        assignIdFieldName: String,
+        assignMap: MutableMap<Long, AssignType>,
+        assignFunction: (AssignType, CreatedType) -> Unit,
+        // what identifies the row among all the rows of this query: a name is enough only when it
+        // means the same thing everywhere, and a slot names a form *of one entry* — which is what the
+        // primary key of `word_form` says, and what keeps the form of one entry from being read as
+        // the form of another when a page asks for both
+        createKey: (ownerId: Long?, naturalKey: String) -> String) {
+        if (this.indexOf(createNaturalKeyFieldName) >= 0) {
+            this.fetchValueOrNull(createNaturalKeyFieldName, String::class.java)?.let { keyInRecord ->
+                val ownerId = this.fetchValueOrNull(assignIdFieldName, Long::class.java)
+                // the map is keyed by what identifies the row, the object is built from what names it
+                val createdOrCollectedValue =
+                    createMap.computeIfAbsent(createKey(ownerId, keyInRecord)) { createFunction(keyInRecord) }
+                assignMap[ownerId]?.let {
+                    assignFunction(it, createdOrCollectedValue)
+                }
+            }
+        }
+    }
 
     private fun <CreatedType, AssignType> Record.mapAndAssignById(
         createIdFieldName: String,

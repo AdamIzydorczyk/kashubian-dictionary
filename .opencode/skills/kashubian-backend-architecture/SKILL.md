@@ -1,6 +1,6 @@
 ---
 name: Kashubian backend architecture
-description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, the event log (same-transaction outbox, versioned payloads, replay), word forms as `word_form` rows (the paradigm is no longer a jsonb column), localized text (one table, by language), GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
+description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, the event log (same-transaction outbox, versioned payloads, replay), word forms as `word_form` rows and the inflection vocabulary as generated data (`form_slot`, `applicable_form_slot`), localized text (one table, by language), GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
 ---
 
 Spring Boot 4.2 / Kotlin 2.5 / JDK 25 backend (`jakarta.*`, `tools.jackson.*` since
@@ -68,8 +68,9 @@ module is named outside those edges:
 - Custom read endpoints: `GET /custom-query/word-of-the-day` (random priority
   entry via the `find_word_of_the_day()` SQL function, rotates twice a day;
   deliberately carries no entry `note` — the frontend takes the note from the
-  public entry query) and
-  `GET /custom-query/variation-example/{partOfSpeechSubType}`.
+  public entry query). `GET /custom-query/variation-example/{subType}` is gone:
+  it generated a sample paradigm with easy-random for nobody, and the vocabulary
+  is a query now.
 
 ## Every text is one text per language
 
@@ -115,7 +116,7 @@ a note may be written in none.
   since this dictionary explains Kashubian in Polish; a missing language falls back to
   another one, marked as another language). The admin editor writes all four.
 
-## Word forms (a paradigm is rows, its vocabulary is not yet)
+## Word forms (a paradigm is rows, and so is its vocabulary)
 
 An entry's inflection paradigm is one `word_form` row per `(kashubian_entry_id, slot)`, where
 `slot` is the dotted path a form sits at in the paradigm tree (`nounVariation.genitivePlural`,
@@ -124,7 +125,8 @@ An entry's inflection paradigm is one `word_form` row per `(kashubian_entry_id, 
 those rows and dropped the column. The entry's own headword is one of those rows too, under the
 `word` slot (`V1_0_13__headword_form_rows.sql` backfilled it) — `word`/`normalized_word` stay the
 source, the row is what makes “find the entry a reader typed” one indexed predicate.
-`VARIATION_PLAN.md` is the work order; P3 and P4 are not done yet.
+`VARIATION_PLAN.md` is the work order; P4 (the frontend, and retiring the `variation` JSON field)
+is what is left.
 
 - The write path still receives the whole tree: `KashubianEntryDraft.variation` is an
   `ObjectNode` and is **not** split before the store. `KashubianEntryStoreImpl.writeWordForms`
@@ -156,8 +158,35 @@ source, the row is what makes “find the entry a reader typed” one indexed pr
 - There is no `variation` criterion any more (`D7`): it was a jsonb containment check with no
   consumer. `bases`/`derivatives` keep their `JsonCriteria` — those are the hierarchy columns, a
   different thing.
-- The slot vocabulary is still only Kotlin (`entry/out/values/*.kt`: 510 distinct paths, depth ≤ 2,
-  longest 70 characters); P3 makes it a `form_slot` table with a foreign key from `word_form`.
+- The slot vocabulary is data now (`V1_0_14__inflection_vocabulary.sql`, generated — see the next
+  section): `form_slot` (533 rows: the 510 leaf paths *and* the 22 group rows above them, each with a
+  `label_key`, a `render_kind` of `section`/`text`/`choice`), `inflection_paradigm` (8),
+  `paradigm_sub_type` (38 — the validator's `when`, as rows), `form_slot_paradigm` (540 slot/paradigm
+  pairs, `ordering` = the 0-based place among siblings *in that paradigm*, because a path shared by
+  adjective, numeral and adverb stands differently in each). `word_form.slot` has a foreign key into
+  it, and a deferred constraint trigger (`trg_word_form_slot_matches_entry_sub_type`) rejects a form
+  whose slot is not a form of its entry's part of speech. Both reject nothing that already exists —
+  measured on the corpus. A deferred trigger is asked at commit, so the trigger also returns early for
+  a row whose entry is gone (the cascade of a delete in the same transaction — that is what replay
+  does).
+- The read side of the vocabulary is the `applicable_form_slot` **view**
+  (`V1_0_15__applicable_form_slot.sql`: `sub_type, slot, label_key, render_kind, ordering`) — one join
+  on `part_of_speech_sub_type`, no `paradigm` column because the sub type already determines it.
+  `KashubianEntry.wordForms` and `KashubianEntry.wordFormSlots` are typed relations over those.
+  Neither row has an id, so `KashubianEntryGraphQLMapper.mapAndAssignByNaturalKey` groups by the slot
+  name qualified by the entry it is a form of (`(entry, slot)` — the key of `word_form`), and the
+  join relations in `shared/graph/FinderBase` take `Field<*>` rather than `Field<Long>` for that.
+  Ask for both relations of one entry in one query and they multiply (measured on the corpus: 322
+  forms × 391 slots = 125 902 rows, 15 s), because the page-of-ids subquery sorts the joined columns;
+  the view itself is 1.5 ms. The client that needs a paradigm's labels wants them per sub type.
+- The vocabulary has three sources and is only ever edited in one: `entry/out/values/*.kt` is the
+  source, `scripts/generate-form-slots.sh` writes the migration from it (it also prints the diff
+  against a corpus slot listing — `SLOT_CORPUS_FILE`, since psql is not on every host), and two
+  parity specs in `InflectionVocabularyTest` keep the generated rows equal to the classes and the
+  validator's map. The fourth copy, the frontend's field tables in
+  `../dictionary-fe/src/app/modules/entry/admin/variation.models.ts`, is what P4 deletes; its i18n
+  keys are what `label_key` chains (dot-joined, e.g. `CASE_GENITIVE.NUMBER_PLURAL`) — the generator
+  stops on a key the dictionaries do not have. Do not hand-edit `V1_0_14`.
 
 ## Event log (same-transaction outbox, versioned payloads, loud replay)
 

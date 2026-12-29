@@ -161,6 +161,32 @@ class WordFormsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
+    def "a form of an entry, and the slot of its paradigm, are fields a query can ask for by name"() {
+        given: "an entry with a paradigm, and a second entry of the same part of speech"
+        createEntry(entryBody(PARADIGM))
+        createEntry(entryBody('pic', [infinitive: 'pic']))
+
+        when: "both are read asking for their forms and for the slots of their paradigm"
+        def entries = formsAndSlotsOf()
+
+        then: "each entry is answered with its own forms, addressed by the slot that means them - the " +
+                "headword among them (D6), and the text of a form is this entry's and never another " +
+                "entry's at the same slot, which is what the key of `word_form` says a form is"
+        formsOf(entries[0]) == FORM_ROWS.collectEntries { slot, pair -> [(slot): pair[0]] }
+        formsOf(entries[1]) == [word: 'pic', infinitive: 'pic']
+
+        and: "and each with the slots of the paradigm that describes its part of speech: the vocabulary " +
+                "as the database holds it, with the keys a client joins into a label and the order the " +
+                "paradigm asks its forms in (F3)"
+        def slots = slotsOfTheVocabularyFor('CONJUGATION_I')
+        slotsOf(entries[0]) == slots
+        slotsOf(entries[1]) == slots
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
     def "writing an entry with no paradigm leaves its headword row and nothing else"() {
         given: "an entry with that paradigm"
         createEntry(entryBody(PARADIGM))
@@ -315,6 +341,37 @@ class WordFormsTest extends BaseTest {
         foundByForm("robieni") == ["robiec"]
         and: "and the same for a form only the second has"
         foundByForm("picie") == ["pic"]
+    }
+
+    /** What the read model answers for the forms and the paradigm slots of both entries at once. */
+    private List formsAndSlotsOf() {
+        def query = '{ findAllKashubianEntries(page: {start: 0, limit: 10}) { select { id(orderBy: ASC) ' +
+                'wordForms { slot form } wordFormSlots { slot labelKey renderKind ordering } } } }'
+        def result = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH), JsonOutput.toJson([query: query])))
+        result.andExpect(status().isOk())
+        def body = result.andReturn().response.contentAsString
+        def parsed = new JsonSlurper().parseText(body)
+        assert parsed.errors == null: "the entries were refused: $body"
+        def select = parsed.data.findAllKashubianEntries.select as List
+        assert select.size() == 2: "both entries were asked for: $body"
+        return select
+    }
+
+    private static Map formsOf(Map entry) {
+        entry.wordForms.collectEntries { [(it.slot): it.form] }
+    }
+
+    private static List slotsOf(Map entry) {
+        entry.wordFormSlots.collect { [it.slot, it.labelKey, it.renderKind, it.ordering as int] }.sort { it[0] }
+    }
+
+    /** The vocabulary of one sub type as the database holds it: the other side of that comparison. */
+    private List slotsOfTheVocabularyFor(String subType) {
+        jdbc.queryForList("""
+            select slot, label_key, render_kind, ordering
+              from applicable_form_slot
+             where sub_type = ?
+        """, subType).collect { [it.slot, it.label_key, it.render_kind, it.ordering as int] }.sort { it[0] }
     }
 
     /** The forms of one entry as the database holds them, keyed by the slot that addresses them. */

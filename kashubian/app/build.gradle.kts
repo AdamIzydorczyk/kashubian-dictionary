@@ -71,9 +71,6 @@ dependencies {
     implementation(libs.postgresql)
     implementation(libs.springdoc)
     implementation(libs.graphql.extended.scalars)
-    // EasyRandom backs ExampleVariationsGenerator (GET /custom-query/variation-example);
-    // the former JavaFaker/EasyRandom *seeding* is gone, this use is not.
-    implementation(libs.easy.random)
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.spock.core)

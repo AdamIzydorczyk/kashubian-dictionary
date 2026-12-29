@@ -12,7 +12,7 @@ import org.jooq.SelectSeekStepN
 import org.jooq.SortField
 import org.jooq.impl.DSL.*
 import org.jooq.impl.TableImpl
-import org.jooq.impl.UpdatableRecordImpl
+import org.jooq.impl.TableRecordImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import tk.aizydorczyk.kashubian.shared.normalize
@@ -83,7 +83,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
 
     private fun selectElements(selectedFields: MutableList<SelectedField>,
                                selectedColumns: MutableSet<SelectFieldOrAsterisk?>,
-                               selectedJoins: List<Triple<TableImpl<out UpdatableRecordImpl<*>>, Condition, Field<Long>>>,
+                               selectedJoins: List<Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>,
                                whereJoins: List<JoinTableWithCondition>,
                                wheres: List<Condition?>,
                                pageStart: Int,
@@ -237,7 +237,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
 
     protected abstract fun idFieldWithAlias(): Field<Long>
 
-    protected abstract fun fieldToJoinRelations(): Map<String, Triple<TableImpl<out UpdatableRecordImpl<*>>, Condition, Field<Long>>>
+    protected abstract fun fieldToJoinRelations(): Map<String, Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>
 
     protected abstract fun idField(): Field<Long>
 

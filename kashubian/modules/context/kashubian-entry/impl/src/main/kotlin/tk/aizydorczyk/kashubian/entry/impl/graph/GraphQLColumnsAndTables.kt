@@ -172,5 +172,23 @@ internal class GraphQLColumnsAndTables {
         // the forms of this entry, for the `wordForms` criterion: a form is reached by joining the
         // rows, never by looking inside one value (`V1_0_9__word_form.sql`)
         fun wordFormTable() = Tables.WORD_FORM.`as`("word_form")
+        /**
+         * A form of one entry, as the read model reads it. Its identity is its slot — there is no
+         * id to point at, and a form of an entry *is* addressed by the slot it fills (that is what
+         * makes the rows mean something), so the slot is also what keeps a `wordForms` list stable
+         * and what the mapper recognizes a row by.
+         */
+        fun wordFormSlot() = wordFormTable().SLOT.`as`("word_form_slot")
+        fun wordFormForm() = wordFormTable().FORM.`as`("word_form_form")
+        /**
+         * A slot of the paradigm that describes this entry's part of speech: the vocabulary joined
+         * for one sub type by `applicable_form_slot` (`V1_0_15__applicable_form_slot.sql`). Also
+         * addressed by name — `form_slot` has no id either, by the same decision (D3).
+         */
+        fun applicableFormSlotTable() = Tables.APPLICABLE_FORM_SLOT.`as`("applicable_form_slot")
+        fun formSlotSlot() = applicableFormSlotTable().SLOT.`as`("form_slot_slot")
+        fun formSlotLabelKey() = applicableFormSlotTable().LABEL_KEY.`as`("form_slot_label_key")
+        fun formSlotRenderKind() = applicableFormSlotTable().RENDER_KIND.`as`("form_slot_render_kind")
+        fun formSlotOrdering() = applicableFormSlotTable().ORDERING.`as`("form_slot_ordering")
     }
 }

@@ -273,7 +273,6 @@ generated on purpose.
   no entry `note`: the
   frontend card gets the note from the public entry query instead, so neither this
   endpoint, its projection nor `find_word_of_the_day()` had to change
-- `GET /custom-query/variation-example/{partOfSpeechSubType}` — sample inflection
 - `POST/PUT/DELETE /kashubian-entry/...` — CRUD (Basic auth), sound-file
   upload/download at `/kashubian-entry/{id}/file`. `GET` is public and answers
   with the audio type stored on upload (`Content-Disposition: inline`), because

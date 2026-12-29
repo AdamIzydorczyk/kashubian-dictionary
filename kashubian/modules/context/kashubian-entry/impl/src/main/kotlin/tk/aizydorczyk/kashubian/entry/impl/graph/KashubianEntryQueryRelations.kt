@@ -43,6 +43,13 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryVariation
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.entryWord
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.exampleExample
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.applicableFormSlotTable
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.formSlotLabelKey
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.formSlotOrdering
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.formSlotRenderKind
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.formSlotSlot
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordFormForm
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordFormSlot
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.exampleId
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.exampleTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.idiomId
@@ -159,6 +166,14 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.UKRAINIAN_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.VARIATION_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORMS_NODE
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORM_SLOT_TYPE_PREFIX
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORM_SLOTS_NODE
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORM_TYPE_PREFIX
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.SLOT_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.FORM_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.LABEL_KEY_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.RENDER_KIND_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.ORDERING_FIELD
 import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 
 
@@ -180,6 +195,17 @@ object KashubianEntryQueryRelations {
                     Triple(entryBaseTable(),
                             entryTable().BASE_ID.eq(entryBaseTable().ID),
                             entryBaseId()),
+            // the forms this entry holds: one row each (`word_form`), addressed by their slot
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORMS_NODE" to
+                    Triple(wordFormTable(),
+                            entryTable().ID.eq(wordFormTable().KASHUBIAN_ENTRY_ID),
+                            wordFormSlot()),
+            // the slots of the paradigm its part of speech is described by: the vocabulary resolved
+            // for that sub type (`applicable_form_slot`, V1_0_15)
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORM_SLOTS_NODE" to
+                    Triple(applicableFormSlotTable(),
+                            entryTable().PART_OF_SPEECH_SUB_TYPE.eq(applicableFormSlotTable().SUB_TYPE),
+                            formSlotSlot()),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$MEANINGS_NODE" to
                     Triple(meaningTable(),
                             entryTable().ID.eq(meaningTable().KASHUBIAN_ENTRY_ID),
@@ -263,6 +289,18 @@ object KashubianEntryQueryRelations {
                     meaningsCount(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASE_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$ID_FIELD" to
                     entryBaseId(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORMS_NODE$WORD_FORM_TYPE_PREFIX$SLOT_FIELD" to
+                    wordFormSlot(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORMS_NODE$WORD_FORM_TYPE_PREFIX$FORM_FIELD" to
+                    wordFormForm(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORM_SLOTS_NODE$WORD_FORM_SLOT_TYPE_PREFIX$SLOT_FIELD" to
+                    formSlotSlot(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORM_SLOTS_NODE$WORD_FORM_SLOT_TYPE_PREFIX$LABEL_KEY_FIELD" to
+                    formSlotLabelKey(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORM_SLOTS_NODE$WORD_FORM_SLOT_TYPE_PREFIX$RENDER_KIND_FIELD" to
+                    formSlotRenderKind(),
+            "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$WORD_FORM_SLOTS_NODE$WORD_FORM_SLOT_TYPE_PREFIX$ORDERING_FIELD" to
+                    formSlotOrdering(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASE_NODE$KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX$WORD_FIELD" to
                     entryBaseWord(),
             "$KASHUBIAN_ENTRIES_PAGED_TYPE_PREFIX$SELECT_PREFIX$KASHUBIAN_ENTRY_TYPE_PREFIX$BASES_FIELD" to

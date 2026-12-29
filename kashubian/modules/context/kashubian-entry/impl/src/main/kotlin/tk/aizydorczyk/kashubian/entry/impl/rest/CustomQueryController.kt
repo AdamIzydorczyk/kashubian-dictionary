@@ -1,14 +1,10 @@
 package tk.aizydorczyk.kashubian.entry.impl.rest
 
-import tools.jackson.databind.node.ObjectNode
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
-import tk.aizydorczyk.kashubian.entry.impl.query.VariationBySubtypeFinder
 import tk.aizydorczyk.kashubian.entry.impl.query.WordOfTheDayFinder
 
 @RestController
@@ -16,12 +12,12 @@ import tk.aizydorczyk.kashubian.entry.impl.query.WordOfTheDayFinder
 @Validated
 @Tag(name = "Custom Query")
 internal class CustomQueryController(
-        val variationBySubtypeFinder: VariationBySubtypeFinder,
         val wordOfTheDayFinder: WordOfTheDayFinder) {
 
-    @GetMapping("variation-example/{partOfSpeechSubType}")
-    fun getVariationExampleBySubType(@PathVariable partOfSpeechSubType: PartOfSpeechSubType): ObjectNode? =
-            variationBySubtypeFinder.find(partOfSpeechSubType)
+    // no `variation-example/{partOfSpeechSubType}`: it answered a fake EasyRandom paradigm because
+    // a client could not see the shape of a paradigm anywhere. A paradigm is rows now, and its shape
+    // is data - `wordFormSlots` of an entry, generated from the model classes (VARIATION_PLAN.md F7,
+    // F3) - so there is nothing left to exemplify.
 
     @GetMapping("word-of-the-day")
     fun findWordOfTheDay() = wordOfTheDayFinder.find()

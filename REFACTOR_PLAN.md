@@ -47,7 +47,7 @@ into one unreviewable commit.
 | `io.spring.dependency-management` | 1.0.13 | **dropped** | replaced by version catalog + `spring-boot-dependencies` BOM, exactly like contra's `libs.versions.toml` |
 | Flyway (plugin + core) | 8.5.13 **and 9.2.0 duplicated** | Boot-managed **13.x** + `flyway-database-postgresql` + `spring-boot-starter-flyway` | delete the duplicate `flyway-core` lines; keep the Flyway Gradle plugin (newest) because `generateJooq` depends on `flywayMigrate` |
 | nu.studer.jooq plugin | 7.1.1 | **10.2.1** | |
-| jOOQ | 3.17.3 | **3.21.10** (OSS edition) | codegen config moves to the `:persistence:impl` module in phase P5 |
+| jOOQ | 3.17.3 | **3.21.10** (OSS edition) | codegen config **stayed in `:persistence:out`** — measured: the codegen needs a live database (`flywayMigrate` → `generateJooq`), and the generated sources are what the store *and* the read-model query machinery compile against, so moving the config to `:persistence:impl` would make that module depend on the module that uses it |
 | springdoc | `springdoc-openapi-ui` 1.6.11 | **`springdoc-openapi-starter-webmvc-ui` 3.3.1** | coordinates changed in Boot 3 (2.x), then 3.x for Boot 4; `/swagger-ui.html` path check in CI smoke |
 | spring-boot-admin (client/server/ui) | 2.7.4 | **dropped** | **decided §D4: delete** — self-monitoring admin server, only consumer of `ADMIN_*` env vars; also removes the `AdminServerModule` Jackson-3 risk |
 | `com.vladmihalcea:hibernate-types-4` | 2.18.0 | **dropped** | Hibernate 6+/7 has native `@JdbcTypeCode(SqlTypes.JSON)`; only `Event.kt` uses `JsonNodeBinaryType` |
@@ -60,7 +60,7 @@ into one unreviewable commit.
 | Groovy | `org.codehaus.groovy:groovy-all` 3.0.13 | **`org.apache.groovy:groovy-all` 5.1.4** | codehaus coordinates are dead; the version must equal the Gradle-managed Groovy |
 | Testcontainers | 1.20.6 (core/spock/postgresql) | **2.0.5** — new coordinates `org.testcontainers:testcontainers` + `org.testcontainers:testcontainers-postgresql` | **removes the `api.version=1.40` workaround** (TC2 speaks the modern Docker API); no `testcontainers-spock` artifact in 2.x — BaseTest already manages its own `@Shared static` container, keep that (no `spring-boot-testcontainers` needed while TestConfig wires it by hand) |
 | `com.github.javafaker:javafaker` | present | **removed** | unused |
-| `org.jeasy:easy-random-core` | present | **kept** | still in use: `ExampleVariationsGenerator` (GET `/custom-query/variation-example`) builds sample paradigms with it — only its *seeding* use is gone |
+| `org.jeasy:easy-random-core` | present | **removed** | was kept for `ExampleVariationsGenerator` (GET `/custom-query/variation-example`), which generated a *sample* paradigm because no client could see the shape of one; that endpoint and the generator are gone with VARIATION_PLAN.md P3 — the shape is data (`form_slot`) and the entry query answers it |
 | `spring-boot-starter-mail` + `crud/email/*` | present, dummy `MAIL_*` env required | **removed** | nothing sends mail; deleting kills the `MAIL_*` placeholder ritual entirely |
 | Jetty vs Tomcat | jetty starter | keep Jetty starter, bump with Boot | decision §D6 |
 | Postgres images (compose, CI, Testcontainers) | `postgres:14.5` | **`postgres:18.6-alpine`** (contra's pin) | single image version defined once in `libs.versions.toml`, shared by compose/CI/tests as contra does |

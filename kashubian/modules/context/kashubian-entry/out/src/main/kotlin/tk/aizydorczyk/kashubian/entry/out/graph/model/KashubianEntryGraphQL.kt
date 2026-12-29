@@ -17,6 +17,8 @@ data class KashubianEntryGraphQL(
     val derivatives: JsonNode?,
     val meaningsCount: Long? = 0L,
     var soundFile: SoundFileGraphQL? = null,
+    val wordForms: MutableSet<WordFormGraphQL> = mutableSetOf(),
+    val wordFormSlots: MutableSet<WordFormSlotGraphQL> = mutableSetOf(),
     val others: MutableSet<OtherGraphQL> = mutableSetOf(),
     val meanings: MutableSet<MeaningGraphQL> = mutableSetOf()
 ) {
