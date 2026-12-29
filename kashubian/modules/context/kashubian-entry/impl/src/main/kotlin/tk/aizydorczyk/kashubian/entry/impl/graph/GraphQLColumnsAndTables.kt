@@ -169,5 +169,8 @@ internal class GraphQLColumnsAndTables {
         fun entryBaseWord() = entryBaseTable().WORD.`as`("entry_base_word")
         fun entryBaseNormalizedWord() = entryBaseTable().WORD.`as`("entry_base_normalized_word")
         fun entryTable() = Tables.KASHUBIAN_ENTRY.`as`("entry")
+        // the forms of this entry, for the `wordForms` criterion: a form is reached by joining the
+        // rows, never by looking inside one value (`V1_0_9__word_form.sql`)
+        fun wordFormTable() = Tables.WORD_FORM.`as`("word_form")
     }
 }

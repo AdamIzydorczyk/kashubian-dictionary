@@ -51,4 +51,15 @@ flyway {
     url = getenv("DB_URL")
     user = getenv("DB_USER")
     password = getenv("DB_PASSWORD")
+    // `V1_0_10__Backfill_word_forms` is a Java migration, and this task cannot load Java
+    // migrations at all (the Flyway Gradle plugin resolves nothing but SQL from `locations`), so a
+    // database the *application* has migrated — anyone who ran bootRun, and production — has a
+    // 1.0.10 in its history that this task cannot see, which would stop the build. The pattern
+    // syntax is `type:state` (no version), so what is excused here is any *missing* migration, and
+    // only in this task: pending, future, failed and checksum-drifted migrations still fail it, and
+    // the application's own Flyway run — startup, and every spec's Testcontainers database — still
+    // validates everything, so a renamed or deleted migration file is caught the moment the schema
+    // is actually used. See the KDoc of that migration for why the move and the drop stay one
+    // migration in spite of this.
+    ignoreMigrationPatterns = arrayOf("*:missing")
 }

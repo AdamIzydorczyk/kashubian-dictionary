@@ -60,6 +60,10 @@ class GraphQLFields {
         const val IDIOM_FIELD = ".idiom"
         const val WORD_FIELD = ".word"
         const val NORMALIZED_WORD_FIELD = ".normalizedWord"
+        // the forms of an entry as a criterion (`wordForms.normalizedForm`): a paradigm is rows, so
+        // it is reached through a node, not through one value field any more
+        const val WORD_FORMS_NODE = ".wordForms"
+        const val NORMALIZED_FORM_FIELD = ".normalizedForm"
         const val VARIATION_FIELD = ".variation"
         const val PRIORITY_FIELD = ".priority"
         const val PART_OF_SPEECH_FIELD = ".partOfSpeech"

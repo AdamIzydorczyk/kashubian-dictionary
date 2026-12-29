@@ -34,6 +34,24 @@ internal fun wordFormRows(variation: JsonNode?): List<WordFormRow> =
         flatten(variation, "")
                 .map { (slot, form) -> WordFormRow(slot, form, form.normalize()) }
 
+/**
+ * The headword is a form too (VARIATION_PLAN.md D6): `kashubian_entry.word`/`normalized_word`
+ * stay where they are and stay the source, and the store writes the matching row from the same
+ * draft. One slot for it, because “which entry did the reader type” must be answerable with the
+ * one predicate the criteria machinery can build — they are AND-only, so a search that had to
+ * reach both the headword column and the form rows would need an OR it does not have.
+ *
+ * `word` is not a slot any paradigm declares (none of the 510 paths in `entry/out/values/` is
+ * named that, and neither is any of the 460 the corpus fills), so this row can never collide with
+ * a form row of the same entry — the composite primary key of `word_form` would say so loudly if
+ * a future vocabulary invented such a slot.
+ */
+internal const val LEMMA_SLOT = "word"
+
+internal fun lemmaRow(word: String?): WordFormRow? = word
+        ?.takeIf { it.isNotEmpty() }
+        ?.let { WordFormRow(LEMMA_SLOT, it, it.normalize()) }
+
 private fun flatten(node: JsonNode?, path: String): List<Pair<String, String>> = when {
     node == null || node.isNull -> emptyList()
     node.isObject -> node.properties()

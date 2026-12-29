@@ -26,11 +26,14 @@ import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.GRAPH_QL_PATH
 import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.KASHUBIAN_ENTRY_PATH
 
 /**
- * A paradigm is rows now (VARIATION_PLAN.md P1): one `word_form` row per (entry, slot), and the
- * `variation` the read model answers is composed from them. These specs pin what the move could
- * break and nothing else covers: that writing a paradigm and reading it back is a round trip
- * through rows — the same tree, the same absence for a form that does not exist — and that the
- * composition nests the rows under their parent instead of letting the last row of a parent win.
+ * A paradigm is rows (VARIATION_PLAN.md P1 and P2): one `word_form` row per (entry, slot), the
+ * headword among them as the `word` slot (D6), and the `variation` the read model answers is
+ * composed from those rows. These specs pin what the move could break and nothing else covers:
+ * that writing a paradigm and reading it back is a round trip through rows — the same tree, the
+ * same absence for a form that does not exist — that the composition nests the rows under their
+ * parent instead of letting the last row of a parent win, that the headword row is written and
+ * rewritten with the entry's word, and that a form is a lookup key: the `wordForms` criterion finds
+ * an entry by a form it holds, and counts the entries it found, not the rows that matched (F6).
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = [TestConfig.class])
@@ -63,8 +66,10 @@ class WordFormsTest extends BaseTest {
             ],
     ]
 
-    /** The rows that paradigm leaves: no empty form, and a normalized text by the rule the search matches. */
+    /** The rows that entry leaves: no empty form, a normalized text by the rule the search matches,
+     *  and the headword itself as the `word` slot — which is what makes one search reach both (D6). */
     private static final Map FORM_ROWS = [
+            "word"                                             : ["robiec", "robiec"],
             "gerundium"                                  : ["robieni", "robieni"],
             "gerundiumGrammaticalType"                  : ["IMPERFECTIVE", "imperfective"],
             "gerundiumVariations.instrumental"          : ["robieniama", "robieniama"],
@@ -127,6 +132,7 @@ class WordFormsTest extends BaseTest {
 
         then: "that form has no row, and the paradigm keeps every form it still has"
         rowsOf(1L) == [
+                "word"                                            : ["robiec", "robiec"],
                 "gerundium"                               : ["robieni", "robieni"],
                 "gerundiumGrammaticalType"               : ["IMPERFECTIVE", "imperfective"],
                 "gerundiumVariations.instrumental"       : ["robieniama", "robieniama"],
@@ -155,7 +161,7 @@ class WordFormsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "writing an entry with no paradigm leaves no form rows"() {
+    def "writing an entry with no paradigm leaves its headword row and nothing else"() {
         given: "an entry with that paradigm"
         createEntry(entryBody(PARADIGM))
         rowsOf(1L) == FORM_ROWS
@@ -164,9 +170,34 @@ class WordFormsTest extends BaseTest {
         mockMvc.perform(prepareRequest(put("$KASHUBIAN_ENTRY_PATH/1"), entryBody([:])))
                 .andExpect(status().isOk())
 
-        then: "nothing of the old paradigm is left behind"
-        rowsOf(1L) == [:]
+        then: "nothing of the old paradigm is left behind, and the entry still has the form it is named by"
+        rowsOf(1L) == ["word": ["robiec", "robiec"]]
         variationOf(1) == [:]
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "an entry keeps the headword row of the word it has, not of the word it had"() {
+        given: "an entry with that paradigm"
+        createEntry(entryBody(PARADIGM))
+        rowsOf(1L)["word"] == ["robiec", "robiec"]
+
+        when: "its word is corrected"
+        def renamed = entryBody(PARADIGM).replace('"word":"robiec"', '"word":"robic"')
+        mockMvc.perform(prepareRequest(put("$KASHUBIAN_ENTRY_PATH/1"), renamed))
+                .andExpect(status().isOk())
+
+        then: "the `word` row is the new word: the columns are the source, and this row is written from " +
+                "the same draft, so the two cannot drift apart"
+        rowsOf(1L)["word"] == ["robic", "robic"]
+        and: "and the entry is found by a prefix only that row answers - no form of its paradigm starts " +
+                "with the new word"
+        foundByForm("robic") == ["robic"]
+        and: "the old word still reaches it, through the infinitive form it genuinely holds - which is the " +
+                "point of the rows: a form is a lookup key even when it is also the word an entry used to have"
+        foundByForm("robiec") == ["robic"]
     }
 
     @SqlGroup([
@@ -245,6 +276,47 @@ class WordFormsTest extends BaseTest {
         rowsOf(1L) == rowsBeforeRecovery
     }
 
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "an entry is found by a form it holds, and one entry is one result however many of its forms matched"() {
+        given: "two entries: one with a paradigm, one with a bare infinitive"
+        createEntry(entryBody(PARADIGM))
+        createEntry(entryBody("pic", [infinitive: "pic"]))
+
+        when: "a reader types an inflected form - the spellings inside the old blob were not reachable at all (F1)"
+        then: "the entry that holds that form is found"
+        foundByForm("robił") == ["robiec"]
+
+        when: "the term is a prefix of the headword and of several forms of that one entry"
+        then: "the answer is one entry: the total counts entries, not the rows that matched, and a page " +
+                "does not repeat what its own page of ids did not repeat (F6)"
+        def page = searchPaged([wordForms: [normalizedForm: [BY_NORMALIZED: "rob"]]])
+        page.select.collect { it.word } == ["robiec"]
+        page.total == 1
+
+        when: "the term is a word rather than an inflection"
+        then: "the headword row answers it, so one criterion covers both searches (D6)"
+        foundByForm("pic") == ["pic"]
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "a form of one entry is not a form of another"() {
+        given: "two entries, each holding its own paradigm"
+        createEntry(entryBody(PARADIGM))
+        createEntry(entryBody("pic", [infinitive: "pic", gerundium: "picie"]))
+
+        when: "the search asks for a form only the first entry has"
+        then: "the join is on the row's own entry, not on any entry holding a form like it"
+        foundByForm("robieni") == ["robiec"]
+        and: "and the same for a form only the second has"
+        foundByForm("picie") == ["pic"]
+    }
+
     /** The forms of one entry as the database holds them, keyed by the slot that addresses them. */
     private Map rowsOf(long entryId) {
         jdbc.queryForList("""
@@ -272,9 +344,42 @@ class WordFormsTest extends BaseTest {
 
     /** The REST contract takes a whole aggregate; only its paradigm is of interest here. */
     private String entryBody(Map paradigm) {
+        entryBody("robiec", paradigm)
+    }
+
+    private String entryBody(String word, Map paradigm) {
         def body = new JsonSlurper().parseText(asJsonString(ENTRY_BODY))
+        body.word = word
         body.variation = paradigm
         return JsonOutput.toJson(body)
+    }
+
+    /** The words of the entries the `wordForms` criterion found, in the order the query answers them. */
+    private List foundByForm(String term) {
+        searchPaged([wordForms: [normalizedForm: [BY_NORMALIZED: term]]]).select.collect { it.word }
+    }
+
+    /** The paged answer of an entry search, `total` and `pages` included — the count is part of what is pinned. */
+    private Map searchPaged(Map where) {
+        def query = "{ findAllKashubianEntries(page: {start: 0, limit: 10}, where: ${asGraphQlInput(where)}) " +
+                "{ total pages select { id(orderBy: ASC) word } } }"
+        def result = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH), JsonOutput.toJson([query: query])))
+        result.andExpect(status().isOk())
+        def body = result.andReturn().response.contentAsString
+        def parsed = new JsonSlurper().parseText(body)
+        assert parsed.errors == null: "the search was refused: $body"
+        return parsed.data.findAllKashubianEntries as Map
+    }
+
+    /**
+     * A criteria map as a GraphQL input literal. Inline rather than in a `graphQL/` fixture: the
+     * term is what each of these specs varies, and a fixture file would mean one file per term.
+     */
+    private static String asGraphQlInput(Object value) {
+        if (value instanceof Map) {
+            return "{${value.collect { key, nested -> "$key: ${asGraphQlInput(nested)}" }.join(', ')}}"
+        }
+        return value instanceof String ? "\"$value\"" : value.toString()
     }
 
     private static Map deepCopy(Map source) {

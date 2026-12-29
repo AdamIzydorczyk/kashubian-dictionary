@@ -1,10 +1,10 @@
 # Plan: word forms as rows — replace the `variation` jsonb with `word_form` and a slot vocabulary
 
-> **Status: P1 done (2026-12-29); P2 not started.** The direction (relational `word_form`, the
-> slot vocabulary as a table, this document as the work order) and decisions D1–D8 were agreed with
-> the owner on 2026-12-29. The numbers in §0 are measured, not estimated, and how they were
-> measured is in §5. Where P1 found a number or an assumption in this document wrong, the text was
-> corrected in place and marked *Correction* rather than rewritten.
+> **Status: P1 and P2 done (2026-12-29); P3 not started.** The direction (relational `word_form`,
+> the slot vocabulary as a table, this document as the work order) and decisions D1–D8 were agreed
+> with the owner on 2026-12-29. The numbers in §0 are measured, not estimated, and how they were
+> measured is in §5. Where a phase found a number or an assumption in this document wrong, the text
+> was corrected in place and marked *Correction* rather than rewritten.
 
 The inflection paradigm of an entry is one `jsonb` column (`V1_0_0__initdb.sql:10 variation
 jsonb`), written whole by the store (`KashubianEntryStoreImpl.kt:201,210`), read whole by the
@@ -189,7 +189,7 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
     contract). New: write a paradigm → read it back equal; a v3 `CREATE_ENTRY` replay produces
     rows; deleting an entry deletes its rows; `word_forms_json` merges parents correctly
     (two case tables under one parent, plus top-level scalars).
-* **P2 — the lookup a dictionary needs (F1, F6).**
+* **P2 — the lookup a dictionary needs (F1, F6).** *(done; three corrections, marked below)*
   * The store writes the lemma row too (`slot = 'word'`, D6) on create and update.
   * Criteria: `WordFormsCriteriaExpression { normalizedForm: NormalizedCriteria }` on
     `KashubianEntryCriteriaExpression`, with the join relations in
@@ -208,6 +208,55 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
   * Acceptance on the restored dump: entries reachable by an inflected form go from 0 to the
     corpus number, and a probe for a real inflected form (e.g. a genitive plural in the corpus)
     returns its lemma.
+
+  Two things this phase found out that the plan did not say:
+
+  * *Correction — the headword row is not only written from now on, it has to be written for what
+    already exists.* `V1_0_13__headword_form_rows.sql` inserts `(id, 'word', word,
+    normalized_word)` for every entry, or an upgraded database would answer an inflected form and
+    stop answering the word itself — the opposite of the phase. It is plain SQL: `normalized_word`
+    is that entry's word already run through `shared.normalize()`, so reading it duplicates no rule
+    (D4 is about *implementing* that rule twice, not about reading a derived column).
+  * *Correction — `word_forms_json` must skip the headword row.* The first P2 spec wrote a headword
+    and the read model answered the paradigm with a `"word"` key no client had ever seen: D5's
+    “identical JSON until P4” and D6's “the headword is a form row” collide in that one function.
+    `V1_0_12__word_forms_json_is_the_paradigm.sql` redefines it to compose every form row except
+    the headword's (safe: no declared or corpus slot is named `word`), and the digest proves the
+    point — the md5 over `(id, word_forms_json(id))` over all 35 147 entries is **the same value
+    measured after P1** (`010255c5e637de5c279aadb4b656559e`) on both Postgres versions, with 35 147
+    headword rows added underneath. The typed `wordForms` relation of P3 reads rows, and there the
+    headword row is included on purpose.
+  * Criteria: `wordForms { normalizedForm: BY_NORMALIZED }` — the input type,
+    `WordFormsCriteriaExpression` in `entry/out/graph/criteria/`, and one `CRITERIA_FIELDS` entry
+    joining `word_form`. The term is still normalized by `AllFinderBase.prepareCondition` (D4), and
+    the existing `normalizedWord: NormalizedCriteria` criterion is untouched.
+  * F6 is fixed in `countEntriesIfPaginationFieldsExists`: `countDistinct(idField())` as soon as any
+    criterion joined a child table, plain `count()` otherwise (over a primary key the distinct
+    counts the same rows, more slowly). Spec: a term matching the headword and several forms of one
+    entry gives `total == 1` and one row.
+  * F10 measured on the dump, on 14.5 and on 18.6: `normalized_word like 'wod%'` is an
+    `Index Scan using kashubian_entry_normalized_word_index` after `V1_0_11`, and
+    `normalized_form like 'wod%'` an `Index Scan using word_form_normalized_form_index`. No spec
+    pins `EXPLAIN` — with ten rows in a Testcontainers database the planner's choice is not the
+    thing being pinned — so the index plan is verified on the corpus, as recorded here.
+  * Frontend: `searchWhere('kas', term)` is `{ wordForms: { normalizedForm: { BY_NORMALIZED: term } } }`;
+    the 108 frontend specs pass after the four that pinned the old shape were updated. **Deliberate
+    omission, recorded rather than forgotten**: the word-*suggestion* queries still filter on
+    `normalizedWord`, so typing an inflected form finds entries but offers no autocomplete entry for
+    it. It is one line to change; the plan scopes it out of P2. Revisit it in the P4 frontend pass.
+  * Build consequence of P2's own migration: once a newer SQL migration is resolved locally,
+    `flywayMigrate` stops merely warning about the invisible Java migration and fails validation
+    (“Detected applied migration not resolved locally: 1.0.10”) on any database the application
+    migrated. `ignoreMigrationPatterns = ["*:missing"]` on that one Gradle task is the fix — the
+    application's own Flyway run, and every spec's fresh database, still validate everything.
+  * Measured acceptance, on the restored dump as migrated by the built jar (233 477 rows =
+    198 330 forms + 35 147 headwords, 461 slots, no headword row differing from its columns):
+    `frizjerow` finds `frizjéra`, `plotow` finds `plôta / plata`, `babiol` finds `babiec` — through
+    the running application and its GraphQL criterion, where the headword-only search returned
+    nothing for all three; 11 870 entries are reachable by a six-character prefix of one of their
+    forms while no headword in the corpus starts with that prefix.
+  * P3's vocabulary migration is `V1_0_14__inflection_vocabulary.sql` now: 1.0.12 and 1.0.13 were
+    taken by the two corrections above.
 * **P3 — the vocabulary becomes data, backend only (F3-partial, F4, F7, F8).**
   * `scripts/generate-form-slots.sh` (the `scripts/generate-mock-sounds.sh` precedent) walks
     `entry/out/values/*.kt` and writes `V1_0_12__inflection_vocabulary.sql`: `inflection_paradigm`,
@@ -291,7 +340,9 @@ And the cost of running the move as a bean rather than as SQL, accepted on purpo
 generates `kashubian_entry.VARIATION` and a nullable `word_form.NORMALIZED_FORM`, while one the
 application migrated sits at 1.0.10 and generates neither. Flyway warns
 (`Schema "public" has a version (1.0.10) that is newer than the latest available migration`) and
-carries on; both shapes compile, because nothing reads the first and the second is only used by
+carries on *while nothing newer is resolved locally* — from P2's `V1_0_11` on it fails validation
+instead, which is what the `ignoreMigrationPatterns` on the Gradle task (P2's notes above) is for;
+both shapes compile, because nothing reads the first and the second is only used by
 inserts. Splitting the schema part into a following SQL migration would make the two identical, at
 the price of a path that could drop the blob before copying it — which is the one state this plan
 refuses to allow. (Also recorded in the `kashubian-run-test` skill.)

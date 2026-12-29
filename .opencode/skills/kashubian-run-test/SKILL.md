@@ -49,12 +49,15 @@ export DB_USER=kas DB_PASSWORD=kas
 - **`flywayMigrate` (the codegen path) sees SQL migrations only.** The Flyway Gradle plugin
   13.15.0 has no `javaMigrations`/classpath property, so a Java migration is invisible to it;
   `V1_0_10__Backfill_word_forms` is a Spring bean and runs when the *application* migrates.
-  A database migrated by `flywayMigrate` (dev DB, CI service container) therefore sits at 1.0.9 and
-  generates `kashubian_entry.VARIATION` plus a nullable `word_form.NORMALIZED_FORM`; one migrated
-  by the app sits at 1.0.10 and does not. Flyway prints
-  `Schema "public" has a version (1.0.10) that is newer than the latest available migration` in that
-  case and still succeeds — load-bearing, do not "fix" it (the drop of a column belongs with the
-  copy of its data).
+  A database migrated by `flywayMigrate` alone (dev DB created by a build, CI service container)
+  therefore never applies the move/drop inside it: it generates `kashubian_entry.VARIATION` and a
+  nullable `word_form.NORMALIZED_FORM`, while one the application migrated does not. Both compile —
+  nothing reads the first, the second is only written to. And because that history row is invisible
+  to the task, `persistence/impl/build.gradle.kts` sets
+  `ignoreMigrationPatterns = ["*:missing"]` on it; without it, `flywayMigrate` stops with
+  “Detected applied migration not resolved locally: 1.0.10” on any database someone ran `bootRun`
+  against. Load-bearing, do not "fix" either: the drop of a column belongs with the copy of its
+  data, and the application's own Flyway run still validates everything.
 - **Editing a comment inside an already-applied migration changes its checksum** and the next
   `flywayMigrate` fails validation. `./gradlew :kashubian:modules:persistence:impl:flywayRepair`
   (same `DB_URL`) or a wiped dev DB is enough.

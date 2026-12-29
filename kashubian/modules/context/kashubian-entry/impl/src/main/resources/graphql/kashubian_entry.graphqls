@@ -22,9 +22,12 @@ input KashubianEntryCriteriaExpression{
     note: LocalizedTextCriteriaExpression
     word: StringCriteria
     normalizedWord: NormalizedCriteria
-    # no `variation` criterion: it was a jsonb containment check over the paradigm blob, it has no
-    # consumer, and a paradigm is rows now (VARIATION_PLAN.md D7). `bases`/`derivatives` are the
-    # hierarchy jsonb and keep their JsonCriteria.
+    # one form of the paradigm, by its normalized text: this finds an entry by any word-form it
+    # holds - an inflected form included - because the headword is one of those forms too (a `word`
+    # row, VARIATION_PLAN.md D6). No `variation` criterion: it was a jsonb containment check over
+    # the paradigm blob, it has no consumer, and a paradigm is rows now (D7). `bases`/`derivatives`
+    # are the hierarchy jsonb and keep their JsonCriteria.
+    wordForms: WordFormsCriteriaExpression
     base: KashubianEntryCriteriaExpressionSimplified
     bases: JsonCriteria
     derivatives: JsonCriteria
@@ -61,6 +64,15 @@ input MeaningsCriteriaExpressionSimplified{
     id: NumericCriteria
     definition: LocalizedTextCriteriaExpression
     kashubianEntry: KashubianEntryCriteriaExpressionSimplified
+}
+
+# A form of an entry, addressed by nothing but its text: `normalizedForm` matches the
+# `normalized_form` of a `word_form` row as a normalized prefix, so one entry is found by any form
+# it holds (its headword included). `BY_NORMALIZED` is the only operator that makes sense here -
+# these values are already normalized by `shared.normalize()`, the same rule the term is normalized
+# with (VARIATION_PLAN.md D4, F1).
+input WordFormsCriteriaExpression{
+    normalizedForm: NormalizedCriteria
 }
 
 input TranslationCriteriaExpression{

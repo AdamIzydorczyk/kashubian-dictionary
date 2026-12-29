@@ -119,12 +119,21 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
         }
     }
 
+    /**
+     * How many entries the page is a page *of*. Counting rows is only the same number while the
+     * criteria touch nothing below the entry: a criterion that joined a child table (`word_form`,
+     * `translation`, `meaning`, …) repeats the entry once per matching child row, so the total
+     * would be the number of matches, not of entries - while the page itself is taken with
+     * `selectDistinct` and would not repeat it (VARIATION_PLAN.md F6). With a join, the count is
+     * therefore of distinct ids; without one, plain `count()` stays, because a distinct count over
+     * the primary key of the table being counted is the same number, only slower.
+     */
     private fun countEntriesIfPaginationFieldsExists(
             selectedFields: MutableList<SelectedField>,
             whereJoins: List<JoinTableWithCondition>,
             wheres: List<Condition?>) =
             when (isContainsPaginationFields(selectedFields)) {
-                true -> dsl.select(count())
+                true -> dsl.select(if (whereJoins.isEmpty()) count() else countDistinct(idField()))
                         .from(table())
                         .apply {
                             whereJoins.forEach {

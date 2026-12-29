@@ -96,6 +96,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationPolishNormalizedWord
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationUkrainian
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordFormTable
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.ANTONYMS_NODE
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.ANTONYM_NODE
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.ANTONYM_TYPE_PREFIX
@@ -125,6 +126,7 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.MEANINGS_NODE
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.MEANING_SIMPLIFIED_TYPE_PREFIX
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.MEANING_TYPE_PREFIX
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.NORMALIZED_ENGLISH_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.NORMALIZED_FORM_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.NORMALIZED_GERMAN_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.NORMALIZED_POLISH_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.NORMALIZED_UKRAINIAN_FIELD
@@ -156,6 +158,7 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.TYPE_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.UKRAINIAN_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.VARIATION_FIELD
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FIELD
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FORMS_NODE
 import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 
 
@@ -355,9 +358,11 @@ object KashubianEntryQueryRelations {
                 "$SELECT_PREFIX$ID_FIELD" to (entryTable().ID joinedBy emptyList()),
                 "$SELECT_PREFIX$WORD_FIELD" to (entryTable().WORD joinedBy emptyList()),
                 // no `variation` criterion: the one query surface of the blob (`BY_JSON`
-                // containment) has no consumer anywhere, and a paradigm is rows now - reaching a
-                // form is P2's `wordForms` criterion, not a containment check inside a value. The
-                // `bases`/`derivatives` jsonb columns are a different thing and keep their `.BY_JSON`.
+                // containment) has no consumer anywhere, and a paradigm is rows now - a form is
+                // reached by the row that holds it, below. The `bases`/`derivatives` jsonb columns
+                // are a different thing and keep their `.BY_JSON`.
+                "$SELECT_PREFIX$WORD_FORMS_NODE$NORMALIZED_FORM_FIELD" to (wordFormTable().NORMALIZED_FORM joinedBy
+                        listOf(wordFormTable() on entryTable().ID.eq(wordFormTable().KASHUBIAN_ENTRY_ID))),
                 "$SELECT_PREFIX$BASES_FIELD" to (entryBases() joinedBy emptyList()),
                 "$SELECT_PREFIX$DERIVATIVES_FIELD" to (entryDerivatives() joinedBy emptyList()),
                 "$SELECT_PREFIX$NORMALIZED_WORD_FIELD" to (entryTable().NORMALIZED_WORD joinedBy emptyList()),

@@ -121,23 +121,41 @@ An entry's inflection paradigm is one `word_form` row per `(kashubian_entry_id, 
 `slot` is the dotted path a form sits at in the paradigm tree (`nounVariation.genitivePlural`,
 `infinitive`) — migration `…/db/migration/V1_0_9__word_form.sql`; `V1_0_10__Backfill_word_forms`
 (a Spring bean, see the run-and-test skill) moved the old `kashubian_entry.variation` blob into
-those rows and dropped the column. `VARIATION_PLAN.md` is the work order; P2-P4 are not done yet.
+those rows and dropped the column. The entry's own headword is one of those rows too, under the
+`word` slot (`V1_0_13__headword_form_rows.sql` backfilled it) — `word`/`normalized_word` stay the
+source, the row is what makes “find the entry a reader typed” one indexed predicate.
+`VARIATION_PLAN.md` is the work order; P3 and P4 are not done yet.
 
 - The write path still receives the whole tree: `KashubianEntryDraft.variation` is an
   `ObjectNode` and is **not** split before the store. `KashubianEntryStoreImpl.writeWordForms`
-  (delete then insert per entry) is the only writer; `WordFormRows.kt` (`persistence/impl/entry/`)
-  is the only place that knows what a form is inside the tree, and both it and the migration call
-  it. An empty-string leaf means the form does not exist and produces no row.
+  (delete then insert per entry, headword row first) is the only writer; `WordFormRows.kt`
+  (`persistence/impl/entry/`) is the only place that knows what a form is inside the tree, and both
+  it and the migration call it. An empty-string leaf means the form does not exist and produces no
+  row.
 - `normalized_form` is written with `shared.normalize()` — the same call the search criteria apply
   to the reader's term. One rule, in Kotlin, never a SQL twin.
-- Read path: `word_forms_json(entry_id)` (defined in `V1_0_9`) composes the rows back into the one
-  JSON object the GraphQL `variation` field has always answered with;
+- Read path: `word_forms_json(entry_id)` (in `V1_0_9`, redefined by
+  `V1_0_12__word_forms_json_is_the_paradigm.sql`) composes the rows back into the one JSON object
+  the GraphQL `variation` field has always answered with;
   `GraphQLColumnsAndTables.entryVariation()` selects it under the unchanged `entry_variation`
   alias. Aggregating a parent's children *before* merging the top-level scalars is load-bearing —
   `jsonb_object_agg(split_part(slot,'.',1), form)` over the rows loses every sibling but the last.
+  It skips the `word` row on purpose: a headword is not a form *of* the paradigm, and a `word` key
+  inside `variation` would be a contract change in a phase that promises none (D5).
+- Search: `where: { wordForms: { normalizedForm: { BY_NORMALIZED: term } } }` finds an entry by any
+  form it holds — `WordFormsCriteriaExpression` in `entry/out/graph/criteria/`, one `CRITERIA_FIELDS`
+  entry in `KashubianEntryQueryRelations` joining `word_form`. It answers a headword search too,
+  because of the `word` row: the criteria are AND-only, so one criterion over the rows is the only
+  way to search “the word or any form of it” (D6). The frontend's Kashubian search does exactly
+  that. Both prefix searches need a `text_pattern_ops` index (`V1_0_10`, `V1_0_11`): a plain btree
+  cannot serve `LIKE 'x%'` under this database's `en_US.utf8` collation.
+- A criterion that joins a child table repeats the entry once per matching child row, so
+  `AllFinderBase.countEntriesIfPaginationFieldsExists` counts `countDistinct(idField())` whenever any
+  criterion joined (the page of ids is already taken with `selectDistinct`). Forget that when adding
+  a joined criterion and `total` silently becomes a count of matches (F6).
 - There is no `variation` criterion any more (`D7`): it was a jsonb containment check with no
   consumer. `bases`/`derivatives` keep their `JsonCriteria` — those are the hierarchy columns, a
-  different thing. Reaching a form by its text is P2's `wordForms` criterion.
+  different thing.
 - The slot vocabulary is still only Kotlin (`entry/out/values/*.kt`: 510 distinct paths, depth ≤ 2,
   longest 70 characters); P3 makes it a `form_slot` table with a foreign key from `word_form`.
 

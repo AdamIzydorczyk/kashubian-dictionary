@@ -14,6 +14,7 @@ data class KashubianEntryCriteriaExpression(
     val bases: JsonCriteria?,
     val derivatives: JsonCriteria?,
     val normalizedWord: NormalizedCriteria?,
+    val wordForms: WordFormsCriteriaExpression?,
     val priority: BooleanCriteria?,
     val soundFile: SoundFileCriteriaExpression?,
     val others: OthersCriteriaExpression?,

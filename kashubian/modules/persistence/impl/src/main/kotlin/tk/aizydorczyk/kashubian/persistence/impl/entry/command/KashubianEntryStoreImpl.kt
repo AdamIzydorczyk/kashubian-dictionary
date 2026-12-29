@@ -1,6 +1,5 @@
 package tk.aizydorczyk.kashubian.persistence.impl.entry.command
 
-import tools.jackson.databind.node.ObjectNode
 import org.jooq.DSLContext
 import org.jooq.Field
 import org.jooq.Table
@@ -10,6 +9,7 @@ import org.springframework.transaction.annotation.Propagation.SUPPORTS
 import org.springframework.transaction.annotation.Transactional
 import tk.aizydorczyk.kashubian.persistence.impl.entry.childIds
 import tk.aizydorczyk.kashubian.persistence.impl.entry.moveSequencePastStoredIds
+import tk.aizydorczyk.kashubian.persistence.impl.entry.lemmaRow
 import tk.aizydorczyk.kashubian.persistence.impl.entry.nextIdField
 import tk.aizydorczyk.kashubian.persistence.impl.entry.wordFormRows
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.AntonymDraft
@@ -69,10 +69,11 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * `<table>_delete_localized_text_trigger` triggers of `V1_0_8__localized_text.sql` remove its
  * text, including below a cascade.
  *
- * A paradigm is not a jsonb column either: it is one `word_form` row per slot. [writeWordForms]
- * is the only way those rows are written, and it replaces them whole — unlike the child lists, a
- * form is addressed by its slot, so there is nothing to pair by position. Removing an entry needs
- * nothing here: `fk_word_form_kashubian_entry` of `V1_0_9__word_form.sql` cascades.
+ * A paradigm is not a jsonb column either: it is one `word_form` row per slot, the headword
+ * included as the `word` slot of it (D6) — its `word`/`normalized_word` columns stay the source.
+ * [writeWordForms] is the only way those rows are written, and it replaces them whole — unlike the
+ * child lists, a form is addressed by its slot, so there is nothing to pair by position. Removing
+ * an entry needs nothing here: `fk_word_form_kashubian_entry` of `V1_0_9__word_form.sql` cascades.
  */
 @Repository
 @Transactional(propagation = SUPPORTS)
@@ -104,7 +105,7 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                 .setEntryFields(draft)
                 .returning(KASHUBIAN_ENTRY.ID)
                 .fetchOne()!!.getId()
-                .also { writeWordForms(it, draft.variation) }
+                .also { writeWordForms(it, draft) }
                 .also { writeLocalizedText(LocalizedTextOwner.KASHUBIAN_ENTRY, it, LocalizedTextField.NOTE, draft.note) }
 
         draft.others.forEach { insertOther(createdEntryId, it) }
@@ -125,7 +126,7 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                 .where(KASHUBIAN_ENTRY.ID.eq(entryId))
                 .execute()
         writeLocalizedText(LocalizedTextOwner.KASHUBIAN_ENTRY, entryId, LocalizedTextField.NOTE, draft.note)
-        writeWordForms(entryId, draft.variation)
+        writeWordForms(entryId, draft)
 
         reconcile(draft.others,
                 oldIds = { dsl.childIds(OTHER, OTHER.ID, OTHER.KASHUBIAN_ENTRY_ID, entryId) },
@@ -343,21 +344,27 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
     }
 
     /**
-     * The paradigm of one entry, replaced whole: the tree the draft carries becomes (slot, form)
+     * The forms of one entry, replaced whole: the tree the draft carries becomes (slot, form)
      * rows, and those rows are written again under the entry's id. Nothing is reconciled by
      * position — a form is addressed by its slot, so clearing one form removes exactly its row and
      * adding one writes exactly one. A draft with no paradigm leaves no rows, which is what reads
      * back as “this entry has no forms”.
      *
+     * The headword is written as a form row too (`slot = 'word'`, VARIATION_PLAN.md D6): its
+     * columns stay the source and the row is what makes “find the entry a reader typed” one
+     * indexed predicate instead of an OR across two tables. Writing it from the same draft is what
+     * keeps the two in step — an entry whose word changed gets the row of its new word, because
+     * these rows are replaced whole.
+     *
      * `normalized_form` is written with the same rule the search criteria apply to the term a reader
      * typed (`shared.normalize`): these rows are what a lookup is matched against, so that rule
      * stays a single one, in Kotlin (VARIATION_PLAN.md D4).
      */
-    private fun writeWordForms(entryId: Long, variation: ObjectNode?) {
+    private fun writeWordForms(entryId: Long, draft: KashubianEntryDraft) {
         dsl.deleteFrom(WORD_FORM)
                 .where(WORD_FORM.KASHUBIAN_ENTRY_ID.eq(entryId))
                 .execute()
-        wordFormRows(variation).forEach { form ->
+        (listOfNotNull(lemmaRow(draft.word)) + wordFormRows(draft.variation)).forEach { form ->
             dsl.insertInto(WORD_FORM)
                     .set(WORD_FORM.KASHUBIAN_ENTRY_ID, entryId)
                     .set(WORD_FORM.SLOT, form.slot)
