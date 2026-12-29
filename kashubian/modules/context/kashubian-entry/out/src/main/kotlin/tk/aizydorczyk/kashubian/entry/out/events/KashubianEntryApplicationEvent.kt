@@ -1,5 +1,6 @@
 package tk.aizydorczyk.kashubian.entry.out.events
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
 
 /**
@@ -18,6 +19,15 @@ const val EVENT_CONTRACT_VERSION: Int = 2
  * publishes it inside the transaction of the write, the event sink appends it.
  */
 interface KashubianEntryApplicationEvent {
+    /**
+     * The audit of the operation — never part of the payload. The log keeps it in the row's own
+     * `invoked_by`/`invoked_at` columns, which is where recovery reads it from, so writing it
+     * into the payload as well only duplicated it (R9 of EVENT_LOG_PLAN.md): the property is
+     * write-only for Jackson — read when a replay hands the recorded audit back in, never
+     * written out. A plan deviation worth naming: a plain `@JsonIgnore` cannot work here, a
+     * property its own class requires in its constructor cannot be missing on read either.
+     */
+    @get:JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     val auditingInformation: AuditingInformation
     fun eventType(): String
 

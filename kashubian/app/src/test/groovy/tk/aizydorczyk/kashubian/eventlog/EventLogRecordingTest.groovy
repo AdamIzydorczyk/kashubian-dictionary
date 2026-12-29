@@ -18,6 +18,7 @@ import tk.aizydorczyk.kashubian.entry.impl.command.SeedKashubianEntries
 import tk.aizydorczyk.kashubian.entry.impl.mapping.KashubianEntryMapper
 import tk.aizydorczyk.kashubian.entry.out.command.KashubianEntryDto
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
+import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.KashubianEntryApplicationEvent
 import tk.aizydorczyk.kashubian.infrastructure.TransactionSupport
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
@@ -247,6 +248,45 @@ class EventLogRecordingTest extends BaseTest {
         failure.message.contains("recreate the data from the seed")
         and: "nothing was replayed into the database"
         entryStore.countAllEntries() == 0L
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "the audit is never written into the payload: one row, one audit, in its own columns"() {
+        when: "a create, an update and a sound-file upload are recorded"
+        def entryId = createdEntryId()
+        mockMvc.perform(prepareRequest(put("$KASHUBIAN_ENTRY_PATH/$entryId"),
+                asJsonString("json/post_entry_single_all_fields.json")))
+                .andExpect(status().isOk())
+        mockMvc.perform(multipart("$KASHUBIAN_ENTRY_PATH/$entryId/file")
+                .file(new MockMultipartFile("soundFile", "generated-tone.mp3", "audio/mpeg", SOUND_BYTES))
+                .header("Authorization", authToken))
+                .andExpect(status().isCreated())
+
+        then: "no payload carries an audit of its own (R9)..."
+        eventStore.findAllEvents().each { event ->
+            event.payload.get("auditingInformation") == null
+        }
+        and: "...and the audit of every operation is still in the row that recorded it"
+        eventStore.findAllEvents().each { event ->
+            event.invokedBy == "admin"
+            event.invokedAt >= LocalDateTime.now().minusMinutes(1)
+        }
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "an operation outside a transaction records nothing: the contract `fallbackExecution = false` states"() {
+        given: "the event of a write, published while no transaction is running"
+        def audit = new AuditingInformation("tester", LocalDateTime.now())
+
+        when:
+        eventPublisher.publishEvent(new DeleteEntryEvent(1L, audit))
+
+        then: "the append joins no transaction, so nothing is recorded (R11); every write path must run in one, and the REST adapter of P1 is built that way"
+        eventStore.countEvents() == 0L
     }
 
     private List<String> eventTypes() {

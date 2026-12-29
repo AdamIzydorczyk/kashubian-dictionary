@@ -95,9 +95,11 @@ internal class ReplayEntryLog(
     }
 
     /**
-     * The payload as its event class, with the audit of the row put into it: the audit belongs
-     * to the row's columns rather than to the payload, while the event classes carry it as part
-     * of the operation they describe.
+     * The payload as its event class, with the audit of the row handed to it: the audit lives
+     * in the row's columns, not in the payload, and the property is write-only for Jackson —
+     * so this injection is how the event object gets the audit its shape declares. A row
+     * recorded by an earlier build that embedded an audit in its payload is overwritten here:
+     * the columns win.
      */
     private fun <T> read(record: EventRecord, asType: Class<T>,
         auditingInformation: AuditingInformation): T {

@@ -170,6 +170,34 @@ class EventLogReplayTest extends BaseTest {
         entryStore.countAllEntries() == 0L
     }
 
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "a v2 row written by an earlier build, audit still inside its payload, replays with the columns as its audit"() {
+        given: "a create whose payload still embeds an audit, while the row's columns carry another"
+        jdbc.execute("""
+            insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
+            values (nextval('event_id_sequence'), 'CREATE_ENTRY',
+                    '{"entryDto": {"word": "a-row-from-p2", "priority": false,
+                       "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
+                       "meanings": [{"translation": {"polish": "słowo"}, "definition": "słowo"}]},
+                       "entryId": 7, "meaningIds": [7],
+                       "auditingInformation": {"userName": "inside-the-payload",
+                                              "executionTime": "2025-01-01T00:00:00"}}',
+                    'in-the-columns', timestamp '2026-01-01 00:00:00', 2)
+        """)
+
+        when: "the startup recreation runs"
+        seeder.run(new DefaultApplicationArguments(new String[0]))
+
+        then: "the entry is restored..."
+        entryStore.countAllEntries() == 1L
+        and: "...and it is the audit of the row's columns that the restored data carries, not the one the payload embedded"
+        jdbc.queryForObject("select created_by from kashubian_entry where id = 7", String)
+                == "in-the-columns"
+    }
+
     /**
      * Two entries that reference each other's meanings, an update, a sound file kept, a sound
      * file removed, and an entry that was created and deleted again: the kinds of operations a
