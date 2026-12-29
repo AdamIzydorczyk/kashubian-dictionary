@@ -1,10 +1,11 @@
 ---
 name: Kashubian seed data
-description: Editing, validating or re-seeding src/main/resources/seed/kashubian-words.json — seed file format, cross-entry link ordering, variation JSON shapes, sound files, data provenance rules, and the wipe-and-reseed procedure.
+description: Editing, validating or re-seeding the seed dataset in the entry-implementation module (kashubian-words.json) — seed file format, cross-entry link ordering, variation JSON shapes, sound files, data provenance rules, and the wipe-and-reseed procedure.
 ---
 
-Rules that apply whenever touching the seed dataset (`src/main/resources/seed/`)
-or the seeder (`src/main/kotlin/tk/aizydorczyk/kashubian/DataInitializer.kt`).
+Rules that apply whenever touching the seed dataset
+(`kashubian/modules/context/kashubian-entry/impl/src/main/resources/seed/`)
+or the seeder (`.../kotlin/tk/aizydorczyk/kashubian/entry/impl/command/SeedKashubianEntries.kt`).
 
 ## Hard constraints (startup fails fast if violated)
 
@@ -14,10 +15,11 @@ or the seeder (`src/main/kotlin/tk/aizydorczyk/kashubian/DataInitializer.kt`).
   word referencing it, otherwise startup dies with a "must be created earlier"
   error. When inserting a new word, check every name it references is already
   defined above it.
-- **`initializer.size` (application.properties, line 43) must stay >= the number
+- **`initializer.size` (`kashubian/config/src/main/resources/application.properties`)
+  must stay >= the number
   of entries in the file**, or words get silently dropped.
 - **`variation` JSON shape depends on `partOfSpeechSubType`** and must match the
-  classes in `src/main/kotlin/tk/aizydorczyk/kashubian/crud/model/json/`:
+  classes in `kashubian/modules/context/kashubian-entry/out/src/main/kotlin/tk/aizydorczyk/kashubian/entry/out/values/`:
   - nouns → `nounVariation` (case tables), verbs → `presentVariations`/…,
     adjectives → `base`/`comparative`/`superlative`.
   The `CorrectVariationJsonFormatByPartOfSpeechSubType` validator rejects wrong
@@ -40,7 +42,7 @@ or the seeder (`src/main/kotlin/tk/aizydorczyk/kashubian/DataInitializer.kt`).
   pronunciations. Regenerate with `./scripts/generate-mock-sounds.sh`
   (needs ffmpeg). A seeded `sound` goes through the normal
   `POST /kashubian-entry/{id}/file` flow and is recorded as an
-  `UPLOAD_SOUND_FILE` event; paths are relative to `src/main/resources/seed/`.
+  `UPLOAD_SOUND_FILE` event; paths are relative to the seed directory named above.
   If a real recording appears, add it to `seed/sounds/` and drop
   `"generated": true`.
 

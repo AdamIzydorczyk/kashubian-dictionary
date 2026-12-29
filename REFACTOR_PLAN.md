@@ -1,5 +1,13 @@
 # Refactor plan: single-module Spring Boot 2.7 monolith → contra-be-style multi-module + newest versions
 
+> **STATUS: complete** (2026-12-29). P1–P6 executed and committed phase by phase
+> (`a330205` P1, `3d9f979` P2, `9ba084c` P3, `8b6c02c`/`311f06e`/`520a2fd`/`45c693b`/`889f596`
+> P4 slices 1–5, `d82b2fe` P5, P6 docs). Final gate: `./gradlew clean build bootJar` green,
+> 29/29 Spock tests, `checkContractBoundary` passing. Where reality forced a deviation from
+> the letter of this plan, it is recorded in the "execution notes" under the affected phase —
+> those notes are now the authoritative description of the layout (mirrored in README.md and
+> the `.opencode/skills/` documents). The plan is kept as the migration record.
+
 Move the structure of this repository to the architecture of
 [`~/Projects/contra/contra-be`](../contra/contra-be) (Gradle multi-module with `out`/`impl`
 pairs, a `:config` and an `:infrastructure` module, `modules/shared`, `modules/persistence`,

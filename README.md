@@ -8,11 +8,39 @@ storage on PostgreSQL. Frontend lives in
 ## Stack
 
 - Kotlin, Spring Boot 4.2 (modular starters), Gradle 9.9 (JDK 25 toolchain)
-- GraphQL (`/graphql`, schema in `src/main/resources/graphql/`)
-- Spring Data JPA + jOOQ, Flyway migrations (`src/main/resources/db/migration`)
+- GraphQL (`/graphql`, schema slices as module resources, merged via
+  `spring.graphql.schema.locations=classpath*:graphql/`)
+- Spring Data JPA + jOOQ, Flyway migrations (in `:kashubian:modules:persistence:impl`)
 - PostgreSQL 18 (`docker-compose.yml`, port 5555)
 - Event sourcing: every create/update/delete is stored in the `event` table and
-  can be replayed on startup (`DataInitializer.recreateDataFromEvents`)
+  can be replayed on startup (`SeedKashubianEntries.recreateDataFromEvents`)
+
+## Module structure
+
+One deployable (`:kashubian:app`, the composition root: `KashubianDicApplication`
+and the framework configuration) over contract/implementation module pairs —
+the shape of the contra-be layout:
+
+```
+kashubian/
+├── app/                  composition root + the integration specs (@SpringBootTest)
+├── config/               application.properties (leaf)
+├── infrastructure/       framework plumbing: TransactionSupport, time (leaf)
+└── modules/
+    ├── shared/           error contract, constants, generic GraphQL/finder machinery (leaf)
+    ├── persistence/
+    │   ├── out/          the store's vocabulary: generated `entitysearch` schema, stored enums
+    │   └── impl/         JPA entities + store, the Flyway history, the read-model SQL
+    └── context/kashubian-entry/
+        ├── out/          command DTOs + their validators, view shapes, graph types, events
+        └── impl/         use cases, REST/GraphQL adapters, finders, mappers, seeder;
+                          `kashubian_entry.graphqls` and `seed/` are this module's resources
+```
+
+A module's own `build.gradle.kts` says only which other modules it may see; the
+root task `checkContractBoundary` (part of every `check`) fails the build when an
+`internal` type of an implementation module is named outside the edges documented
+there. Run `./gradlew build` for the whole gate (compiles, boundary check, tests).
 
 ## Running
 
@@ -39,9 +67,10 @@ On an empty database the app seeds itself (see below).
 ./gradlew test                # needs DB_URL/DB_USER/DB_PASSWORD like above, and Docker
 ```
 
-- Compiling the tests already needs a reachable Postgres: `generateJooq` depends on
-  `flywayMigrate`, and the generated `entitysearch` sources are part of the main
-  source set. Point `DB_URL` at any schema (the dev one or a scratch one) — the
+- Compiling needs a reachable Postgres: `:kashubian:modules:persistence:out:generateJooq`
+  depends on `:kashubian:modules:persistence:impl:flywayMigrate`, and the generated
+  `entitysearch` sources (the main source set of `persistence:out`) are needed to compile
+  the app and its tests. Point `DB_URL` at any schema (the dev one or a scratch one) — the
   task only migrates and reads metadata.
 - The Spock specs (`BaseTest` via `TestConfig.Initializer`) start their own
   `postgres:18.6-alpine` container with Testcontainers 2, so a working Docker
@@ -53,9 +82,10 @@ On an empty database the app seeds itself (see below).
 
 ## Development seed data
 
-`DataInitializer` (an `ApplicationRunner`) creates **100 real Kashubian words**
-from `src/main/resources/seed/kashubian-words.json` — no more EasyRandom/JavaFaker
-junk. Entries are created through `KashubianEntryController`, so the event log
+`SeedKashubianEntries` (an `ApplicationRunner` in `:kashubian-entry:impl`) creates
+**100 real Kashubian words** from that module's `src/main/resources/seed/kashubian-words.json`
+— no more EasyRandom/JavaFaker junk. Entries are created through
+`KashubianEntryController`, so the event log
 stays complete. Seeding runs only when the entry table is empty; with events but
 no entries, data is instead replayed from the event table.
 
@@ -90,7 +120,7 @@ Rules:
   "must be created earlier" error.
 - Every seed entry gets `priority = true`: the `find_word_of_the_day()` SQL
   function rotates only over priority entries.
-- `variation` JSON keys must match the `crud/model/json/` classes for the word's
+- `variation` JSON keys must match the `entry/out/values/` classes for the word's
   subtype (`nounVariation` for nouns, `presentVariations`/… for verbs,
   `base`/`comparative`/`superlative` for adjectives) — the
   `CorrectVariationJsonFormatByPartOfSpeechSubType` validator rejects wrong
@@ -99,14 +129,14 @@ Rules:
   keep it ≥ the number of entries in the file.
 - `sound` uploads the file through the ordinary `POST /kashubian-entry/{id}/file`
   endpoint, so a seeded file is stored — and recorded as an `UPLOAD_SOUND_FILE`
-  event — exactly like one an editor uploads. Paths are relative to
-  `src/main/resources/seed/`.
+  event — exactly like one an editor uploads. Paths are relative to the seed
+  directory: `kashubian/modules/context/kashubian-entry/impl/src/main/resources/seed/`.
 
 ### Mock sound files
 
 Eight seed words carry a `sound` file, so the entry page's player and the admin
 sound controls have something to work with in development. The files are
-three-tone sequences (`src/main/resources/seed/sounds/mock-*.mp3`, about 5 KB
+three-tone sequences (the seed directory's `sounds/mock-*.mp3`, about 5 KB
 each, 1 s long) produced by:
 
 ```bash
@@ -116,7 +146,7 @@ each, 1 s long) produced by:
 They are mocks on purpose: the tones come from an md5 of the word, so they are
 reproducible and they cannot be mistaken for a Kashubian pronunciation. No
 recordings of these words are published on pl.wiktionary.org or Wikimedia
-Commons; if real ones turn up, put them in `src/main/resources/seed/sounds/`
+Commons; if real ones turn up, put them in the seed directory's `sounds/`
 and drop `"generated": true`.
 
 ### Data provenance

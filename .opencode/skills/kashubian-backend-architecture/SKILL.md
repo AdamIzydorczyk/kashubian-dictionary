@@ -1,19 +1,49 @@
 ---
 name: Kashubian backend architecture
-description: Where things live and how they connect in the Kashubian dictionary backend — event-sourced storage, GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing entities, schemas, or API surface.
+description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, event-sourced storage, GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing entities, schemas, or API surface.
 ---
 
 Spring Boot 4.2 / Kotlin 2.5 / JDK 25 backend (`jakarta.*`, `tools.jackson.*` since
 refactor P2); frontend is the sibling repo `../dictionary-fe`.
 Base package `tk.aizydorczyk.kashubian`.
 
+## Module layout (since refactor P3/P4, contra-be style)
+
+`:kashubian:app` is the composition root (main class, security/web/jpa/jackson/graphql
+config, integration specs). Everything else lives in contract/implementation pairs —
+a module's `build.gradle.kts` states only its module edges; the root task
+`checkContractBoundary` (part of `check`) fails when an `internal` type of an impl
+module is named outside those edges:
+
+- `kashubian/config/` — `application.properties` (leaf)
+- `kashubian/infrastructure/` — `TransactionSupport`, time config (leaf)
+- `kashubian/modules/shared/` — error contract (`ControllerExceptionHandler`,
+  `ResponseDto`), constants, extensions, the *generic* GraphQL/finder machinery
+  (`FinderBase`/`AllFinderBase`/`OneFinderBase`, criteria) — depends on no other module
+- `kashubian/modules/persistence/out/` — the generated `entitysearch` schema (jOOQ
+  codegen runs **here**), stored enums (`entry/values/PartOfSpeechType…`)
+- `kashubian/modules/persistence/impl/` — JPA entities + `KashubianEntryRepository`
+  (`entry/store/`), the Flyway history (`src/main/resources/db/migration`), the
+  event table access
+- `kashubian/modules/context/kashubian-entry/out/` — command DTOs (`command/`) with
+  their Bean-Validation contract (`validators/` — the constraints are the contract, so
+  the validator stack lives here), view shapes, graph types/criteria (`graph/`),
+  inflection JSON shapes (`values/`), event contracts (`events/`)
+- `kashubian/modules/context/kashubian-entry/impl/` — use cases (`command/` incl.
+  `SeedKashubianEntries` and the event sink `TransactionEventListener`), REST
+  adapters (`rest/`), GraphQL finders/mappers (`graph/`), `kashubian_entry.graphqls`
+  and `seed/` are this module's resources. Its classes are `internal` except
+  `WordOfTheDayFinder`.
+
 ## Two API halves
 
-- **Read = GraphQL** at `/graphql`; single schema file
-  `src/main/resources/graphql/kashubian_entry.graphqls`, resolvers under
-  `crud/query/graphql/` (entry, meaning, shared `base/` paging/criteria).
+- **Read = GraphQL** at `/graphql`; schema slices are module resources merged via
+  `spring.graphql.schema.locations=classpath*:graphql/` (Boot's default location
+  scans a single classpath root and would silently find nothing in a dependency);
+  resolvers under `entry/impl/graph/`, shared paging/criteria machinery in
+  `shared/graph/`.
 - **Mutations = REST** at `/kashubian-entry/...` (POST/PUT/DELETE) behind HTTP
-  Basic auth (`AUTH_CREDENTIALS`), controllers under `crud/query/rest/`.
+  Basic auth (`AUTH_CREDENTIALS`), controllers under `entry/impl/rest/`.
   Sound upload/download: `/kashubian-entry/{id}/file`; uploads checked by
   `AudioTypeValidator` (extension *and* content type must be audio); GET serves
   the stored audio type with `Content-Disposition: inline` (players reject
@@ -27,29 +57,34 @@ Base package `tk.aizydorczyk.kashubian`.
 ## Event-sourced storage
 
 Every create/update/delete goes through a controller and is recorded in the
-`event` table (migration `V1_0_5__event.sql`, code in `crud/event/`). The event
-log is the source of truth: `DataInitializer.recreateDataFromEvents` can replay
+`event` table (migration `V1_0_5__event.sql`; event contracts in `entry/out/events/`,
+the sink `TransactionEventListener` in `entry/impl/command/`). The event
+log is the source of truth: `SeedKashubianEntries.recreateDataFromEvents` can replay
 it on startup. When adding mutation paths, write the matching event or replay
 breaks.
 
 ## Schema ownership
 
-- Flyway owns the schema: `src/main/resources/db/migration/V1_0_0__initdb.sql`
-  … `V1_0_5__event.sql` (functions and triggers are SQL too).
+- Flyway owns the schema: `kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_0__initdb.sql`
+  … `V1_0_5__event.sql` (functions and triggers are SQL too). The Flyway plugin is
+  applied in that module (`apply false` at the root breaks Flyway 10+'s SPI lookup).
 - JPA runs `ddl-auto=validate` — **any entity change needs a new Flyway
   migration** or startup fails validation.
-- jOOQ codegen (`generateJooq`, generated `entitysearch` sources are part of the
-  main source set) reads the live migrated schema — see the kashubian-run-test
+- jOOQ codegen (`:kashubian:modules:persistence:out:generateJooq`, depends on
+  `:persistence:impl:flywayMigrate`) generates `entitysearch` into
+  `persistence:out` — the read models above the store name those tables, so the
+  generated schema is the contract module's vocabulary. See the kashubian-run-test
   skill for why compiling needs a reachable DB.
-- JPA entities in `crud/model/entity/`, DTOs in `model/dto/`, GraphQL types in
-  `model/graphql/`, mappers in `model/mapper/`, inflection JSON shapes in
-  `model/json/` (see kashubian-seed-data skill), Bean validators in
-  `crud/validator/` (e.g. `CorrectVariationJsonFormatByPartOfSpeechSubType`).
+- JPA entities + store in `persistence/impl/entry/store/`, command DTOs in
+  `entry/out/command/`, GraphQL types in `entry/out/graph/`, entity→DTO mappers in
+  `entry/impl/mapping|graph/`, inflection JSON shapes in `entry/out/values/` (see
+  kashubian-seed-data skill), Bean validators in `entry/out/validators/` (e.g.
+  `CorrectVariationJsonFormatByPartOfSpeechSubType`).
 
 ## Conventions
 
-- Tests are Spock/Groovy under `src/test/groovy`, DB-backed via Testcontainers
-  (`BaseTest`).
+- Tests are Spock/Groovy under `kashubian/app/src/test/groovy` (the whole-context
+  specs live in the composition root), DB-backed via Testcontainers (`BaseTest`).
 - Tables/columns use snake_case via Hibernate's
   `CamelCaseToUnderscoresNamingStrategy` — Kotlin camelCase needs no `@Column`
   renaming.

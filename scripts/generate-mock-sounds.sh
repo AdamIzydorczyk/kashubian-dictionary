@@ -9,7 +9,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT_DIR="$REPO_ROOT/src/main/resources/seed/sounds"
+# the seed files are resources of the entry implementation module (refactor P4)
+OUT_DIR="$REPO_ROOT/kashubian/modules/context/kashubian-entry/impl/src/main/resources/seed/sounds"
 WORDS=(bialka chlop dzecko matka woda jazek miesac spiewac)
 
 mkdir -p "$OUT_DIR"

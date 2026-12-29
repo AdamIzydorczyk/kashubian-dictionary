@@ -9,7 +9,7 @@ description: Running, building or testing the Kashubian dictionary Spring Boot b
 docker compose up -d                                   # kas-db on localhost:5555
 export DB_URL=jdbc:postgresql://localhost:5555/kas
 export DB_USER=kas DB_PASSWORD=kas
-./gradlew bootRun
+./gradlew bootRun                                      # runs :kashubian:app
 ```
 
 - No `MAIL_*` env vars: the mail starter and the `/email` endpoint were dead code,
@@ -20,7 +20,7 @@ export DB_USER=kas DB_PASSWORD=kas
   `/actuator`, GraphiQL enabled at `/graphql`.
 - On an empty DB the app self-seeds (see the kashubian-seed-data skill); with
   events but no entries it replays from the `event` table
-  (`DataInitializer.recreateDataFromEvents`).
+  (`SeedKashubianEntries.recreateDataFromEvents`).
 
 ## Toolchain (after refactor P2)
 
@@ -31,15 +31,24 @@ export DB_USER=kas DB_PASSWORD=kas
 
 ## Build & test quirks — do not "fix" these, they are load-bearing
 
-- **Compiling tests needs a reachable Postgres.** `generateJooq` depends on
-  `flywayMigrate` (build.gradle.kts), and the generated `entitysearch` sources
-  are part of the main source set. Point `DB_URL`/`DB_USER`/`DB_PASSWORD` at the
-  dev DB or a scratch schema before `./gradlew test` — the task only migrates
-  and reads metadata.
+- **Compiling needs a reachable Postgres.** `:kashubian:modules:persistence:out:generateJooq`
+  depends on `:kashubian:modules:persistence:impl:flywayMigrate` (the jOOQ plugin is
+  configured in `persistence/out`, the Flyway plugin + migrations in `persistence/impl`),
+  and the generated `entitysearch` sources are part of `persistence:out`'s main source
+  set. Point `DB_URL`/`DB_USER`/`DB_PASSWORD` at the dev DB or a scratch schema before
+  `./gradlew test` — the task only migrates and reads metadata.
+- **Do not move the Flyway/jOOQ plugin declarations to the root with `apply false`.**
+  Flyway 10+ resolves its database plugins via SPI on the classloader that loaded the
+  engine; a root-level `apply false` hoists the engine into the root's plugin
+  classloader and the module's `buildscript` classpath becomes invisible
+  ("No Flyway database plugin found").
 - **Docker daemon is required for `./gradlew test`**: the Spock specs (`BaseTest`
   via `TestConfig.Initializer`) start their own `postgres:18.6-alpine`
   Testcontainers 2 container. Testcontainers 2 speaks the modern Docker Engine
   API natively — the `api.version=1.40` workaround of 1.x is gone for good.
+- The full gate is `./gradlew build bootJar` (compiles every module, runs
+  `checkContractBoundary`, then the specs); the boot jar is
+  `kashubian/app/build/libs/kashubian-app.jar`.
 - CI (`.github/workflows/github-ci.yml`) runs `clean test` and `bootJar` against
   a throwaway `postgres:18.6-alpine` service container, then pushes the image to
   ghcr.io. Builds never touch the production database.
