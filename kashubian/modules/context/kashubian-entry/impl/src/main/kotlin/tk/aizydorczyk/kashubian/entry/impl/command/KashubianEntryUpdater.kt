@@ -8,7 +8,7 @@ import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Translation
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
 import jakarta.persistence.EntityManager
 
-class KashubianEntryUpdater(private val entityManager: EntityManager) {
+internal class KashubianEntryUpdater(private val entityManager: EntityManager) {
     fun update(entryId: Long, updatedEntry: KashubianEntry,
         auditingInformation: AuditingInformation): KashubianEntry {
         updatedEntry.normalizedWord = updatedEntry.word?.normalize()

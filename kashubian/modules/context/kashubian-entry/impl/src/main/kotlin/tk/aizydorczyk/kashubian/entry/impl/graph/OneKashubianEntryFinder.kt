@@ -14,7 +14,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FI
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ONE_FIELD_TO_JOIN_RELATIONS
 
 @Component
-class OneKashubianEntryFinder(override val dsl: DSLContext) :
+internal class OneKashubianEntryFinder(override val dsl: DSLContext) :
     OneFinderBase<KashubianEntryGraphQL>(dsl, KashubianEntryGraphQLMapper()) {
 
     fun findOneKashubianEntry(selectedFields: List<SelectedField>, id: Long): KashubianEntryGraphQL? =

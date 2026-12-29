@@ -52,3 +52,67 @@ subprojects {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// Contract boundary check (P5, contra-be's ContractBoundaryCheck adapted): the
+// internals of an implementation module may only be named through the edges this
+// map documents. A new import of an impl type from anywhere else fails `check`.
+// ---------------------------------------------------------------------------
+val internalImportEdges: Map<String, Set<String>> = mapOf(
+    // the aggregate's internals: only the aggregate itself and the composition root
+    "tk.aizydorczyk.entry.impl." to setOf(
+        "kashubian/modules/context/kashubian-entry/impl",
+        "kashubian/app",
+    ),
+    // the store's internals: the store itself, the aggregate (documented P4 deviation: the
+    // write path is EntityManager-centric), the command contract whose validators query it,
+    // and the composition root
+    "tk.aizydorczyk.persistence.impl." to setOf(
+        "kashubian/modules/persistence/impl",
+        "kashubian/modules/context/kashubian-entry/impl",
+        "kashubian/modules/context/kashubian-entry/out",
+        "kashubian/app",
+    ),
+    // framework plumbing: never reachable from the leaf modules (shared, config,
+    // persistence.out, entry.out)
+    "tk.aizydorczyk.infrastructure." to setOf(
+        "kashubian/infrastructure",
+        "kashubian/modules/persistence/impl",
+        "kashubian/modules/context/kashubian-entry/impl",
+        "kashubian/app",
+    ),
+)
+
+val checkContractBoundary = tasks.register("checkContractBoundary") {
+    group = "verification"
+    description = "Fails when an internal of an implementation module is imported outside the documented edges"
+    doLast {
+        val violations = mutableListOf<String>()
+        fileTree(projectDir) { include("kashubian/**/*.kt", "kashubian/**/*.groovy") }.forEach { file ->
+            val module = file.relativeTo(projectDir).path.substringBefore("/src/")
+            file.readLines().forEachIndexed { index, line ->
+                if (!line.startsWith("import tk.aizydorczyk.")) return@forEachIndexed
+                val imported = line.removePrefix("import ").substringBefore(" as ").trim()
+                for ((internalPrefix, allowed) in internalImportEdges) {
+                    if (imported.startsWith(internalPrefix) && module !in allowed) {
+                        violations += "${file.relativeTo(projectDir)}:${index + 1}: $imported"
+                    }
+                }
+            }
+        }
+        if (violations.isNotEmpty()) {
+            throw GradleException(
+                "Contract boundary violation - an implementation internal is named outside the documented " +
+                    "edges:\n" + violations.joinToString("\n") +
+                    "\nMove the type into the contract (out) module, or update the edge list in the root build.",
+            )
+        }
+        logger.lifecycle("Contract boundary check passed.")
+    }
+}
+
+subprojects {
+    plugins.withId("java") {
+        tasks.named("check") { dependsOn(checkContractBoundary) }
+    }
+}

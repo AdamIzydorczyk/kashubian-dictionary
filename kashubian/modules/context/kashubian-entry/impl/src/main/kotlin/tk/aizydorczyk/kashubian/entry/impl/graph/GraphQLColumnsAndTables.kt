@@ -6,7 +6,7 @@ import org.jooq.impl.DSL.selectCount
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Routines
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables
 
-class GraphQLColumnsAndTables {
+internal class GraphQLColumnsAndTables {
     companion object {
         fun antonymMeaningEntryId() = antonymMeaningEntryTable().ID.`as`("antonym_meaning_entry_id")
         fun synonymMeaningEntryId() = synonymMeaningEntryTable().ID.`as`("synonym_meaning_entry_id")

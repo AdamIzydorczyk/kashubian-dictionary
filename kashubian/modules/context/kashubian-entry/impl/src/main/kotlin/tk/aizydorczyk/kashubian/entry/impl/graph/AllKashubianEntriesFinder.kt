@@ -19,7 +19,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FI
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ALL_FIELD_TO_JOIN_RELATIONS
 
 @Component
-class AllKashubianEntriesFinder(override val dsl: DSLContext) :
+internal class AllKashubianEntriesFinder(override val dsl: DSLContext) :
     AllFinderBase<KashubianEntryGraphQL>(dsl, KashubianEntryGraphQLMapper()) {
     fun findAllKashubianEntries(where: KashubianEntryCriteriaExpression?,
         selectedFields: MutableList<SelectedField>,

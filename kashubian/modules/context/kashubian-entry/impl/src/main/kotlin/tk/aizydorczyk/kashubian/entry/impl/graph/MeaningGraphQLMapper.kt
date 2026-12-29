@@ -16,7 +16,7 @@ import tk.aizydorczyk.kashubian.entry.out.graph.model.SynonymGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.model.TranslationGraphQL
 import tk.aizydorczyk.kashubian.shared.graph.GraphQLMapper
 
-class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
+internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
     override fun map(results: Result<Record>): List<MeaningGraphQL> {
         val meanings = linkedMapOf<Long, MeaningGraphQL>()
         val translations = mutableMapOf<Long, TranslationGraphQL>()

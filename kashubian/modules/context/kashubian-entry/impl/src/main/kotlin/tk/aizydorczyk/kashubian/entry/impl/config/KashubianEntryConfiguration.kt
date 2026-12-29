@@ -12,7 +12,7 @@ import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileRemove
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileUploader
 
 @Configuration
-class KashubianEntryConfiguration {
+internal class KashubianEntryConfiguration {
     @Bean
     fun kashubianEntryCreator(entityManager: EntityManager): KashubianEntryCreator =
         KashubianEntryCreator(entityManager)

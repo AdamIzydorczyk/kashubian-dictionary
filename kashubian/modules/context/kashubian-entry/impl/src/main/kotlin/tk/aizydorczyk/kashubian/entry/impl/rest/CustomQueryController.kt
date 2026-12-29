@@ -15,7 +15,7 @@ import tk.aizydorczyk.kashubian.entry.impl.query.WordOfTheDayFinder
 @RequestMapping("custom-query")
 @Validated
 @Tag(name = "Custom Query")
-class CustomQueryController(
+internal class CustomQueryController(
         val variationBySubtypeFinder: VariationBySubtypeFinder,
         val wordOfTheDayFinder: WordOfTheDayFinder) {
 

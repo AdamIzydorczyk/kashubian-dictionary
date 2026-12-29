@@ -6,7 +6,7 @@ import tk.aizydorczyk.kashubian.persistence.impl.entry.store.KashubianEntry
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
 import jakarta.persistence.EntityManager
 
-class KashubianEntryCreator(val entityManager: EntityManager) {
+internal class KashubianEntryCreator(val entityManager: EntityManager) {
 
     fun create(entry: KashubianEntry,
         auditingInformation: AuditingInformation): KashubianEntry {

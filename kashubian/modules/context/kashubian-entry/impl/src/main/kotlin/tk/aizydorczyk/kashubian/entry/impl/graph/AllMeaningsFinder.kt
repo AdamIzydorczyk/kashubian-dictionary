@@ -17,7 +17,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ALL_
 import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ALL_FIELD_TO_JOIN_RELATIONS
 
 @Component
-class AllMeaningsFinder(override val dsl: DSLContext) :
+internal class AllMeaningsFinder(override val dsl: DSLContext) :
     AllFinderBase<MeaningGraphQL>(dsl, MeaningGraphQLMapper()) {
     fun findAllMeanings(where: MeaningsCriteriaExpression?,
         selectedFields: MutableList<SelectedField>,

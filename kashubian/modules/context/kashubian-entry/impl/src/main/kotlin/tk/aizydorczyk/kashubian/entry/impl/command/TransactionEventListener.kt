@@ -12,7 +12,7 @@ import jakarta.persistence.EntityManager
 
 
 @Component
-class TransactionEventListener(
+internal class TransactionEventListener(
     val entityManager: EntityManager,
     val objectMapper: ObjectMapper) {
 

@@ -19,7 +19,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.AllMeaningsFinder
 import tk.aizydorczyk.kashubian.entry.impl.graph.OneMeaningFinder
 
 @Controller
-class GraphQLQueries(
+internal class GraphQLQueries(
     val oneKashubianEntryFinder: OneKashubianEntryFinder,
     val allKashubianEntriesFinder: AllKashubianEntriesFinder,
     val oneMeaningFinder: OneMeaningFinder,

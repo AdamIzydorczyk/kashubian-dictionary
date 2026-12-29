@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.impl.command
 import tk.aizydorczyk.kashubian.persistence.impl.entry.store.SoundFile
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
 
-class KashubianEntrySoundFileUploader(private val mergeFunction: (SoundFile) -> SoundFile) {
+internal class KashubianEntrySoundFileUploader(private val mergeFunction: (SoundFile) -> SoundFile) {
     fun upload(entryId: Long,
         originalFilename: String,
         contentType: String,

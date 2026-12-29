@@ -31,7 +31,7 @@ import tk.aizydorczyk.kashubian.persistence.impl.entry.store.Translation
  * is zeroed here, exactly as the generated mapper used to do.
  */
 @Component
-class KashubianEntryMapper {
+internal class KashubianEntryMapper {
 
     fun toEntity(dto: KashubianEntryDto): KashubianEntry = KashubianEntry(
             id = 0,

@@ -39,7 +39,7 @@ import kotlin.math.min
 
 @Component
 @EnableConfigurationProperties(RandomSeedKashubianEntriesProperties::class)
-class SeedKashubianEntries(
+internal class SeedKashubianEntries(
     private val kashubianEntryController: KashubianEntryController,
     private val repository: KashubianEntryRepository,
     private val properties: RandomSeedKashubianEntriesProperties,

@@ -20,7 +20,7 @@ import tk.aizydorczyk.kashubian.entry.out.graph.model.SynonymGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.model.TranslationGraphQL
 import tk.aizydorczyk.kashubian.shared.graph.GraphQLMapper
 
-class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL> {
+internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL> {
     override fun map(results: Result<Record>): List<KashubianEntryGraphQL> {
         val entries = linkedMapOf<Long, KashubianEntryGraphQL>()
         val others = mutableMapOf<Long, OtherGraphQL>()

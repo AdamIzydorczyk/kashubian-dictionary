@@ -42,7 +42,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType.PR
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType.VERB
 
 @Component
-class ExampleVariationsGenerator(val objectMapper: ObjectMapper) {
+internal class ExampleVariationsGenerator(val objectMapper: ObjectMapper) {
     private final val variations: Array<Triple<ObjectNode?, PartOfSpeechSubType, PartOfSpeechType>>
     private final val exampleBySubtype: Map<String, ObjectNode?>
     private final val variationsGenerator = EasyRandom()

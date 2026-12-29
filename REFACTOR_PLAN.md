@@ -265,6 +265,21 @@ Each phase: build + tests green, app boots, seed/replay smoke test passes (fresh
   - `DataInitializer` → `entry.impl.command.SeedKashubianEntries`, and `seed/` (json + mock
     sounds) are entry:impl resources; registration stays component-scan (a `@Component`
     `ApplicationRunner` — an explicit app `@Bean` would add nothing).
+  <!-- P5 execution notes: -->
+  - implementation internals are now `internal` in Kotlin: every entry:impl class is
+    `internal` except `WordOfTheDayFinder` (its Spock spec lives in app, see below) and the
+    seed JSON binding helper data classes in `SeedKashubianEntries.kt`
+    (internal classes stay public in bytecode, so component-scan, CGLIB and MVC handler
+    mapping are unaffected);
+  - the store interfaces of §3 were not introduced (decision recorded in the P4 notes):
+    `internal` + the boundary check below is the enforceable equivalent for a single consumer;
+  - contract boundary check: root task `checkContractBoundary` (wired into every module's
+    `check`) rejects `import`s of `entry.impl.*` / `persistence.impl.*` / `infrastructure.*`
+    from outside the edge lists it encodes — the two documented deviations
+    (`entry:impl → persistence:impl`, `entry:out → persistence:impl` for the validators)
+    are whitelisted there, everything else fails the build;
+  - integration specs stay in `:kashubian:app` (it is the only place a full `@SpringBootTest`
+    context exists); `WordOfTheDayFinderTest` therefore keeps `WordOfTheDayFinder` public.
 * **P5 — boundaries.** Make every `impl` class `internal`, strip DTOs/interfaces from nothing
   but `out`, add a contract-boundary test in the style of contra's `checkContractBoundary`
   (no store type appears in an `out` signature that doesn't need it; `out` has no Spring

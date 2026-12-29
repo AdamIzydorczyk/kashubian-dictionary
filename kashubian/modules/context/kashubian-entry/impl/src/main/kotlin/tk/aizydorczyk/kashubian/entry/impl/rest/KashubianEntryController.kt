@@ -54,7 +54,7 @@ import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileRemove
 @RequestMapping(KASHUBIAN_ENTRY_PATH)
 @Validated
 @Tag(name = "Kashubian Entry")
-class KashubianEntryController(
+internal class KashubianEntryController(
     val kashubianMapper: KashubianEntryMapper,
     val creator: KashubianEntryCreator,
     val updater: KashubianEntryUpdater,
