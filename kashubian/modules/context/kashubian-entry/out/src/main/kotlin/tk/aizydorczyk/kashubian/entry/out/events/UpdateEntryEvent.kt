@@ -7,5 +7,10 @@ data class UpdateEntryEvent(
     val entryId: Long,
     val entryDto: KashubianEntryDto,
     override val auditingInformation: AuditingInformation) : KashubianEntryApplicationEvent {
-    override fun eventType(): String = "UPDATE_ENTRY"
+    companion object {
+        /** The `event_type` this contract is recorded under. */
+        const val UPDATE_ENTRY = "UPDATE_ENTRY"
+    }
+
+    override fun eventType(): String = UPDATE_ENTRY
 }

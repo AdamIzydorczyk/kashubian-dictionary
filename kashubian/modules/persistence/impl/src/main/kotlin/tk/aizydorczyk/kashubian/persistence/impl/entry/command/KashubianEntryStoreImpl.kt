@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Propagation.SUPPORTS
 import org.springframework.transaction.annotation.Transactional
 import tk.aizydorczyk.kashubian.persistence.impl.entry.childIds
 import tk.aizydorczyk.kashubian.persistence.impl.entry.jsonb
+import tk.aizydorczyk.kashubian.persistence.impl.entry.moveSequencePastStoredIds
 import tk.aizydorczyk.kashubian.persistence.impl.entry.nextIdField
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.AntonymDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.ExampleDraft
@@ -59,21 +60,40 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
 @Transactional(propagation = SUPPORTS)
 internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianEntryStore {
 
-    override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation): EntryIds {
-        val entryId = dsl.insertInto(KASHUBIAN_ENTRY)
-                .set(KASHUBIAN_ENTRY.ID, nextIdField(KASHUBIAN_ENTRY_ID_SEQUENCE))
+    override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation): EntryIds =
+            insertAggregate(draft, auditingInformation,
+                    nextIdField(KASHUBIAN_ENTRY_ID_SEQUENCE)) { nextIdField(MEANING_ID_SEQUENCE) }
+
+    override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation,
+        entryId: Long, meaningIds: List<Long>): EntryIds {
+        require(meaningIds.size == draft.meanings.size) {
+            "restoring entry $entryId needs one id per meaning: ${draft.meanings.size} meanings, " +
+                    "got ${meaningIds.size} ids"
+        }
+        return insertAggregate(draft, auditingInformation, DSL.inline(entryId))
+                { index -> DSL.inline(meaningIds[index]) }
+    }
+
+    /** One aggregate, one shape of ids: where they come from (the sequences, or a recovery that
+     *  knows them) is the only difference between the two creates. */
+    private fun insertAggregate(draft: KashubianEntryDraft,
+        auditingInformation: AuditingInformation, entryId: Field<Long>,
+        meaningIdAt: (Int) -> Field<Long>): EntryIds {
+        val createdEntryId = dsl.insertInto(KASHUBIAN_ENTRY)
+                .set(KASHUBIAN_ENTRY.ID, entryId)
                 .set(KASHUBIAN_ENTRY.CREATED_AT, auditingInformation.executionTime)
                 .set(KASHUBIAN_ENTRY.CREATED_BY, auditingInformation.userName)
                 .setEntryFields(draft)
                 .returning(KASHUBIAN_ENTRY.ID)
                 .fetchOne()!!.getId()
 
-        draft.others.forEach { insertOther(entryId, it).execute() }
+        draft.others.forEach { insertOther(createdEntryId, it).execute() }
 
-        val meaningIds = draft.meanings.map { meaningDraft ->
-            insertMeaning(entryId, meaningDraft).also { insertChildren(it, meaningDraft) }
+        val createdMeaningIds = draft.meanings.mapIndexed { index, meaningDraft ->
+            insertMeaning(createdEntryId, meaningDraft, meaningIdAt(index))
+                    .also { insertChildren(it, meaningDraft) }
         }
-        return EntryIds(entryId, meaningIds)
+        return EntryIds(createdEntryId, createdMeaningIds)
     }
 
     override fun updateEntry(entryId: Long, draft: KashubianEntryDraft,
@@ -108,7 +128,8 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                     .execute() // the schema cascades to the meaning's child rows
         } else {
             newMeanings.drop(storedMeaningIds.size).forEach { meaningDraft ->
-                resultIds += insertMeaning(entryId, meaningDraft).also { insertChildren(it, meaningDraft) }
+                resultIds += insertMeaning(entryId, meaningDraft, nextIdField(MEANING_ID_SEQUENCE))
+                        .also { insertChildren(it, meaningDraft) }
             }
         }
         return EntryIds(entryId, resultIds)
@@ -121,9 +142,25 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
 
     override fun countAllEntries(): Long = dsl.fetchCount(KASHUBIAN_ENTRY).toLong()
 
-    private fun insertMeaning(entryId: Long, draft: MeaningDraft): Long =
+    override fun moveIdSequencesPastStoredIds() {
+        // every id this store takes from a sequence: a recovery wrote those ids as data, so the
+        // sequences have to be told where the data ends before anything writes again. The
+        // translation's id *is* its meaning's, and the sound file's its entry's, so their
+        // sequences are not in use here.
+        dsl.moveSequencePastStoredIds(KASHUBIAN_ENTRY_ID_SEQUENCE, KASHUBIAN_ENTRY, KASHUBIAN_ENTRY.ID)
+        dsl.moveSequencePastStoredIds(MEANING_ID_SEQUENCE, MEANING, MEANING.ID)
+        dsl.moveSequencePastStoredIds(OTHER_ID_SEQUENCE, OTHER, OTHER.ID)
+        dsl.moveSequencePastStoredIds(IDIOM_ID_SEQUENCE, IDIOM, IDIOM.ID)
+        dsl.moveSequencePastStoredIds(PROVERB_ID_SEQUENCE, PROVERB, PROVERB.ID)
+        dsl.moveSequencePastStoredIds(QUOTE_ID_SEQUENCE, QUOTE, QUOTE.ID)
+        dsl.moveSequencePastStoredIds(EXAMPLE_ID_SEQUENCE, EXAMPLE, EXAMPLE.ID)
+        dsl.moveSequencePastStoredIds(SYNONYM_ID_SEQUENCE, SYNONYM, SYNONYM.ID)
+        dsl.moveSequencePastStoredIds(ANTONYM_ID_SEQUENCE, ANTONYM, ANTONYM.ID)
+    }
+
+    private fun insertMeaning(entryId: Long, draft: MeaningDraft, id: Field<Long>): Long =
             dsl.insertInto(MEANING)
-                    .set(MEANING.ID, nextIdField(MEANING_ID_SEQUENCE))
+                    .set(MEANING.ID, id)
                     .set(MEANING.KASHUBIAN_ENTRY_ID, entryId)
                     .setMeaningFields(draft)
                     .returning(MEANING.ID)

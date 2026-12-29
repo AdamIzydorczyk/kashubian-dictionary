@@ -21,3 +21,17 @@ internal fun DSLContext.childIds(table: Table<*>, id: Field<Long>, parent: Field
         select(id).from(table).where(parent.eq(parentId)).orderBy(id).fetch(id)
 
 internal fun jsonb(node: ObjectNode?): JSONB? = node?.let { JSONB.valueOf(it.toString()) }
+
+/** Moves a sequence past the highest id its table actually holds. A recovery writes under
+ *  recorded ids instead of taking them from the sequence, so the sequence has to be told where
+ *  the data ends before the next ordinary write; an empty table puts it back at its start. */
+internal fun DSLContext.moveSequencePastStoredIds(sequence: Sequence<Long>, table: Table<*>,
+    id: Field<Long>) {
+    val highestStoredIdField = DSL.max(id).`as`("highest_stored_id")
+    val highestStoredId = select(highestStoredIdField).from(table).fetchOne(highestStoredIdField)
+    query(DSL.sql("select setval(cast({0} as regclass), {1}, {2})",
+            DSL.inline(sequence.getName()),
+            DSL.inline(highestStoredId ?: 1L),
+            DSL.inline(highestStoredId != null)))
+            .execute()
+}

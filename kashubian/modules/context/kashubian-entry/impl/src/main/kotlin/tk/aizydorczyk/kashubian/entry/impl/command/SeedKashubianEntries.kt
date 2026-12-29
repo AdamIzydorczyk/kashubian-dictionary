@@ -11,14 +11,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.stereotype.Component
 import org.springframework.web.multipart.MultipartFile
 import tk.aizydorczyk.kashubian.entry.impl.rest.KashubianEntryController
+import tk.aizydorczyk.kashubian.infrastructure.TransactionSupport
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
-import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
-import tk.aizydorczyk.kashubian.entry.out.events.EVENT_CONTRACT_VERSION
-import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
-import tk.aizydorczyk.kashubian.entry.out.events.DeleteSoundFileEvent
-import tk.aizydorczyk.kashubian.entry.out.events.UpdateEntryEvent
-import tk.aizydorczyk.kashubian.entry.out.events.UploadSoundFileEvent
 import tk.aizydorczyk.kashubian.entry.out.command.AntonymDto
 import tk.aizydorczyk.kashubian.entry.out.command.ExampleDto
 import tk.aizydorczyk.kashubian.entry.out.command.IdiomDto
@@ -36,15 +31,23 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.time.LocalDateTime.now
-import java.util.Base64.getDecoder
 import kotlin.math.min
 
+/**
+ * Decides what the database starts with (the decision D4 of EVENT_LOG_PLAN.md leaves to this
+ * class, the replay itself is `ReplayEntryLog`): a database whose entries were lost but whose
+ * event log survived is recreated from that log — in one transaction, so a replay either
+ * recreates everything or leaves the database as it was rather than half-filled and accepted by
+ * the next start; an empty database is filled from the seed.
+ */
 @Component
 @EnableConfigurationProperties(RandomSeedKashubianEntriesProperties::class)
 internal class SeedKashubianEntries(
     private val kashubianEntryController: KashubianEntryController,
     private val entryStore: KashubianEntryStore,
     private val eventStore: KashubianEntryEventStore,
+    private val replayEntryLog: ReplayEntryLog,
+    private val transactionSupport: TransactionSupport,
     private val properties: RandomSeedKashubianEntriesProperties,
     private val objectMapper: ObjectMapper
 ) : ApplicationRunner {
@@ -54,7 +57,7 @@ internal class SeedKashubianEntries(
     override fun run(args: ApplicationArguments) {
         if (eventStore.countEvents() > 0 && entryStore.countAllEntries() <= 0) {
             logger.info("Data recreation from events started")
-            recreateDataFromEvents()
+            transactionSupport.executeInTransaction { replayEntryLog.replay() }
         }
 
 
@@ -105,53 +108,6 @@ internal class SeedKashubianEntries(
     private fun readSeedResource(path: String): ByteArray =
         javaClass.getResourceAsStream("$SEED_DIR/$path")?.readBytes()
                 ?: throw IllegalStateException("seed data error: '$path' is missing from the seed resources")
-
-    private fun recreateDataFromEvents() {
-        eventStore.findAllEvents().forEach {
-            // A payload is a snapshot of the command shapes of the build that recorded it:
-            // version 1 recorded no ids, so it is not readable as version 2 (D3).
-            if (it.eventVersion != EVENT_CONTRACT_VERSION) {
-                throw IllegalStateException("legacy event log: the event recorded as " +
-                        "'${it.eventType}' is of contract version ${it.eventVersion}, this build " +
-                        "replays version $EVENT_CONTRACT_VERSION only - recreate the data from the " +
-                        "seed or replay the log with the version that wrote it")
-            }
-            if (it.eventType == "CREATE_ENTRY") {
-                val event = objectMapper.treeToValue(it.payload,
-                        CreateEntryEvent::class.java)
-                kashubianEntryController.create(event.entryDto,
-                        event.auditingInformation)
-            }
-            if (it.eventType == "UPDATE_ENTRY") {
-                val event = objectMapper.treeToValue(it.payload,
-                        UpdateEntryEvent::class.java)
-                kashubianEntryController.update(event.entryId,
-                        event.entryDto,
-                        event.auditingInformation)
-            }
-            if (it.eventType == "DELETE_ENTRY") {
-                val event = objectMapper.treeToValue(it.payload,
-                        DeleteEntryEvent::class.java)
-                kashubianEntryController.delete(event.entryId,
-                        event.auditingInformation)
-            }
-            if (it.eventType == "DELETE_SOUND_FILE") {
-                val event = objectMapper.treeToValue(it.payload,
-                        DeleteSoundFileEvent::class.java)
-                kashubianEntryController.deleteFile(event.entryId,
-                        event.auditingInformation)
-            }
-            if (it.eventType == "UPLOAD_SOUND_FILE") {
-                val event = objectMapper.treeToValue(it.payload,
-                        UploadSoundFileEvent::class.java)
-                kashubianEntryController.uploadSoundFile(event.entryId,
-                        FakeMultipartFile(event.originalFilename,
-                                event.contentType,
-                                getDecoder().decode(event.encodedFile)),
-                        event.auditingInformation)
-            }
-        }
-    }
 
     companion object {
         private const val SEED_DIR = "/seed"

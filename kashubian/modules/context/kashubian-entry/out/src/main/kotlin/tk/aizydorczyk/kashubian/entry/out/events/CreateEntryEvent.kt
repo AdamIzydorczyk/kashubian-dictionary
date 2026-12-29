@@ -14,5 +14,10 @@ data class CreateEntryEvent(
     val entryId: Long,
     val meaningIds: List<Long>,
     override val auditingInformation: AuditingInformation) : KashubianEntryApplicationEvent {
-    override fun eventType(): String = "CREATE_ENTRY"
+    companion object {
+        /** The `event_type` this contract is recorded under. */
+        const val CREATE_ENTRY = "CREATE_ENTRY"
+    }
+
+    override fun eventType(): String = CREATE_ENTRY
 }
