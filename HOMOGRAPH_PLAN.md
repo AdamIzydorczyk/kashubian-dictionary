@@ -1,0 +1,364 @@
+# Plan: homographs — move the sense numeral out of `word` and into data
+
+> **Status: P1 done (2026-12-29) — the data has moved; nothing else has.** The migration is applied
+> and every loudness check in it passes on the production dump; the write path, the read model and
+> the frontend are the phases that come next.
+> The direction (a `homograph_number` on the entry, grouped by the exact `word`, assigned by the store,
+> never by the client; a list row that is a word, counting its
+> senses and opening into a sense picker) and decisions D1–D9 were agreed with the owner on 2026-12-29. The
+> numbers in §0 are measured, not estimated, on `../db/kas-prod-2026-12-28.dump`;
+> how they were measured is §5. The four lists the cleanup needs are generated alongside the dump as
+> `../db/homograph-*.csv`. Where a phase found the text of this plan imprecise, the correction is
+> marked in place rather than rewritten; the gates of §4 were run against that dump (P1) and against
+> the specs named in each phase (P2–P4).
+
+Two Kashubian entries may be spelled the same and mean different things: `czë` as a particle and `czë`
+as a conjunction; `ksob` as an adverb, a preposition and an interjection. Today the schema forbids
+that — `kashubian_entry_word_unique_index` (`V1_0_0__initdb.sql:18`) and the validators that mirror it
+(`entry/out/validators/UniqueWord.kt`, `UnchangedWordToNonUnique.kt`) allow one row per word string —
+so the second sense is stored **inside the word**: `czë (1)`, `czë (2)`. 272 rows in the production
+corpus carry such a suffix.
+
+This plan makes the numeral data instead of text, and leaves `word` holding a headword exactly as
+spelled. It deliberately changes no lookup: `normalized_*`, `word_form` and both search indexes stay
+as they are. It is a backend half (P1 schema and data, P2 the write path, P3 the read model) and a
+frontend half (P4) — the label a reader sees is composed in `../dictionary-fe`, never stored, exactly
+as the localized-text rule already composes a reader's language at read time. And in the reader's list,
+a word with several senses becomes **one row that counts those senses and opens into a picker of them**
+(D9), so a reader chooses a meaning instead of comparing near-identical rows.
+
+## 0. What the data actually is (measured on `../db/kas-prod-2026-12-28.dump`)
+
+| measured | value |
+|---|---|
+| entries | 35 147 |
+| entries whose `word` ends in a `(n)` numeral | **272** (over 170 distinct suffixed spellings) |
+| groups that share an **exact** `word` once the suffix is stripped | **140 groups / 285 entries** |
+| of those, groups whose numeral can be copied straight through | 96 |
+| groups needing renumbering (a bare entry sits in the group, or the numbering skips) | **44** — 43 contain an unnumbered entry |
+| suffixed rows with **no sibling at all** after stripping (`Mrózk (2)`, `pò (2)`, `ùmarłi (2)`) | **30** |
+| `word_form` lemma rows (`slot='word'`) carrying the same suffixed text | **272** — one copy per entry, and today `form = word` for all 35 147 of them (zero disagreements) |
+| groups whose members differ in part of speech | 127 of 140; only **13** share one |
+| collisions remaining if part of speech were used to disambiguate (`word + part_of_speech`) | 16 pairs / 32 entries — so POS is **not** a key |
+| `normalized_word` shared by more than one entry | 658 forms / 1 350 entries — but only 132 of those are the same spelling; **526 are different spellings** (`atłas`/`atlas`, `Arab`/`arab`, `bãczec`/`baczëc`) |
+| entries in the seed file with a numeral suffix | **0** — this is production data only; the migration is a no-op on a seeded database |
+| groups carrying an **identical definition** | 1: `spódkã (1)` ADVERB / `spódkã (2)` PREPOSITION |
+| numbered entries whose spelling has a near-twin elsewhere (`Mrózk`/`mrózk`, `łup*`/`łup!`) | 14 pairs |
+| **the 140 same-word groups: what is behind them** | **285 entries** (that is what a reader would choose between — one entry = one sense) carrying **390 definitions** between them; max 8 definitions for one word (`lewi`), max 3 entries for one word; 56 of the 140 groups contain entries that themselves carry several meanings |
+| definitions (the glosses) | 44 759, average 72 characters, **every one in Polish**, none in the other three languages — this is the only text that says what a sense means |
+| entry **notes** | 11 661 of 35 147 entries (33 %); inside the same-word groups only **129 of 285 (45 %)**. Average 59 characters, max 596. They are remarks *about the word*, not glosses: 1 921 begin *Wyraz…/Znaczenia…* (source citations — "Wyraz i znaczenia za słownikiem Sychty (t. II, s. 363-364)"), 214 are *też: …* cross-references |
+
+Two facts drive the whole plan. The numeral is **already invisible to search** — `shared.normalize()`
+erases digits and punctuation (`Extensions.kt:10-14`), so `czë` and `czë (1)` both normalize to `cze`:
+the suffix serves the unique index and the display string, nothing else. And the frontend already
+expects several entries per word: `foldSuggestions` folds a word into `entryIds: []`
+(`../dictionary-fe/src/app/modules/entry/graphql.service.ts:244-262`) and `search-page.ts:296-319`
+chooses the list on purpose — *"several entries share the word (homonyms) … the list of them all is
+the answer"*. The only thing distinguishing those rows is the suffix.
+
+## 1. Findings
+
+| # | Finding | Fixed in |
+|---|---|---|
+| F1 | The sense numeral is text inside `word`. 272 rows carry it; the headword a reader sees, the value that goes into `normalized_word`, and the value of the `word_form` lemma row all contain it | P1, P3 |
+| F2 | Uniqueness is stated three times: the index, `@UniqueWord` on create, `@UnchangedWordToNonUnique` on update (`KashubianEntryDto.kt:33-34`), backed by `KashubianEntryQuestionsImpl.kt:23-28`. It is why the suffix exists at all | P2 |
+| F3 | The suffixed text is stored twice — `kashubian_entry.word` and the `word_form` row of `slot='word'` (`V1_0_13__headword_form_rows.sql`, written by `WordFormRows.lemmaRow`). Both copies must move in one step | P1 |
+| F4 | The numbering in the data is broken: 44 groups are not contiguous from 1 (43 because an unnumbered entry is one of the senses), and 30 numerals have no sibling at all | P1 |
+| F5 | `word + part_of_speech` does not disambiguate either (16 pairs / 32 entries), so an ordinal per same-word group is unavoidable | P1 (D2) |
+| F6 | Grouping by `normalized_word` would be wrong: 526 of 658 collisions are different spellings. Numbering those would assert one word with several senses — `Arab` and `arab` are different lexemes, and capitalization is real in this orthography | P1 (D2) |
+| F7 | Nothing in the schema or read model says how many senses a word has, so no client can decide whether to print the numeral at all | P3 |
+| F8 | `spódkã (1)` and `spódkã (2)` carry the same Polish definition; 14 numbered entries have a near-twin spelling. These are editorial decisions, not something a migration may decide | reported, not fixed |
+| F9 | A headword is rendered in **three unrelated places**, with no shared label: `shared/word-pill.ts` (the search rows `search-page.html:190,250`, the see-also chips `entry-page.html:145`, `word-of-the-day.html:5`), the entry page's own heading `entry-page.html:10` `<h1 class="headword">{{ e.word }}</h1>`, and the admin pages (`admin-entries-page.html:33`, `entry-edit-page.html:8` plus the chips at :140,162,172). Composing a label in one place is a thing that does not exist yet | P4 |
+| F10 | The autocomplete keys on the word **string** (`foldSuggestions`, `graphql.service.ts:244-262`): today `czë`, `czë (1)`, `czë (2)` are three separate suggestions. With clean words they fold into one row carrying three entry ids, and `search-page.ts:306-311` opens an entry only when there is exactly one, otherwise keeps the list (:312-318). That is better behaviour, but it is a change, and nothing pins it | P4 (specs) |
+| F11 | Word of the Day does not come from GraphQL: it is the REST `GET /custom-query/word-of-the-day`, whose record is `persistence/out/entry/view/WordOfTheDayRecord.kt:5 (entryId, word, definition)`. A word with three senses would show the same card text for three different entries | P3 |
+| F12 | Nothing in `../dictionary-fe/src` reads or writes a `(n)` suffix — no parser, no fixture (grep over `src/`). Removing it from the data breaks no frontend logic, only what is displayed | recorded |
+| F13 | The list badge counts the meanings **of one entry** (`search-page.html:204`, `entry.meaningsCount`), and the list is one row per entry. A word split across entries therefore shows itself three times, each claiming "1 znaczenie", while the word has three senses (`czë`, `mer`) — the badge under-reports exactly what the reader needs to know | P4.2, D9 |
+| F14 | **An entry `note` is not a gloss and cannot label a sense.** 11 661 of 35 147 entries have one (33 %); inside the same-word groups only 129 of 285 (45 %) — and their content is provenance and usage (*Wyraz i znaczenia za słownikiem Sychty…*, *też: abò*), not meaning. The text that says what a sense means is `meaning.definition`: 44 759 of them, all in Polish, already rendered as a numbered list `1. 2. 3.` on the entry page (`entry-page.html:76-77`) | P4.2 (D9) |
+
+## 2. Decisions
+
+* **D1 — the numeral becomes a column on the entry; `word` holds the headword as spelled.**
+  `kashubian_entry.homograph_number smallint not null default 1`, unique with `word`. Rejected:
+  leaving it in the word string (a headword that is not a headword; it lands in `normalized_word`,
+  in the lemma row, and in any future export); giving the entry a synthetic "display label" column
+  (a second representation of one fact, the thing `V1_0_8__localized_text.sql` refuses).
+* **D2 — the group is the exact `word` string, not the normalized form.** Measured: exact spelling
+  finds 140 groups, normalized finds 658 of which 526 are different words (F6). `normalize()` is a
+  search device — it erases case, diacritics, punctuation and digits, and it is allowed to change
+  (D4 of `VARIATION_PLAN.md`); identity must not move when a search rule does. The asymmetry is
+  deliberate and already true today: the index is exact, the search is normalized.
+* **D3 — part of speech is not part of the key.** It disambiguates only 127 of 140 groups (F5), and
+  putting it in the key would make an entry's POS load-bearing for its identity while the data itself
+  is inconsistent about POS (`spódkã`). POS stays an attribute; the numeral and the POS label are what
+  a reader reads to tell senses apart.
+* **D4 — the number is assigned by the store, not by the client, and not by the database.** No
+  `homographNumber` in `KashubianEntryDto`: the admin never types it, so it cannot be skipped or
+  duplicated — that is exactly how F4 happened. `KashubianEntryDraft.homographNumber: Int?` with
+  `null` meaning *take the next free one*, assigned in `KashubianEntryStoreImpl.insertAggregate`
+  (:98-118) beside the sequence ids, because "next free number for this word" is a fact about rows,
+  not a text transformation. F9 of `VARIATION_PLAN.md` ("one rule, in Kotlin, never a SQL twin") is
+  about `normalize()`; this is the same *kind* of thing as an id, and it lives where ids are taken.
+  Rejected: a DB default or trigger (the rule would exist where no test looks), and assigning it in
+  `DraftNormalization.withNormalizedFields()` (that function is pure — it derives a string from a
+  string; this needs the database).
+* **D5 — recovery restores the recorded number; it is never re-derived.** `KashubianEntryCreator
+  .restore` already takes recorded ids, and `ReplayEntryLog` restores creates under them. Re-deriving
+  would restore the 44 renumbered groups of F4 in the wrong order — their numbers come from this
+  migration, not from the log. So the value joins the payload and `EVENT_CONTRACT_VERSION`
+  (`entry/out/events/KashubianEntryApplicationEvent.kt:19`) becomes **4**. The stated rule stands: a
+  v3 log is refused, not guessed at (`ReplayEntryLog.kt:60`) — recovering a v3 database means
+  restoring `../db/kas-prod-*.dump`, not replaying it.
+* **D6 — nothing links by the numeral.** Entry ids stay the link (`/entries/{id}`, `word-pill`,
+  `others`, `base`). A number may therefore be reassigned when a sense is inserted before an existing
+  one; that is not a broken reference. This is what makes D4 safe.
+* **D7 — the label is composed by the client.** The API carries `homographNumber` and `homographTotal`
+  (how many entries share this word), never the string `czë (2)`. Consistent with how localized text
+  already works: the backend carries facts, the reader's language and rendering are the client's call.
+  `homographTotal` is a correlated scalar subquery in the finder, like `localizedTextColumns()` —
+  never a join, which would multiply the page being paged.
+* **D8 — no down migration.** `../db/kas-prod-*.dump` is the recovery point, as with the
+  `localized_text` and `word_form` moves.
+* **D9 — in the list, the row is a word, not an entry; what it counts and offers are senses.** One row
+  per headword; its badge is the number of definitions the **word** has, across every entry sharing it
+  (`czë` → 6, `lewi` → 8); opening the row lists exactly that many choices, grouped under the article
+  they belong to (part of speech, and its numeral); choosing one opens that entry **at that meaning**.
+  One rule, no special case: for a word with a single entry it is the number the badge shows today.
+  Why senses and not entries: the badge string is `MEANINGS_COUNT` — *znaczenia* — and a znaczenie is a
+  `meaning`; an entry is a dictionary article (POS + paradigm) that may hold several (56 of the 140
+  groups). Counting entries would print 3 for a word that offers 6 choices.
+  Labels come from `meaning.definition` (44 759, all in Polish); an entry `note`, where it exists, is a
+  remark under the article header, never a label (F14). Rejected: one row per article labelled
+  `czë (1)`, `czë (2)` — the first draft, which makes a reader compare near-identical rows instead of
+  choosing; labelling from the note (45 % coverage and it says *"Wyraz i znaczenia za słownikiem
+  Sychty…"*); and paging over words server-side, a second counting path through `AllFinderBase` (F6 of
+  `VARIATION_PLAN.md`). The numeral of D1 stays, but it earns its place on the entry page and in the
+  admin, where the reader is already inside one article.
+
+## 3. Phases
+
+* **P1 — schema and data (`V1_0_17__homograph_number.sql`).** *(done; steps 2–3 became one statement
+  and step 5 runs first, both marked below. Every assertion under "Loudness" passes on the dump:
+  35 147 entries before and after, zero words matching `\([0-9]+\)$`, every group contiguous `1..n`,
+  every lemma row agreeing with its entry, and the `czë` ids 13531/13554/18442 unchanged.)*
+  One migration, both halves, in this
+  order:
+  1. `alter table kashubian_entry add column homograph_number smallint not null default 1`.
+  2. Take the numeral out of `word`: `word = <stripped>`, `homograph_number` set from the suffix,
+     for the 272 rows — the 30 with no sibling (list `../db/homograph-1-strip-noise-suffix.csv`)
+     keep `1`.
+  3. Renumber the 44 groups (list `../db/homograph-2-renumber-groups.csv`) so each is contiguous
+     from 1: `row_number() over (partition by word order by coalesce(<old suffix>, 0), id)` — an
+     unnumbered entry becomes sense 1 of its group, an existing numeral keeps its place relative to
+     its siblings. *This preserves the existing order; it does not decide which sense ought to be
+     first.* That is what the admin's reorder of P4 is for.
+     *Correction as applied:* steps 2 and 3 became one `update … from (window function)` statement, which
+     moves a word and its number together and cannot decide a number from a word the row no longer has.
+     The 44 and 30 lists were not applied by hand: the same rule over the whole table produces exactly
+     those lists, and the loudness checks below are what prove it.
+  4. Move the lemma rows with the words: `update word_form set form = e.word …` for `slot='word'`
+     (F3). `normalized_form` does not change — `normalize()` already dropped the digits — which is
+     itself the check that the search path is untouched.
+  5. `drop index kashubian_entry_word_unique_index`, then `create unique index
+     kashubian_entry_word_homograph_number_unique_index on kashubian_entry (word, homograph_number)`.
+     The new index has `word` as its leading column, so `notExistsEntriesByWord`'s `WORD.eq(word)`
+     and any other exact-word lookup keep using an index; no extra index is added, and
+     `kashubian_entry_normalized_word_index` (`text_pattern_ops`, `V1_0_11`) is not touched.
+     *Correction as applied:* the `drop index` runs **before** step 2 — two rows becoming `czë` and `czë`
+     would violate that word-only index in the middle of the migration — and the `create` stays where it
+     is. Ordered like this, a migration that goes wrong fails on its own assertions, not on an index.
+  * Loudness, as always in a move: after it, no `word` may match `\([0-9]+\)$`, no `word_form`
+    lemma row may differ from its entry's `word`, every same-word group's numbers must be exactly
+    `1..n`, and the count of entries must be unchanged at 35 147. Any of those failing aborts.
+    *As applied:* the count is compared with a count taken in the same transaction before the update, so the
+    migration says *unchanged* rather than trusting 35 147 — that number is a fact about this dump, not a
+    rule for a seeded database. The group check also requires `count(distinct homograph_number)`, so a
+    group of `1, 1, 2` is refused as loudly as a group of `2, 3`.
+  * One thing this plan did not name: `find_word_of_the_day` (`V1_0_12__word_of_the_day.sql`) answers the
+    word the card shows, and a card saying `czë` without saying which `czë` is F11. Its body is redefined
+    in the same migration, with the same loudness, to answer `homograph_number` and `homograph_total` —
+    SQL belongs to Flyway, and P3 cannot read a column the function does not give.
+  * Not touched: the seed file (0 suffixed words, §0), `moveIdSequencesPastStoredIds` (no sequence
+    involved), `trg_word_form_slot_matches_entry_sub_type`, and the four data defects of F8 — the
+    migration must not "fix" them.
+* **P2 — the write path.**
+
+  * Delete `entry/out/validators/UniqueWord.kt` and `UnchangedWordToNonUnique.kt`, their two messages
+    in `shared/ValidationMessages.kt:23-24`, both annotations on `KashubianEntryDto.word` (:33-34),
+    the two specs in `KashubianEntryControllerValidationTest.groovy:53,293` and the fixture
+    `json/post_put_entry_non_unique_word.json`. `notExistsEntriesByWord` / `…ExcludeEntryId` stay:
+    they answer "does this word already exist", which is now a question to inform the admin, not a
+    reason to reject.
+  * Store: assign the number in `insertAggregate` when the draft carries `null`, set it in
+    `setEntryFields` (:204-218). A race — two concurrent creates of the same word — is caught by the
+    unique index, which is the honest guard; the REST path is single-writer in practice.
+  * Update: an entry whose `word` is changed to a word that already exists takes the next free number
+    for it (D6 says that is safe). State it plainly in the code comment: an entry's number is stable
+    while its word is.
+  * Events: `CreateEntryEvent` payload carries `homographNumber`; `ReplayEntryLog` restores it instead
+    of re-deriving; `EVENT_CONTRACT_VERSION` → 4.
+* **P3 — the read model.**
+  `homographNumber`, `homographTotal` and `wordMeaningsCount` on the GraphQL
+  `KashubianEntry` (next to `word` at `kashubian_entry.graphqls:190`), selected as a column plus
+  correlated counts in `GraphQLColumnsAndTables`/`KashubianEntryQueryRelations`, mapped in
+  `KashubianEntryGraphQLMapper` beside `normalizedWord` (:347). No criteria change: a reader does not
+  search for a sense number, and a word search already returns every sense of the word (D2).
+  * Word of the Day too (F11): `WordOfTheDayRecord.kt:5` gains the two values the label needs
+    (`homographNumber`, `homographTotal`), so the card can name a sense. Without them the card is not
+    *wrong*, only incomplete — but it is the one surface P4 cannot fix on its own.
+  * `homographTotal` is a count for **lists** (a search page must not fire a query per row). For one
+    entry the frontend can equally ask `where: { word: { EQ: … } }` — `StringCriteria.EQ` exists
+    (`kashubian_entry.graphqls:151-155`) — so the sibling list of P4.7 and the picker of P4.2 need no
+    new backend surface.
+  * **`wordMeaningsCount` — the senses a word has, for the D9 badge.** A third `KashubianEntry` field:
+    how many `meaning` rows exist across every entry sharing this `word` (`czë` → 6, `lewi` → 8; equal to
+    today's `meaningsCount` for a word with one entry). A correlated scalar subquery in the style of
+    `localizedTextColumns()` — never a join, which would multiply the page being paged (F6 of
+    `VARIATION_PLAN.md`). It cannot be derived in the client: a word's articles can straddle a page
+    boundary, so only the database knows the number.
+  * Nothing new for the picker either. Its lines come from the ordinary
+    `findAllKashubianEntries(where: { word: { EQ: … } })` selecting `meanings { id definition }` and
+    `note` — both are already in the read model, and the entry page renders them today
+    (`entry-page.html:18,75-77`). The only new work is P4.2's meaning anchor, and that is frontend.
+* **P4 — the frontend half** (`../dictionary-fe`).
+  * **P4.1 one label, one place (F9).**A new `headwordLabel({ word, homographNumber, homographTotal })`
+    in `src/app/modules/shared/`, beside `word-pill.ts`: it prints the numeral **only when
+    `homographTotal > 1`**, in the shape `czë (2)` the data displays today. All three render sites call
+    it — `word-pill.ts` (covering `search-page.html:190,250`, the see-also chips `entry-page.html:145`,
+    `word-of-the-day.html:5`), the entry page's own heading `entry-page.html:10` `h1.headword` (a
+    heading, not a pill — it must not become one), and the admin list, heading and chips
+    (`admin-entries-page.html:33`, `entry-edit-page.html:8,140,162,172`). One rule everywhere, the admin
+    included: a second behaviour for editors is how `spódkã` happened. The numeral belongs where the
+    reader is already inside one sense — an entry page, an admin table. In the reader's **list** it is
+    not the disambiguator: that is P4.2.
+  * **P4.2 the list row is a word, and opening it chooses a sense (D9, F13, F14).**
+
+    * Fold by the exact `word`: `search-page.html:187` iterates `filteredResults()`, and folding is one
+      step in a pipeline that already filters rows client-side. A word whose senses reached the page
+      through several entries renders **one** row.
+    * The badge is `MEANINGS_COUNT` fed by `wordMeaningsCount` — the senses of the **word**: `czë` reads
+      "6 znaczeń" instead of three rows each claiming one, `lewi` reads 8. One rule covers everything: a
+      word with a single entry shows exactly the number it shows today, so 35 007 entries are untouched.
+    * The expansion lists those senses, **grouped under the article they belong to**: a header line with
+      the part of speech, that entry's `note` under it
+      as a remark where one exists, then one line per definition — `mer` offers ADJECTIVE *"Bardzo
+      zmęczony czymś; osłabiony, strudzony"* and *"…"*, NOUN *"Urzędnik państwowy we Francji"*.
+      Definition text is the only label that is always present (F14).
+    * No new string: `MEANINGS_COUNT` is already pluralised in all four dictionaries
+      (`i18n.service.spec.ts:21-44` — *1 znaczenie / 2 znaczenia / 5 znaczeń*). Only the scope of the
+      number changes.
+    * Opening a row is a **disclosure, not a navigation**: `aria-expanded` on the toggle, the senses
+      listed under the row, each in the reader's language — measured: all 44 759 definitions exist in
+      Polish and in no other language, so `localized-text.ts` falls back to Polish and already marks it
+      as another language.
+    * Choosing a line opens **that entry at that meaning**. The entry page renders meanings as bare
+      `<div class="meaning">` with no anchor (`entry-page.html:73-76`); it needs `id="meaning-{id}"` and
+      a scroll to it, or a `?meaning=` parameter. Without it, choosing a sense lands the reader at the top
+      of an entry and they still have to hunt.
+    * Paging stays entry-based: `total`, `page` and the page's own filter (`search-page.html:181-184`)
+      keep counting entries; the fold is render-time only. Consequence, stated plainly: a page of 20
+      entries can render fewer rows, and a word's senses can straddle a page boundary — which is exactly
+      why the badge comes from `wordMeaningsCount` and the expansion fetches the whole group with
+      `word: { EQ: … }` instead of trusting what happens to be in the page.
+    * A translation search keeps the matched translation beside each sense line
+      (`search-page.html:193-200`), so folding never hides which translation matched.
+  * **P4.3 types and selections.**`entry.models.ts` (`KashubianEntry:11`, the Word-of-the-Day record
+    :23, the shapes at :45,72,133) gains `homographNumber`, `homographTotal` and `wordMeaningsCount`;
+    every query in
+    `graphql.service.ts` that selects `word` for display
+    (:50,64,80,143,284,303,320,342,369,391) selects them next to it, so a missing one fails in review
+    instead of rendering blank.
+  * **P4.4 the autocomplete changes, on purpose (F10).**Clean words make `foldSuggestions`
+    (`graphql.service.ts:244-262`) fold every sense of `czë` into **one** suggestion row carrying
+    `entryIds: [ … ]`; `suggestionSelected` then keeps the list instead of jumping, which is already the
+    coded intent (`search-page.ts:306-318`). That list is the folded one of P4.2 — so choosing a word
+    with several senses no longer drops the reader on an arbitrary one of them. Pin it in specs: one row
+    per word, not per sense; a single-sense word still opens its entry; the freed slots show other words.
+  * **P4.5 Word of the Day**(`word-of-the-day.html:5`) renders through `headwordLabel` once P3 feeds
+    it. Land that pair together.
+  * **P4.6 the admin, where the deleted validator used to speak.**`entry-edit-page.ts` learns of a
+    duplicate word today only from a rejected save (`errorText`/`fieldErrors`, :299-334). Instead: on
+    word blur, `findAllKashubianEntries(page: {0,5}, where: { word: { EQ: <word> } })`, and an
+    informational line — "this word already has N senses; this will be sense N+1". Never a blocker:
+    refusing the save is exactly what pushed the numeral into the word. The form carries no number field
+    (D4); the edit page shows what the server assigned. The admin table deliberately **keeps one row per
+    entry** — an editor works on entries and labels them with their number; P4.2's folding is for
+    readers.
+  * **P4.7 sibling senses on the entry page (optional, second pass).**"inne znaczenia" under the
+    heading, built from the same component and the same `EQ` query as the P4.2 picker; `homographTotal`
+    only decides whether the section renders at all.
+  * **P4.8 reordering is *not* in this plan (correction).** The first draft of P4 promised a reorder
+    control. D4 gives the number to the server and no use case renumbers a group, so reordering needs a
+    mutation (`MoveHomographSense`) with its event contract and replay handler — a decision of its own,
+    not a control on a form. Recorded as open rather than deferred silently.
+  * **P4.9 i18n.**The count reuses `MEANINGS_COUNT`; the numeral is not translatable text. New keys:
+    the admin's line (`SENSES_OF_THIS_WORD`, `WILL_BE_SENSE_N`) and, if the disclosure wants one, a
+    prompt for the picker (`CHOOSE_MEANING`) — in the dictionaries the app already carries.
+
+## 4. Gates
+
+* P1: the assertions under "Loudness" pass on the dump, and `select word from kashubian_entry where word
+  ~ '\([0-9]+\)$'` returns zero rows on a migrated database. A search for `czë` returns the same entry
+  ids before and after the migration (normalized text unchanged — this is the gate that proves the
+  lookup was not touched).
+* P2: creating `czë` twice yields `(1)` and `(2)` and both survive; creating it a third time yields
+  `(3)`; a v4 `CREATE_ENTRY` replay restores the recorded numbers, and a v3 row is refused with the
+  existing message; a rename to an existing word takes the next free number.
+* P3: `homographTotal` is 1 for a lone word and n for a group of articles; `wordMeaningsCount` is the
+  senses of the word (`czë` → 6, `lewi` → 8) and equals today's `meaningsCount` for a word with one
+  article; a page's `total` is unaffected (correlated subqueries, no join — F6 of `VARIATION_PLAN.md` is
+  the trap). The Word-of-the-Day record carries the two label fields.
+* P4:
+  * `headwordLabel` spec: a lone word renders bare, `homographTotal > 1` renders `word (k)`, and missing
+    fields render the bare word — never `undefined`, never an empty label.
+  * Unchanged for a reader, deliberately: the entry heading, see-also chips, Word-of-the-Day card and
+    the admin surfaces read `czë (1)`/`czë (2)`/`czë (3)` — **byte-identical to what those 272 rows
+    display today**. That is the gate saying the migration itself is invisible.
+  * *Correction to the first draft:* the search list is **not** part of that equality — D9 changes it on
+    purpose. Its gates are the other way round: a word with several articles appears **once**; its badge
+    is the senses of the word (`czë` → 6, `lewi` → 8), not of one article; opening it lists **exactly
+    that many choices**, grouped under their article, without navigating; choosing one opens its entry
+    **at that meaning**; an entry `note` shows only as a remark under its article header, never as a line
+    label; a word with one article looks exactly as it does today.
+  * Paging is untouched: `total` and the page size still count entries, and a search for `czë` returns
+    the same entry ids as before (F13's folding must not change what is found, only how it is grouped).
+  * Autocomplete: typing `czë` offers one suggestion, not three; choosing it keeps the folded list when the
+    word has several entries and opens the entry when it has one (F10).
+  * Admin: creating a second `czë` is **not** rejected, the form says it will be sense 2, and after the
+    save the entry page reads `czë (2)`. Nothing in the form let the admin type that number. The admin
+    table still shows one row per entry.
+  * No spec or fixture grows a `(n)` suffix in a word by hand (F12) — the numeral comes from data.
+
+## 5. Appendix: how §0 was measured
+
+All against `kas-prod-2026-12-28.dump` loaded into a scratch container, SQL kept in
+`/tmp/opencode/q_*.sql` and `l[1-4].sql` at the time of writing.
+
+```sql
+-- suffixed rows, and the exact-spelling groups after stripping
+WITH st AS (SELECT id, word, btrim(regexp_replace(word, '[[:space:]]*\([0-9]+\)$', '')) AS base,
+                   coalesce((regexp_match(word, '\(([0-9]+)\)$'))[1]::int, 0) AS sn
+            FROM kashubian_entry)
+SELECT count(*) FILTER (WHERE word ~ '\([0-9]+\)$')                        AS suffixed_rows,
+       (SELECT count(*) FROM (SELECT base FROM st GROUP BY base HAVING count(*) > 1) t) AS groups,
+       (SELECT count(*) FROM (SELECT base FROM st GROUP BY base HAVING count(*) > 1) t
+          JOIN st s ON s.base = t.base)                                   AS entries_in_groups
+FROM st;
+
+-- copy-straight vs renumber, and the noise suffixes
+WITH st AS (… the same st …), g AS (SELECT base, count(*) n, max(sn) mx, min(sn) mn,
+                                        count(DISTINCT sn) ds
+                                 FROM st GROUP BY base HAVING count(*) > 1)
+SELECT count(*) FILTER (WHERE mn = 1 AND mx = n AND ds = n) AS copy_straight,
+       count(*) FILTER (WHERE NOT (mn = 1 AND mx = n AND ds = n)) AS need_renumbering,
+       count(*) FILTER (WHERE mn = 0) AS groups_with_a_bare_entry
+FROM g;
+```
+
+The four lists the cleanup needs, one CSV per list, next to the dump:
+
+| file | rows | what it is |
+|---|---|---|
+| `../db/homograph-1-strip-noise-suffix.csv` | 30 | a numeral with no sibling: `Mrózk (2)` → `Mrózk`. P1 step 2 deletes these |
+| `../db/homograph-2-renumber-groups.csv` | 44 | groups not contiguous from 1, with their members. P1 step 3 renumbers them |
+| `../db/homograph-3-identical-definition.csv` | 2 | `spódkã (1)` ADVERB / `spódkã (2)` PREPOSITION, same definition. **Editorial** (F8) |
+| `../db/homograph-4-spelling-neighbours.csv` | 14 | numbered entries with a near-twin entry: `Mrózk`/`mrózk`, `łup*`/`łup!`, `grob`/`grób`, `dróbka`/`drôbka`, `pół`/`pôl`, `reno`/`rëno`, `wiele`/`Wielé`, `kąsk`/`kask`, `kôrba`/`kòrba`, `przepasc`/`przëpasc`, `łësy`/`lësy`, `gòlgòta`/`Gòlgòta`. **Editorial**: same lexeme with a variant spelling, or two words. Not the migration's call (F8) |
