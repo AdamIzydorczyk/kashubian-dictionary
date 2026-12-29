@@ -79,7 +79,7 @@ the answer"*. The only thing distinguishing those rows is the suffix.
 | F11 | Word of the Day does not come from GraphQL: it is the REST `GET /custom-query/word-of-the-day`, whose record is `persistence/out/entry/view/WordOfTheDayRecord.kt:5 (entryId, word, definition)`. A word with three senses would show the same card text for three different entries | P3 |
 | F12 | Nothing in `../dictionary-fe/src` reads or writes a `(n)` suffix — no parser, no fixture (grep over `src/`). Removing it from the data breaks no frontend logic, only what is displayed | recorded |
 | F13 | The list badge counts the meanings **of one entry** (`search-page.html:204`, `entry.meaningsCount`), and the list is one row per entry. A word split across entries therefore shows itself three times, each claiming "1 znaczenie", while the word has three senses (`czë`, `mer`) — the badge under-reports exactly what the reader needs to know | P4.2, D9 |
-| F14 | **An entry `note` is not a gloss and cannot label a sense.** 11 661 of 35 147 entries have one (33 %); inside the same-word groups only 129 of 285 (45 %) — and their content is provenance and usage (*Wyraz i znaczenia za słownikiem Sychty…*, *też: abò*), not meaning. The text that says what a sense means is `meaning.definition`: 44 759 of them, all in Polish, already rendered as a numbered list `1. 2. 3.` on the entry page (`entry-page.html:76-77`) | P4.2 (D9) |
+| F14 | **An entry `note` is not a gloss and cannot label a sense — and it stays named `note`.** 11 661 of 35 147 entries have one (33 %); inside the same-word groups only 129 of 285 (45 %) — and their content is provenance and usage (*Wyraz i znaczenia za słownikiem Sychty…*, *też: abò*), not meaning. The text that says what a sense means is `meaning.definition`: 44 759 of them, all in Polish, already rendered as a numbered list `1. 2. 3.` on the entry page (`entry-page.html:76-77`) | P4.2 (D9) |
 
 ## 2. Decisions
 
@@ -152,6 +152,22 @@ the answer"*. The only thing distinguishing those rows is the suffix.
   for exactly the cases where it is the number to show: a single-article word, and anywhere a word's
   senses are listed. The counts in this document (6 for `czë`, 8 for `lewi`) remain the right thing to
   measure for P3 — they are what the panel and the entry page are built from.
+
+  *Correction as applied (2026-12-29, second look):* the panel lists **articles, not senses**. Six
+  `.sense-line`s under three articles were a list the reader never asked for, so the panel now states
+  one number per article — its own `meaningsCount`, the backend's, never one the page adds up —
+  and under it the article's own `note`, where it has one. Choosing is done by the plate, which opens
+  that article's page: that is where its senses are read, and no line of the panel links into one
+  meaning. Plates are labelled `1. czë`, `2. czë`: in a list one counts in order to choose, so
+  the number leads (`numberedHeadwordLabel` in `shared/headword-label.ts`, reached through
+  `WordPill.labelStyle="numbered"`); the inline `czë (2)` label is unchanged everywhere else.
+  F14 stands and is the reason the panel states `note` rather than dressing it up: that text is
+  provenance and usage (*Wyraz i znaczenia za słownikiem Sychty…*, *też: abò*), not a gloss, and
+  it is not the label of a sense.
+  So the field is not renamed: `note` is the honest name for what these 11 661 rows hold, the
+  reader never sees a field name, and renaming it would move the schema, the read model, the write
+  API and every stored event payload to buy a word nobody reads. What the panel does with that text
+  — showing it as the article's own words — is the whole of the change.
 
 ## 3. Phases
 
@@ -248,6 +264,8 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     `findAllKashubianEntries(where: { word: { EQ: … } })` selecting `meanings { id definition }` and
     `note` — both are already in the read model, and the entry page renders them today
     (`entry-page.html:18,75-77`). The only new work is P4.2's meaning anchor, and that is frontend.
+    *As applied it asks the same read for `meaningsCount` and `note` instead of the senses
+    themselves: the panel names and counts articles, it does not list their meanings.*
 * **P4 — the frontend half** (`../dictionary-fe`, `46a4584`). *(done below except P4.7, which stays
   optional; 150 unit specs there, and the ones named per phase are its gates.)*
   * **P4.1 one label, one place (F9).** *(done — `shared/headword-label.ts`, and every site named below calls it: the entry page heading,
@@ -285,6 +303,9 @@ the answer"*. The only thing distinguishing those rows is the suffix.
       as a remark where one exists, then one line per definition — `mer` offers ADJECTIVE *"Bardzo
       zmęczony czymś; osłabiony, strudzony"* and *"…"*, NOUN *"Urzędnik państwowy we Francji"*.
       Definition text is the only label that is always present (F14).
+      *As applied (D9's second correction), the expansion lists the articles and stops there: numbered
+      plate, part of speech, that article's `meaningsCount`, and its own `note` where it has one. The
+      senses of an article are read on the page its plate opens.*
     * No new string: `MEANINGS_COUNT` is already pluralised in all four dictionaries
       (`i18n.service.spec.ts:21-44` — *1 znaczenie / 2 znaczenia / 5 znaczeń*). Only the scope of the
       number changes.
@@ -418,6 +439,16 @@ entry ids, and "suggests deduplicated translation pairs of the searched language
 filling its third slot with another word once the duplicates folded ("the freed slots show other
 words"). Homographs go through that same rule, which is the point F10 makes about the data being the
 only thing that changed. `grep` over `src` finds no word with a `(n)` suffix typed into it.
+
+*Run for the panel's second shape, on 2026-12-29:* `ng test` is 154 green. The D9 gates now read
+`1. czë`, `2. czë`, `3. czë` as plates opening 18442/13531/13554, each with `particle 3
+meanings` / `conjunction 2 meanings` / `particle 1 meaning` beside it and the article's own `note`
+under the ones that have one — and no `.sense-line`, no link into a single meaning. `word-pill.spec.ts`
+and `headword-label.spec.ts` hold the numbered label next to the inline one, and a gate reads the
+panel's invitation, which says *choose a definition* because that is what the badge counted. Checked
+through the real domain in headless Chromium in four reader languages (csb/pl/uk/de): badge and
+invitation use the same noun in every one, and the panel renders the three numbered articles. No
+backend change was needed for any of it: `meaningsCount` and `note` are already in the read model.
 
 *Run for the deploy, on 2026-12-29:* the live site was asked about — and it was 31 commits and
 twelve migrations behind (`master` at `0c0ed42`, a November jar, `flyway_schema_history` at 1.0.5,
