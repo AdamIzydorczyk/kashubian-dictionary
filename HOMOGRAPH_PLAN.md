@@ -1,8 +1,13 @@
 # Plan: homographs — move the sense numeral out of `word` and into data
 
-> **Status: P1, P2 and P3 done (2026-12-29) — the backend half.** The read model answers the numbers
-> (`homographNumber`, `homographTotal`, `wordMeaningsCount`) and never a composed label; the frontend
-> that puts them together is P4.
+> **Status: P1, P2, P3 and P4 done (2026-12-29), the backend half and the frontend half.** The whole
+> plan is applied: `kashubian_entry.homograph_number` exists and the 272 suffixed headwords are clean,
+> the uniqueness validators and their two messages are gone, the store assigns and keeps the number,
+> the event contract is v4 and its replay restores recorded numbers, the GraphQL read model answers
+> `homographNumber` / `homographTotal` / `wordMeaningsCount`, and the frontend composes every headword
+> label in one place (`shared/headword-label.ts`) and folds a reader's list onto words with a sense
+> picker under the row. Only P4.7 (the sibling-senses section on an entry page) is left, as it was
+> marked optional — the component it needs (`entry/word-senses.ts`) is the one the picker uses.
 > The direction (a `homograph_number` on the entry, grouped by the exact `word`, assigned by the store,
 > never by the client; a list row that is a word, counting its
 > senses and opening into a sense picker) and decisions D1–D9 were agreed with the owner on 2026-12-29. The
@@ -229,8 +234,12 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     `findAllKashubianEntries(where: { word: { EQ: … } })` selecting `meanings { id definition }` and
     `note` — both are already in the read model, and the entry page renders them today
     (`entry-page.html:18,75-77`). The only new work is P4.2's meaning anchor, and that is frontend.
-* **P4 — the frontend half** (`../dictionary-fe`).
-  * **P4.1 one label, one place (F9).** A new `headwordLabel({ word, homographNumber, homographTotal })`
+* **P4 — the frontend half** (`../dictionary-fe`, `46a4584`). *(done below except P4.7, which stays
+  optional; 146 unit specs there, and the ones named per phase are its gates.)*
+  * **P4.1 one label, one place (F9).** *(done — `shared/headword-label.ts`, and every site named below calls it: the entry page heading,
+  see-also/base/hyperonym/synonym/antonym labels, the search list and its last-added chips, the Word of
+  the Day card, the admin table and the admin heading. A query that displays a word displays its numbers,
+  and a label with missing numbers is still the word — the spec says so.)* A new `headwordLabel({ word, homographNumber, homographTotal })`
     in `src/app/modules/shared/`, beside `word-pill.ts`: it prints the numeral **only when
     `homographTotal > 1`**, in the shape `czë (2)` the data displays today. All three render sites call
     it — `word-pill.ts` (covering `search-page.html:190,250`, the see-also chips `entry-page.html:145`,
@@ -241,7 +250,12 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     reader is already inside one sense — an entry page, an admin table. In the reader's **list** it is
     not the disambiguator: that is P4.2.
   * **P4.2 the list row is a word, and opening it chooses a sense (D9, F13, F14).**
-
+    *(done; one precision about when the row opens a picker rather than linking. A row opens the picker
+    when **the word has more than one article** (`homographTotal > 1`, falling back to the entries of the
+    page when a query carries neither): that is when one click could land the reader on an arbitrary
+    article. A word with a single article keeps its link, and that article's page *is* the list of the
+    senses its badge counts — which is what leaves those rows untouched, as this phase asks. The badge is
+    `wordMeaningsCount` in both cases.)*
     * Fold by the exact `word`: `search-page.html:187` iterates `filteredResults()`, and folding is one
       step in a pipeline that already filters rows client-side. A word whose senses reached the page
       through several entries renders **one** row.
@@ -271,21 +285,26 @@ the answer"*. The only thing distinguishing those rows is the suffix.
       `word: { EQ: … }` instead of trusting what happens to be in the page.
     * A translation search keeps the matched translation beside each sense line
       (`search-page.html:193-200`), so folding never hides which translation matched.
-  * **P4.3 types and selections.** `entry.models.ts` (`KashubianEntry:11`, the Word-of-the-Day record
+  * **P4.3 types and selections.** *(done.)* `entry.models.ts` (`KashubianEntry:11`, the Word-of-the-Day record
     :23, the shapes at :45,72,133) gains `homographNumber`, `homographTotal` and `wordMeaningsCount`;
     every query in
     `graphql.service.ts` that selects `word` for display
     (:50,64,80,143,284,303,320,342,369,391) selects them next to it, so a missing one fails in review
     instead of rendering blank.
-  * **P4.4 the autocomplete changes, on purpose (F10).** Clean words make `foldSuggestions`
+  * **P4.4 the autocomplete changes, on purpose (F10).** *(done; no code change was needed, as predicted — the specs say one row per word, that a multi-entry
+  word keeps the folded list and a single-entry word still opens its entry.)* Clean words make `foldSuggestions`
     (`graphql.service.ts:244-262`) fold every sense of `czë` into **one** suggestion row carrying
     `entryIds: [ … ]`; `suggestionSelected` then keeps the list instead of jumping, which is already the
     coded intent (`search-page.ts:306-318`). That list is the folded one of P4.2 — so choosing a word
     with several senses no longer drops the reader on an arbitrary one of them. Pin it in specs: one row
     per word, not per sense; a single-sense word still opens its entry; the freed slots show other words.
-  * **P4.5 Word of the Day** (`word-of-the-day.html:5`) renders through `headwordLabel` once P3 feeds
+  * **P4.5 Word of the Day** *(done; `find_word_of_the_day`, `WordOfTheDayRecord`, `WordOfTheDay` and the card all carry the two
+  numbers, and the card composes `czë (2)`.)* (`word-of-the-day.html:5`) renders through `headwordLabel` once P3 feeds
     it. Land that pair together.
-  * **P4.6 the admin, where the deleted validator used to speak.** `entry-edit-page.ts` learns of a
+  * **P4.6 the admin, where the deleted validator used to speak.** *(done; the line is `SENSES_OF_THIS_WORD` plus `WILL_BE_SENSE_N`, and the second one names the headword
+  the entry will read — “czë (3)” — because that, not a bare number, is what an editor is deciding about.
+  It is asked on leaving the word field, it is never a blocker, the form carries no number field, and the
+  table keeps one row per entry with their numbers in the labels.)* `entry-edit-page.ts` learns of a
     duplicate word today only from a rejected save (`errorText`/`fieldErrors`, :299-334). Instead: on
     word blur, `findAllKashubianEntries(page: {0,5}, where: { word: { EQ: <word> } })`, and an
     informational line — "this word already has N senses; this will be sense N+1". Never a blocker:
@@ -293,18 +312,67 @@ the answer"*. The only thing distinguishing those rows is the suffix.
     (D4); the edit page shows what the server assigned. The admin table deliberately **keeps one row per
     entry** — an editor works on entries and labels them with their number; P4.2's folding is for
     readers.
-  * **P4.7 sibling senses on the entry page (optional, second pass).** "inne znaczenia" under the
+  * **P4.7 sibling senses on the entry page (optional, second pass).** *(left undone, as marked. Everything it needs exists: the picker is a component of its own,
+  `entry/word-senses.ts`, asked by a word, and `homographTotal` is what would decide whether the section
+  renders at all.)* "inne znaczenia" under the
     heading, built from the same component and the same `EQ` query as the P4.2 picker; `homographTotal`
     only decides whether the section renders at all.
   * **P4.8 reordering is *not* in this plan (correction).** The first draft of P4 promised a reorder
     control. D4 gives the number to the server and no use case renumbers a group, so reordering needs a
     mutation (`MoveHomographSense`) with its event contract and replay handler — a decision of its own,
     not a control on a form. Recorded as open rather than deferred silently.
-  * **P4.9 i18n.** The count reuses `MEANINGS_COUNT`; the numeral is not translatable text. New keys:
+  * **P4.9 i18n.** *(done — `CHOOSE_MEANING`, `SENSES_OF_THIS_WORD`, `WILL_BE_SENSE_N` in the five dictionaries the app
+  carries; `MEANINGS_COUNT` reused unchanged, and the key parity spec covers the new keys.)* The count reuses `MEANINGS_COUNT`; the numeral is not translatable text. New keys:
     the admin's line (`SENSES_OF_THIS_WORD`, `WILL_BE_SENSE_N`) and, if the disclosure wants one, a
     prompt for the picker (`CHOOSE_MEANING`) — in the dictionaries the app already carries.
 
 ## 4. Gates
+
+Every phase ends with the whole gate green and is committed:
+`DB_URL=jdbc:postgresql://localhost:5555/kas DB_USER=kas DB_PASSWORD=kas ./gradlew build` (the dev
+`kas-db` container up, since `generateJooq` and `flywayMigrate` need it), every spec in
+`kashubian/app/src/test/groovy` — 63 feature methods at P2, 68 at P3, the five of
+`homograph/HomographsTest` among them — and on the frontend `npx ng build` and `npx ng test`
+(146 specs in 17 files). P2 and P3 were each re-run as a commit, in a worktree at that commit, so
+the history builds and tests at every step: the port sources that had been swallowed by the `out/`
+ignore rule (`a3e6fa3`) made that possible, and one of them (`WordOfTheDayRecord`) had to be
+recorded without this plan's two fields for P2 to compile on its own.
+
+*Run for P1, on 2026-12-29:* the dump was restored into a scratch `postgres:18.6-alpine` container
+(`kas-homo`, port 5557, `kas`/`kas`) and Flyway applied the whole chain to **1.0.17** —
+`flyway_schema_history` there holds 17 rows, `1.0.17 homograph number` last. After it: 35 147
+entries and 44 759 definitions, both unchanged from before the update; **0** rows matching
+`word ~ '\([0-9]+\)$'`; **0** same-word groups whose numbers are not exactly `1..n` (the check
+counts distinct numbers too); **0** `word_form` `slot='word'` rows differing from their entry's
+`word`; the same-word groups being 140 groups over 285 entries; `normalized_word` unchanged for
+every one of the 35 147 rows, which is the search path saying it was not touched; and
+`select id … where normalized_word = 'cze'` still answering 13531, 13554, 18442 — now numbered 2, 3,
+1. `lewi` reads 1 and 2, `spódkã`, `Mrózk` and `abò` were spot-checked by hand, and
+`\d kashubian_entry` shows `kashubian_entry_word_unique_index` gone and
+`kashubian_entry_word_homograph_number_unique_index` in its place. The dev `kas` database is left at
+the migrated schema (jOOQ needs it), and the scratch one is left running under the name `kas-homo`:
+P3's counts and the re-runs of this section are measured on that corpus, not on a seeded database.
+
+*Run for P3, on 2026-12-29:* the same migrated corpus, queried through the two correlated counts the
+finder emits, verbatim: `czë` → `homographTotal` 3 and `wordMeaningsCount` 6 for each of 13531,
+13554 and 18442; `lewi` → 2 and 8 for 2195 and 32312; and a word with one article answers
+`wordMeaningsCount` equal to the `meaningsCount` it answers today, which is what leaves a
+single-article row unchanged in P4. Nothing about paging is in that query: a page's `total` is a
+distinct count of entries, which is what `HomographsTest`'s paging spec checks on top of it.
+
+*Run for P4, on 2026-12-29:* `ng build` has no error; the pre-existing `anyComponentStyle` warning on
+`search-page.css` moves from 7.39 kB to 7.99 kB of the 4 kB warning budget (8 kB error budget
+unmet by design — the sense picker's styles live in its own component, which is why the page's file
+grew by 44 lines and not by the picker). `ng test` is 146 green. The byte-identity gate is
+`entry-page.spec.ts`: an h1 of `czë` article two renders `czë (2)` and a see-also chip to article
+three renders `czë (3)`, both composed from numbers. The folding gates are `search-page.spec.ts`
+(one row for a word held by two articles of three, badge 6 not 3, the picker listing exactly six
+lines under three article headers, the Sychta note only as a remark, a chosen line linking
+`/entries/13531?meaning=43`, a lone word still a pill), `word-of-the-day.spec.ts` (`czë (2)` from a
+pick that carries the numbers), `admin-entries-page.spec.ts` (three entries, three rows, two of them
+`czë (1)` and `czë (2)`) and `entry-edit-page.spec.ts` (typing `czë` yields a line naming `czë (3)`
+without any field holding a number, and saving is not blocked). `grep` over `src` finds no word with
+a `(n)` suffix typed into it.
 
 * P1: the assertions under "Loudness" pass on the dump, and `select word from kashubian_entry where word
   ~ '\([0-9]+\)$'` returns zero rows on a migrated database. A search for `czë` returns the same entry

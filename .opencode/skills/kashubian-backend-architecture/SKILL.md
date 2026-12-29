@@ -1,6 +1,6 @@
 ---
 name: Kashubian backend architecture
-description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, the event log (same-transaction outbox, versioned payloads, replay), word forms as `word_form` rows and the inflection vocabulary as generated data (`form_slot`, `applicable_form_slot`), localized text (one table, by language), GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
+description: Where things live and how they connect in the Kashubian dictionary backend — the multi-module (out/impl) layout, the event log (same-transaction outbox, versioned payloads, replay), word forms as `word_form` rows and the inflection vocabulary as generated data (`form_slot`, `applicable_form_slot`), homograph numbers (one word as several articles, `homograph_number`), localized text (one table, by language), GraphQL read API vs REST mutation API, jOOQ/Flyway schema ownership, custom endpoints, validators. Read before changing stores, schemas, or API surface.
 ---
 
 Spring Boot 4.2 / Kotlin 2.5 / JDK 25 backend (`jakarta.*`, `tools.jackson.*` since
@@ -200,6 +200,37 @@ from this vocabulary).
   keys (dot-joined, e.g. `CASE_GENITIVE.NUMBER_PLURAL`) — the generator
   stops on a key the dictionaries do not have. Do not hand-edit `V1_0_14`.
 
+## Homographs (one word, several articles)
+
+`HOMOGRAPH_PLAN.md` was the work order; P1–P4 are done in this backend and in
+`../dictionary-fe`. Two entries spelled the same are now two rows: `kashubian_entry.
+homograph_number` (`V1_0_17__homograph_number.sql`, which also took the `czë (1)` suffix
+out of the 272 headwords that carried one and moved their `word_form` lemma rows with
+them). No down migration: reverting means replaying the event log.
+
+- **A group is the exact `word` string**, not the normalized one — `normalized_word` is
+  search spelling (`lewi` and `lëwi` share it, and are not the same word). The only
+  uniqueness left on words is `(word, homograph_number)`; the word-only unique index and
+  the validators that mirrored it (`UniqueWord`, `UnchangedWordToNonUnique`, and their
+  `WORD_NOT_UNIQUE`/`WORD_CHANGED_TO_NON_UNIQUE` messages) are gone, so renaming an entry
+  to a word another entry has is an ordinary legal update.
+- **The store assigns the number, never the client.** `KashubianEntryStoreImpl` takes the
+  next free number of the word on create (`nextFreeHomographNumber`) and keeps an entry's
+  number while its word is unchanged (`storedHomographNumberIfWordUnchanged`). A
+  `KashubianEntryDraft.homographNumber` is honoured only as part of a v4 replay of a
+  number the log already recorded; anything else is dropped without a word.
+- **The read model carries facts, never a composed string**: `homographNumber` /
+  `homographTotal` on `KashubianEntry` *and* `KashubianEntrySimplified` (a see-also,
+  base, hyperonym, synonym or antonym chip that cannot say which `czë` it points at is the
+  bug this whole plan removes), and `wordMeaningsCount` — the senses of the *word*, summed
+  over its articles — on `KashubianEntry` only, since only a list of a word needs it.
+  `find_word_of_the_day` answers the two numbers likewise. Composing `czë (2)` belongs to
+  the frontend (`../dictionary-fe/src/app/shared/headword-label.ts`).
+- **Paging still counts entries** (§4 of that plan is the gate): folding a reader's list
+  onto words happens as the frontend renders, so a page's `total` is entries exactly as
+  before, and `wordMeaningsCount` / `homographTotal` are what let a badge count a word and
+  a row offer a choice instead of linking one arbitrary article.
+
 ## Event log (same-transaction outbox, versioned payloads, loud replay)
 
 The `event` table is an outbox written in the transaction of the write it records: the
@@ -213,10 +244,13 @@ records nothing (a spec pins it), so every write path must run in one.
 - Payloads are snapshots of the command shapes at record time, versioned by
   `EVENT_CONTRACT_VERSION` in `entry/out/events/` and stamped into the row's
   `event_version` column. A v2 `CREATE_ENTRY` carries the ids its write produced
-  (`entryId`, `meaningIds`); **v3** is the current contract, where every definition and
-  note became a `LocalizedTextDto` — a v2 row is refused rather than guessed at, so an
+  (`entryId`, `meaningIds`); v3 made every definition and note a `LocalizedTextDto`;
+  **v4** is the current contract, where `CREATE_ENTRY` also carries the `homographNumber`
+  the store assigned. A row of an older version is refused rather than guessed at, so an
   old log is replayed by the build that wrote it or not at all. Recovery reads the log,
-  not a response.
+  not a response — which is why a replayed create passes its recorded number to the store
+  instead of re-deriving one: an empty table would answer `1` to a word the log already
+  gave `2`.
 - The audit is the row's `invoked_by`/`invoked_at` columns and never travels inside the
   payload (`auditingInformation` is Jackson-write-only on the event interface).
 - Replay is `ReplayEntryLog` (`entry/impl/command/`), reached from `SeedKashubianEntries`
