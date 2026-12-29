@@ -1,6 +1,10 @@
 # Plan: word forms as rows — replace the `variation` jsonb with `word_form` and a slot vocabulary
 
-> **Status: P1 and P2 done (2026-12-29); P3 not started.** The direction (relational `word_form`,
+> **Status: P1, P2, P3 and P4 done (2026-12-29), the backend half and the frontend half.** The
+> whole plan is complete: forms are `word_form` rows, their vocabulary is data
+> (`form_slot`/`form_slot_paradigm`, read through `findFormSlots`), the GraphQL `variation` field and
+> the `word_forms_json` function are gone, and the frontend renders and edits paradigms from that
+> vocabulary instead of keeping its own copy of it. The direction (relational `word_form`,
 > the slot vocabulary as a table, this document as the work order) and decisions D1–D8 were agreed
 > with the owner on 2026-12-29. The numbers in §0 are measured, not estimated, and how they were
 > measured is in §5. Where a phase found a number or an assumption in this document wrong, the text
@@ -379,7 +383,38 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
     shape is unchanged (D8): `entry/out/values/`, the validators and the `variation` field of
     `KashubianEntryDto`/`KashubianEntryDraft` stay, and the write path still flattens that tree into
     rows (D4).
-  * Not done yet: the frontend half (`../dictionary-fe`) — see the two bullets above.
+  * Done in the frontend (`../dictionary-fe`, `0e9a786`), one vocabulary in three places no more:
+    * `src/app/modules/entry/form-slots.ts` is the only code that reads slot rows. `formModel` nests
+      slots into groups and fields by their path and their `ordering`; `readerParadigm` puts the forms
+      whose label chains differ only by `NUMBER_SINGULAR`/`NUMBER_PLURAL` in the columns of one row,
+      and a form that differs in anything else in a row of its own; `nestForms` puts written values
+      back into the one nested `variation` object — the REST request shape and the seed file are
+      unchanged (D8), the store flattens it into rows again.
+    * The reader (`entry-page.ts/.html`) asks `findFormSlots(subType)` — `GraphqlService.formSlots`
+      keeps one answer per sub type, an entry with no sub type asks nothing — and now shows paradigms
+      it never had code for: the case tables of an adjective by gender variant, gerund tables, the
+      past tenses of a verb. Titles and labels are the vocabulary's `label_key` chains; forms of no
+      group (the degrees of comparison, an infinitive) stay a list. A vocabulary that fails to load
+      leaves the entry readable with no paradigm instead of replacing it with an error.
+    * The editor builds its fields from the same model. A control name is the slot path with its dots
+      replaced (`__`, because Angular reads a dot as a control path); what was typed is kept in one
+      map across a sub type change, and only the fields of the sub type being saved are sent — which
+      is complete on its own, since the store replaces an entry's rows whole (§3, P1). `mergeVariation`
+      and its top-level key clearing go with it.
+    * `I18nService.translateParts` joins a `label_key` chain into one label; a part this build has no
+      key for is shown as it came, so a newer vocabulary still reads. The five dicts are unchanged.
+    * Two things this pass deliberately leaves in the client. (1) The two values of
+      `gerundiumGrammaticalType` stay a small slot-keyed option map: the vocabulary marks a slot a
+      closed set (`render_kind = 'choice'`) but says nothing about what is in it — those members are a
+      backend enum, and this map is where a second choice slot would have to be noticed. (2) Groups
+      that share one label (three pre-past tenses, two compound futures) are numbered by their
+      position among same-labelled siblings, by passing `{n:}` into the `"… ({n})"` strings the dicts
+      already have — no generator or migration change, since `V1_0_14` is applied and
+      `form_slot.label_key` would otherwise need a distinguishing suffix.
+    * Deleted: `admin/variation.models.ts` (359 lines of field tables), `kindForSubType`,
+      `CASE_KEYS`/`PERSON_KEYS`/`TENSE_LABELS`, the path/section tables of `variation-form.ts`, and
+      the `EntryVariation`/`VariationBy*` types. `EntryDto.variation` stays, as an untyped nested
+      object: it is the write contract, and the write contract does not change in this plan (D8).
 
 ## 4. Gates
 
@@ -470,6 +505,30 @@ both shapes compile, because nothing reads the first and the second is only used
 inserts. Splitting the schema part into a following SQL migration would make the two identical, at
 the price of a path that could drop the blob before copying it — which is the one state this plan
 refuses to allow. (Also recorded in the `kashubian-run-test` skill.)
+
+*Run for P4's frontend half, on 2026-12-29 (`../dictionary-fe`, `0e9a786`):* `ng build` clean;
+`ng test` green, **122 specs** (108 before this phase; 14 new — the vocabulary as a form model, the
+reader's tables and row pairing, the round trip from typed values back to the nested `variation`, and
+one vocabulary request per sub type). `ng e2e` (Playwright, chromium) green against this backend at
+1.0.16 with its 100-word seed: search *miesąc* → read its entry page → sign in → edit it → save →
+read it back. That flow is also the write contract on the new read model: the entry's
+**15 `word_form` rows are unchanged by saving it** — same slots, same values — while the note it
+edited did change, and its entry page now renders the case table from rows and vocabulary.
+
+Both queries the frontend sends were replayed against the running application: `ENTRY_DETAILS_QUERY`
+answers 15 `wordForms` rows for entry 65 and selects no `variation` field anywhere; `FORM_SLOTS_QUERY`
+answers 16 slots for `MASCULINE`. Rendering was then checked with real data rather than fixtures: the
+whole `CONJUGATION_III` vocabulary (391 slots) with the 321 written forms of entry 114 (“lëdac”)
+arranges into 15 tables and 8 single forms with **every** table title and row label a key of
+`dict.en.ts` — nothing unnamed — and `INFLECTIV_ADJECTIVE` with entry 3566 (“miodny”) into one table
+of 35 gender-variant rows. In a browser on the seeded dev DB: the case table of *miesąc* (seven cases,
+both numbers), the present tense of *spiéwac* with its two plural variants joined in one cell and its
+infinitive as a single form, the degrees of *dobri*; the editor of the same entries shows a group
+“Inflection (14)” with 14 inputs labelled “Nominative Singular”, “Genitive Plural”, … prefilled from
+the rows, a verb as 11 fields and 17 groups whose pre-past tenses read “Pre-past tense (1)” to “(3)”
+and whose gerund grammatical type is a closed select. Typing a form the entry had never held
+(`gerundiumVariations.nominative` on *spiéwac*) made a **new table, “Gerund”**, appear on its entry
+page; clearing the field again left exactly the nine rows it had before.
 
 ## 5. Appendix: how §0 was measured
 

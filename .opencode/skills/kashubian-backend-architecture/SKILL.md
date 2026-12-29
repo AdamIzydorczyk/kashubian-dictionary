@@ -125,8 +125,9 @@ An entry's inflection paradigm is one `word_form` row per `(kashubian_entry_id, 
 those rows and dropped the column. The entry's own headword is one of those rows too, under the
 `word` slot (`V1_0_13__headword_form_rows.sql` backfilled it) — `word`/`normalized_word` stay the
 source, the row is what makes “find the entry a reader typed” one indexed predicate.
-`VARIATION_PLAN.md` is the work order; P1–P3 and the backend half of P4 are done — what is left is
-the frontend half (its own field tables replaced by the vocabulary).
+`VARIATION_PLAN.md` is the work order; P1–P4 are done, in the backend and in
+`../dictionary-fe` (its own field tables are gone; it renders and edits paradigms
+from this vocabulary).
 
 - The write path still receives the whole tree: `KashubianEntryDraft.variation` is an
   `ObjectNode` and is **not** split before the store. `KashubianEntryStoreImpl.writeWordForms`
@@ -193,9 +194,10 @@ the frontend half (its own field tables replaced by the vocabulary).
   source, `scripts/generate-form-slots.sh` writes the migration from it (it also prints the diff
   against a corpus slot listing — `SLOT_CORPUS_FILE`, since psql is not on every host), and two
   parity specs in `InflectionVocabularyTest` keep the generated rows equal to the classes and the
-  validator's map. The fourth copy, the frontend's field tables in
-  `../dictionary-fe/src/app/modules/entry/admin/variation.models.ts`, is what P4 deletes; its i18n
-  keys are what `label_key` chains (dot-joined, e.g. `CASE_GENITIVE.NUMBER_PLURAL`) — the generator
+  validator's map. A fourth copy used to exist — the frontend's own field tables in
+  `../dictionary-fe/src/app/modules/entry/admin/variation.models.ts`; P4 deleted it, and that app now
+  asks `findFormSlots` and joins `label_key` chains itself. Those chains are exactly this app's i18n
+  keys (dot-joined, e.g. `CASE_GENITIVE.NUMBER_PLURAL`) — the generator
   stops on a key the dictionaries do not have. Do not hand-edit `V1_0_14`.
 
 ## Event log (same-transaction outbox, versioned payloads, loud replay)
