@@ -14,8 +14,9 @@
 > numbers in §0 are measured, not estimated, on `../db/kas-prod-2026-12-28.dump`;
 > how they were measured is §5. The four lists the cleanup needs are generated alongside the dump as
 > `../db/homograph-*.csv`. Where a phase found the text of this plan imprecise, the correction is
-> marked in place rather than rewritten; the gates of §4 were run against that dump (P1) and against
-> the specs named in each phase (P2–P4).
+> marked in place rather than rewritten; the gates of §4 were run against that dump (P1), against the
+> specs named in each phase (P2–P4), and again over the real data when the plan was deployed
+> (§4, *Run for the deploy*).
 
 Two Kashubian entries may be spelled the same and mean different things: `czë` as a particle and `czë`
 as a conjunction; `ksob` as an adverb, a preposition and an interjection. Today the schema forbids
@@ -345,7 +346,15 @@ recorded without this plan's two fields for P2 to compile on its own.
 
 *Run for P1, on 2026-12-29:* the dump was restored into a scratch `postgres:18.6-alpine` container
 (`kas-homo`, port 5557, `kas`/`kas`) and Flyway applied the whole chain to **1.0.17** —
-`flyway_schema_history` there holds 17 rows, `1.0.17 homograph number` last. After it: 35 147
+`flyway_schema_history` there holds 17 rows, `1.0.17 homograph number` last. *(One thing to know
+about that run, recorded here rather than hidden: 17 rows is 6 from the dump plus 11 applied, not
+12 — `1.0.10 Backfill word forms` is not among them, because that run went through the build's
+`flywayMigrate`/`generateJooq` path, which loads no Java migrations, exactly as that migration's
+own comment says it cannot. So that corpus carries only the 35 147 lemma rows in `word_form` (the
+SQL of `1.0.13` writes those in both paths) and still has the `variation` column. Nothing above
+depends on paradigm rows — the lemma gate reads `slot='word'`, which is lemma rows — but the path
+an application takes when it upgrades a database was not what ran here. It ran for the deploy, at
+the end of this section, and that is where the numbers of the full path are recorded.)* After it: 35 147
 entries and 44 759 definitions, both unchanged from before the update; **0** rows matching
 `word ~ '\([0-9]+\)$'`; **0** same-word groups whose numbers are not exactly `1..n` (the check
 counts distinct numbers too); **0** `word_form` `slot='word'` rows differing from their entry's
@@ -388,6 +397,35 @@ entry ids, and "suggests deduplicated translation pairs of the searched language
 filling its third slot with another word once the duplicates folded ("the freed slots show other
 words"). Homographs go through that same rule, which is the point F10 makes about the data being the
 only thing that changed. `grep` over `src` finds no word with a `(n)` suffix typed into it.
+
+*Run for the deploy, on 2026-12-29:* the live site was asked about — and it was 31 commits and
+twelve migrations behind (`master` at `0c0ed42`, a November jar, `flyway_schema_history` at 1.0.5,
+`272` words still carrying their numeral, and no `localized_text`, `word_form` or `form_slot` at
+all). `release` was fast-forwarded into `master` and pushed, so CI ran green for `0d5a36a`, and the
+stack on `adam-server` was updated. Rehearsed first on the Postgres production actually runs: the
+same dump restored into a scratch `postgres:14.5` container (`kas-pg14`, port 5559) and the built jar
+started against it, so it was **the application's own Flyway** that applied all twelve pending
+migrations — `1.0.10 Backfill word forms` among them, five seconds and its self-checks over 35 147
+real rows — up to 1.0.17, and that instance answered `czë` as `homographNumber` 1, 2, 3 with
+`homographTotal` 3 and `wordMeaningsCount` 6. That is why `kas-db` staying at 14.5 is a decision
+rather than an oversight. Then on the server: `pg_dump -Fc` first
+(`/home/aiagent/backups/2026-12-29-175733-kas-before-1.0.17/`, `7da5dcca…`), the jar uploaded and
+sha256-verified, the base image moved to `eclipse-temurin:25-jdk-alpine`, `up -d app`. Startup
+applied the twelve (`now at version v1.0.17`); seven of its 7:48 were one `alter table` waiting
+behind four `active` sessions of the replaced container whose client had gone — `pg_terminate_backend`
+on those abandoned reads and the chain went through. Re-read on the real database afterwards: 35 147
+entries and 44 759 definitions, **0** suffixed words, **0** groups that are not `1..n`, **0** lemma
+rows disagreeing, 140 groups over 285 entries, `czë` = 18442/13531/13554 numbered 1/2/3, the
+word-only index gone with `kashubian_entry_word_homograph_number_unique_index` in its place,
+`word_form` 233 477 rows and `localized_text` 122 366 — those two tables existing there for the
+first time. Its event log is the first v1 log anywhere: V1_0_6 stamps all 81 948 rows version 1, and
+this build refuses to replay a v1 row — which is harmless only because a replay runs when the entries
+are missing and the log is not (`SeedKashubianEntries` asks `countEvents() > 0 && countAllEntries() <= 0`),
+and because D8 makes a dump restore the recovery path for this data. Through the domain:
+`where:{word:{EQ:"czë (2)"}}` now returns `total: 0` and `where:{word:{EQ:"czë"}}` returns the three
+articles with their numbers, `/custom-query/word-of-the-day` carries both numbers, and the SPA under
+`/kashubian/` is the `abe78da` build (`main-VBTXEJAI.js` → `main-7BFH7CGY.js`). `kas-pg14` is left
+running next to `kas-homo`: it is the production-shaped copy on the production Postgres version.
 
 * P1: the assertions under "Loudness" pass on the dump, and `select word from kashubian_entry where word
   ~ '\([0-9]+\)$'` returns zero rows on a migrated database. A search for `czë` returns the same entry
