@@ -11,8 +11,10 @@ import tk.aizydorczyk.kashubian.entry.out.graph.criteria.MeaningsCriteriaExpress
 import tk.aizydorczyk.kashubian.shared.graph.criteria.PageCriteria
 import tk.aizydorczyk.kashubian.entry.out.graph.model.KashubianEntryGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.model.MeaningGraphQL
+import tk.aizydorczyk.kashubian.entry.out.graph.model.WordFormSlotGraphQL
 import tk.aizydorczyk.kashubian.entry.out.graph.page.KashubianEntriesPaged
 import tk.aizydorczyk.kashubian.entry.out.graph.page.MeaningsPaged
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
 import tk.aizydorczyk.kashubian.entry.impl.graph.AllKashubianEntriesFinder
 import tk.aizydorczyk.kashubian.entry.impl.graph.OneKashubianEntryFinder
 import tk.aizydorczyk.kashubian.entry.impl.graph.AllMeaningsFinder
@@ -23,7 +25,8 @@ internal class GraphQLQueries(
     val oneKashubianEntryFinder: OneKashubianEntryFinder,
     val allKashubianEntriesFinder: AllKashubianEntriesFinder,
     val oneMeaningFinder: OneMeaningFinder,
-    val allMeaningsFinder: AllMeaningsFinder) {
+    val allMeaningsFinder: AllMeaningsFinder,
+    val formSlotsFinder: FormSlotsFinder) {
 
     val logger: Logger = LoggerFactory.getLogger(javaClass.simpleName)
 
@@ -61,5 +64,17 @@ internal class GraphQLQueries(
         val selectedFields = env.selectionSet.fields
         logger.info("Meanings searching by criteria: $where with page: $page and fields: $selectedFields")
         return allMeaningsFinder.findAllMeanings(where, selectedFields, page)
+    }
+
+    /**
+     * The vocabulary of a part of speech (VARIATION_PLAN.md D3). No selection set is consulted: a
+     * client that asks for the vocabulary of a part of speech needs all four columns of it to render
+     * anything — which slot, what it is called, whether it holds a value or groups values, and where
+     * it stands.
+     */
+    @QueryMapping
+    fun findFormSlots(@Argument("subType") subType: PartOfSpeechSubType?): List<WordFormSlotGraphQL> {
+        logger.info("Form slots of: $subType")
+        return formSlotsFinder.findFormSlots(subType?.name)
     }
 }

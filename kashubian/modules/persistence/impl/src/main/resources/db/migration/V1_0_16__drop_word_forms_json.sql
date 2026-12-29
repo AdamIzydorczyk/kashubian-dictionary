@@ -1,0 +1,12 @@
+-- the paradigm blob retires (VARIATION_PLAN.md D7, P4)
+--
+-- `word_forms_json(entry_id)` existed for exactly one reader: the GraphQL `variation` field, whose
+-- JSON was kept byte for byte (D5) while the storage underneath it stopped being a jsonb column
+-- (P1) and became rows (P2). That field has no readers any more: a client asks an entry for its
+-- forms as `wordForms`, addressed by the slot that means each one (P3), and asks a part of speech
+-- for its vocabulary as `findFormSlots` over `applicable_form_slot` (P4).
+--
+-- Dropping it rather than leaving it behind: it is the last thing in the schema that speaks the old
+-- shape, and a function no code calls is a contract nobody can see being broken. The rows are the
+-- paradigm now, and composing it back into one object is each client's own business.
+drop function if exists public.word_forms_json(bigint);

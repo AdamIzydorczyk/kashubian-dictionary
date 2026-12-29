@@ -1,6 +1,0 @@
-{
-    findKashubianEntry(id: 1) {
-        id
-        variation
-    }
-}

@@ -26,14 +26,15 @@ import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.GRAPH_QL_PATH
 import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.KASHUBIAN_ENTRY_PATH
 
 /**
- * A paradigm is rows (VARIATION_PLAN.md P1 and P2): one `word_form` row per (entry, slot), the
- * headword among them as the `word` slot (D6), and the `variation` the read model answers is
- * composed from those rows. These specs pin what the move could break and nothing else covers:
- * that writing a paradigm and reading it back is a round trip through rows — the same tree, the
- * same absence for a form that does not exist — that the composition nests the rows under their
- * parent instead of letting the last row of a parent win, that the headword row is written and
- * rewritten with the entry's word, and that a form is a lookup key: the `wordForms` criterion finds
- * an entry by a form it holds, and counts the entries it found, not the rows that matched (F6).
+ * A paradigm is rows (VARIATION_PLAN.md P1, P2 and P4): one `word_form` row per (entry, slot), the
+ * headword among them as the `word` slot (D6), and the read model answering those rows — a form by
+ * the slot that means it, the vocabulary of a part of speech by `findFormSlots`. Since P4 the
+ * composed `variation` JSON is gone, so these specs pin what replaced it and what the move could
+ * break: that writing a paradigm and reading it back is a round trip through rows, that every row
+ * keeps the full path that places it (which is what lets a client nest them without guessing, the
+ * job `word_forms_json` used to do in SQL), that the headword row is written and rewritten with the
+ * entry's word, that a form is a lookup key — the `wordForms` criterion finds an entry by a form it
+ * holds and counts the entries it found, not the rows that matched (F6).
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = [TestConfig.class])
@@ -80,8 +81,14 @@ class WordFormsTest extends BaseTest {
             "pastVariations.thirdPersonPluralMasculine" : ["robili", "robili"],
     ]
 
-    /** The same paradigm as the tree the read model has to answer with: parents nested, empty forms absent. */
+    /**
+     * The same paradigm as the tree a client renders. Note the difference from what `variation` used to
+     * answer: the headword row is now in it. Skipping the `word` row was the composed JSON's rule
+     * (V1_0_12, so that P1-P3 changed no contract, D5), and it died with that function — a client that
+     * nests the rows decides for itself what to do with the entry's own word.
+     */
     private static final Map COMPOSED_PARADIGM = [
+            word                    : "robiec",
             infinitive              : "robiec",
             gerundium               : "robieni",
             gerundiumGrammaticalType: "IMPERFECTIVE",
@@ -106,14 +113,18 @@ class WordFormsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "a paradigm written through the REST contract is one row per form and reads back as the tree it was written as"() {
+    def "a paradigm written through the REST contract is one row per form and reads back as those rows"() {
         when: "an entry carrying that paradigm is created"
         createEntry(entryBody(PARADIGM))
 
         then: "every form that exists is a row of `word_form`, addressed by (entry, slot)"
         rowsOf(1L) == FORM_ROWS
-        and: "and those rows compose back into exactly that paradigm - no empty form, no lost sibling"
-        variationOf(1) == COMPOSED_PARADIGM
+        and: "and the read model answers exactly those rows - a form is asked for by the slot that means " +
+                "it, because a slot is the only identity a form has (D3)"
+        readModelFormsOf(1) == FORM_ROWS.collectEntries { slot, pair -> [(slot): pair[0]] }
+        and: "nesting them by their own path is the paradigm that was written, empty forms absent - which " +
+                "is what a client does since the composed JSON retired, and what proves nothing was lost"
+        nestByPath(readModelFormsOf(1)) == COMPOSED_PARADIGM
     }
 
     @SqlGroup([
@@ -141,19 +152,16 @@ class WordFormsTest extends BaseTest {
                 "pastVariations.firstPersonMasculine"    : ["robił jem", "robiljem"],
                 "pastVariations.thirdPersonPluralMasculine": ["robili", "robili"],
         ]
-        and: "which is what the read model answers"
-        variationOf(1) == [
-                infinitive              : "robiec",
-                gerundium               : "robieni",
-                gerundiumGrammaticalType: "IMPERFECTIVE",
-                pastVariations          : [
-                        firstPersonMasculine      : "robił jem",
-                        thirdPersonPluralMasculine: "robili",
-                ],
-                gerundiumVariations     : [
-                        nominative  : "robieni",
-                        instrumental: "robieniama",
-                ],
+        and: "which is what the read model answers, one entry's own forms and no form of the old paradigm"
+        readModelFormsOf(1) == [
+                word                                : "robiec",
+                gerundium                           : "robieni",
+                gerundiumGrammaticalType            : "IMPERFECTIVE",
+                "gerundiumVariations.nominative"    : "robieni",
+                "gerundiumVariations.instrumental"  : "robieniama",
+                infinitive                          : "robiec",
+                "pastVariations.firstPersonMasculine": "robił jem",
+                "pastVariations.thirdPersonPluralMasculine": "robili",
         ]
     }
 
@@ -161,26 +169,56 @@ class WordFormsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "a form of an entry, and the slot of its paradigm, are fields a query can ask for by name"() {
+    def "the forms of two entries are answered by one query, each entry with its own"() {
         given: "an entry with a paradigm, and a second entry of the same part of speech"
         createEntry(entryBody(PARADIGM))
         createEntry(entryBody('pic', [infinitive: 'pic']))
 
-        when: "both are read asking for their forms and for the slots of their paradigm"
-        def entries = formsAndSlotsOf()
+        when: "both are read asking for their forms"
+        def entries = entriesWithFormsOf()
 
         then: "each entry is answered with its own forms, addressed by the slot that means them - the " +
                 "headword among them (D6), and the text of a form is this entry's and never another " +
                 "entry's at the same slot, which is what the key of `word_form` says a form is"
         formsOf(entries[0]) == FORM_ROWS.collectEntries { slot, pair -> [(slot): pair[0]] }
         formsOf(entries[1]) == [word: 'pic', infinitive: 'pic']
+    }
 
-        and: "and each with the slots of the paradigm that describes its part of speech: the vocabulary " +
-                "as the database holds it, with the keys a client joins into a label and the order the " +
-                "paradigm asks its forms in (F3)"
-        def slots = slotsOfTheVocabularyFor('CONJUGATION_I')
-        slotsOf(entries[0]) == slots
-        slotsOf(entries[1]) == slots
+    def "the vocabulary of a part of speech is a query of its own, and only its own"() {
+        when: "a client asks what forms a verb of the first conjugation has"
+        def slots = vocabularyOf('CONJUGATION_I')
+
+        then: "it is the vocabulary as the database holds it: the keys a client joins into a label and the " +
+                "order the paradigm asks its forms in - the third copy of these tables, in the frontend, " +
+                "is what P4 deletes (F3)"
+        slots == slotsOfTheVocabularyFor('CONJUGATION_I')
+        and: "the group rows are among them, so a client can render the sections and not only their fields"
+        slots.any { it[0] == 'pastVariations' && it[2] == 'section' }
+        and: "and the one enum-valued slot says it is a choice"
+        slots.find { it[0] == 'gerundiumGrammaticalType' }[2] == 'choice'
+
+        when: "the same question is asked of a part of speech described by another paradigm"
+        def adverbSlots = vocabularyOf('ADVERB')
+
+        then: "the answer is that paradigm's, and nothing of the verb's is in it"
+        adverbSlots == slotsOfTheVocabularyFor('ADVERB')
+        adverbSlots.findAll { it[0] == 'infinitive' || it[0] == 'pastVariations' } == []
+        and: "while the one slot every entry has - its own word, which is a form too (D6) - is in both, " +
+                "because it is not part of any paradigm: it is what an entry is called"
+        ['word'].every { s -> adverbSlots.any { it[0] == s } && slots.any { it[0] == s } }
+    }
+
+    def "asking for the vocabulary without a part of speech is the whole vocabulary"() {
+        when: "no sub type is given"
+        def all = vocabularyOf(null)
+
+        then: "every row the resolved view holds is answered, of more than one paradigm - the client that " +
+                "wants to cache the vocabulary once can do exactly that"
+        all.size() == jdbc.queryForObject("select count(*) from public.applicable_form_slot", int)
+        ['infinitive', 'nounVariation.nominative', 'base'].every { s -> all.any { it[0] == s } }
+        and: "a part of speech the vocabulary describes by no paradigm has its word and nothing else (D6)"
+        vocabularyOf('PREPOSITION') == slotsOfTheVocabularyFor('PREPOSITION')
+        vocabularyOf('PREPOSITION').collect { it[0] } == ['word']
     }
 
     @SqlGroup([
@@ -198,7 +236,7 @@ class WordFormsTest extends BaseTest {
 
         then: "nothing of the old paradigm is left behind, and the entry still has the form it is named by"
         rowsOf(1L) == ["word": ["robiec", "robiec"]]
-        variationOf(1) == [:]
+        readModelFormsOf(1) == [word: "robiec"]
     }
 
     @SqlGroup([
@@ -248,7 +286,7 @@ class WordFormsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "word_forms_json nests the rows under their parent instead of letting the last row of a parent win"() {
+    def "every row keeps the path that places it, so nesting them by that path is the paradigm"() {
         given: "an entry, and rows written straight into the table: two case tables under different parents, and forms at the top level"
         createEntry(entryBody(PARADIGM))
         jdbc.update("delete from word_form where kashubian_entry_id = 1")
@@ -263,12 +301,22 @@ class WordFormsTest extends BaseTest {
                     slot, form, form.toLowerCase())
         }
 
-        when: "the paradigm is composed in SQL, the way the read model composes it"
-        def composed = new JsonSlurper().parseText(jdbc.queryForObject(
-                "select word_forms_json(1)::text from kashubian_entry where id = 1", String))
+        when: "the forms are read the way the read model answers them"
+        def answered = readModelFormsOf(1)
 
-        then: "every parent is one object holding all of its rows, and the top-level forms stay scalars"
-        composed == [
+        then: "each one under its full path: the slot is what places a form, and nothing about the tree is " +
+                "left to be guessed"
+        answered == [
+                "gerundiumVariations.nominative"                          : "robieni",
+                "gerundiumVariations.genitivePlural"                     : "robieniow",
+                "activeAdjectivalParticipleVariations.nominativeMasculine": "robiący",
+                "infinitive"                                             : "robic",
+                "aspectEquivalent"                                       : "pic",
+        ]
+        and: "grouping them by their own path is the tree the composed JSON used to answer with - every " +
+                "sibling of a parent there, not the last one written. Since P4 that nesting is the " +
+                "client's job, and this is the proof the rows are enough for it"
+        nestByPath(answered) == [
                 gerundiumVariations                     : [nominative: "robieni", genitivePlural: "robieniow"],
                 activeAdjectivalParticipleVariations    : [nominativeMasculine: "robiący"],
                 infinitive                              : "robic",
@@ -343,10 +391,10 @@ class WordFormsTest extends BaseTest {
         foundByForm("picie") == ["pic"]
     }
 
-    /** What the read model answers for the forms and the paradigm slots of both entries at once. */
-    private List formsAndSlotsOf() {
+    /** What the read model answers for the forms of both entries at once. */
+    private List entriesWithFormsOf() {
         def query = '{ findAllKashubianEntries(page: {start: 0, limit: 10}) { select { id(orderBy: ASC) ' +
-                'wordForms { slot form } wordFormSlots { slot labelKey renderKind ordering } } } }'
+                'wordForms { slot form } } } }'
         def result = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH), JsonOutput.toJson([query: query])))
         result.andExpect(status().isOk())
         def body = result.andReturn().response.contentAsString
@@ -361,8 +409,21 @@ class WordFormsTest extends BaseTest {
         entry.wordForms.collectEntries { [(it.slot): it.form] }
     }
 
-    private static List slotsOf(Map entry) {
-        entry.wordFormSlots.collect { [it.slot, it.labelKey, it.renderKind, it.ordering as int] }.sort { it[0] }
+    /**
+     * The vocabulary as `findFormSlots` answers it, sorted by slot so that it can be compared with the
+     * rows of the view: `ordering` is the order *within* a group, which no single flat order expresses.
+     */
+    private List vocabularyOf(String subType) {
+        def of = subType == null ? '' : "(subType: $subType)"
+        def result = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH), JsonOutput.toJson(
+                [query: "{ findFormSlots$of { slot labelKey renderKind ordering } }"])))
+        result.andExpect(status().isOk())
+        def body = result.andReturn().response.contentAsString
+        def parsed = new JsonSlurper().parseText(body)
+        assert parsed.errors == null: "the vocabulary was refused: $body"
+        return (parsed.data.findFormSlots as List).collect {
+            [it.slot, it.labelKey, it.renderKind, it.ordering as int]
+        }.sort { it[0] }
     }
 
     /** The vocabulary of one sub type as the database holds it: the other side of that comparison. */
@@ -374,6 +435,28 @@ class WordFormsTest extends BaseTest {
         """, subType).collect { [it.slot, it.label_key, it.render_kind, it.ordering as int] }.sort { it[0] }
     }
 
+    /**
+     * Rows grouped by their own dotted path: what a client does with `wordForms` to render a paradigm,
+     * and therefore what retiring `word_forms_json` moved out of the database.
+     */
+    private static Map nestByPath(Map formsByPath) {
+        def nested = [:]
+        formsByPath.each { path, form ->
+            def parts = path.tokenize('.')
+            def at = nested
+            if (parts.size() > 1) {
+                parts[0..-2].each { parent ->
+                    if (at[parent] == null) {
+                        at[parent] = [:]
+                    }
+                    at = at[parent]
+                }
+            }
+            at[parts[-1]] = form
+        }
+        return nested
+    }
+
     /** The forms of one entry as the database holds them, keyed by the slot that addresses them. */
     private Map rowsOf(long entryId) {
         jdbc.queryForList("""
@@ -383,15 +466,16 @@ class WordFormsTest extends BaseTest {
         """, entryId).collectEntries { row -> [(row.slot): [row.form, row.normalized_form]] }
     }
 
-    /** What the GraphQL read model answers for one entry's paradigm. */
-    private Map variationOf(long entryId) {
+    /** What the GraphQL read model answers for one entry's forms, keyed by the slot that means each. */
+    private Map readModelFormsOf(long entryId) {
         def result = mockMvc.perform(prepareRequest(post(GRAPH_QL_PATH),
-                asJsonQueryString("graphQL/find_entry_variation.graphql")))
+                asJsonQueryString("graphQL/find_entry_word_forms.graphql")))
         result.andExpect(status().isOk())
         def body = result.andReturn().response.contentAsString
         def parsed = new JsonSlurper().parseText(body)
+        assert parsed.errors == null: "the entry was refused: $body"
         assert parsed.data.findKashubianEntry: "the entry was not found: $body"
-        return parsed.data.findKashubianEntry.variation as Map
+        return parsed.data.findKashubianEntry.wordForms.collectEntries { [(it.slot): it.form] }
     }
 
     private void createEntry(String body) {

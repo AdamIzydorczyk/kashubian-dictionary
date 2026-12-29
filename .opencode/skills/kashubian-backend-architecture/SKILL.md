@@ -125,8 +125,8 @@ An entry's inflection paradigm is one `word_form` row per `(kashubian_entry_id, 
 those rows and dropped the column. The entry's own headword is one of those rows too, under the
 `word` slot (`V1_0_13__headword_form_rows.sql` backfilled it) — `word`/`normalized_word` stay the
 source, the row is what makes “find the entry a reader typed” one indexed predicate.
-`VARIATION_PLAN.md` is the work order; P4 (the frontend, and retiring the `variation` JSON field)
-is what is left.
+`VARIATION_PLAN.md` is the work order; P1–P3 and the backend half of P4 are done — what is left is
+the frontend half (its own field tables replaced by the vocabulary).
 
 - The write path still receives the whole tree: `KashubianEntryDraft.variation` is an
   `ObjectNode` and is **not** split before the store. `KashubianEntryStoreImpl.writeWordForms`
@@ -136,14 +136,16 @@ is what is left.
   row.
 - `normalized_form` is written with `shared.normalize()` — the same call the search criteria apply
   to the reader's term. One rule, in Kotlin, never a SQL twin.
-- Read path: `word_forms_json(entry_id)` (in `V1_0_9`, redefined by
-  `V1_0_12__word_forms_json_is_the_paradigm.sql`) composes the rows back into the one JSON object
-  the GraphQL `variation` field has always answered with;
-  `GraphQLColumnsAndTables.entryVariation()` selects it under the unchanged `entry_variation`
-  alias. Aggregating a parent's children *before* merging the top-level scalars is load-bearing —
-  `jsonb_object_agg(split_part(slot,'.',1), form)` over the rows loses every sibling but the last.
-  It skips the `word` row on purpose: a headword is not a form *of* the paradigm, and a `word` key
-  inside `variation` would be a contract change in a phase that promises none (D5).
+- Read path: the rows **are** the read model. A query asks an entry for `wordForms { slot form }` and
+  gets one entry's own rows, each under its full dotted path; there is no composed paradigm any more.
+  `word_forms_json(entry_id)` composed one (introduced in `V1_0_9`, redefined by `V1_0_12` to skip the
+  `word` row) for as long as the GraphQL `variation` field existed, and `V1_0_16__drop_word_forms_json.sql`
+  dropped it with its last reader. Aggregating a parent's children *before* merging the top-level
+  scalars was load-bearing there — `jsonb_object_agg(split_part(slot,'.',1), form)` over the rows
+  loses every sibling but the last. Nothing in the schema or the read model builds a tree: a client
+  that wants one nests the rows by their own path, and `WordFormsTest` proves the rows are enough for
+  that. Unlike the old composed object, the rows include the `word` row (D6) — deciding what to do
+  with the entry's own word is the client's.
 - Search: `where: { wordForms: { normalizedForm: { BY_NORMALIZED: term } } }` finds an entry by any
   form it holds — `WordFormsCriteriaExpression` in `entry/out/graph/criteria/`, one `CRITERIA_FIELDS`
   entry in `KashubianEntryQueryRelations` joining `word_form`. It answers a headword search too,
@@ -172,13 +174,21 @@ is what is left.
 - The read side of the vocabulary is the `applicable_form_slot` **view**
   (`V1_0_15__applicable_form_slot.sql`: `sub_type, slot, label_key, render_kind, ordering`) — one join
   on `part_of_speech_sub_type`, no `paradigm` column because the sub type already determines it.
-  `KashubianEntry.wordForms` and `KashubianEntry.wordFormSlots` are typed relations over those.
-  Neither row has an id, so `KashubianEntryGraphQLMapper.mapAndAssignByNaturalKey` groups by the slot
-  name qualified by the entry it is a form of (`(entry, slot)` — the key of `word_form`), and the
-  join relations in `shared/graph/FinderBase` take `Field<*>` rather than `Field<Long>` for that.
-  Ask for both relations of one entry in one query and they multiply (measured on the corpus: 322
-  forms × 391 slots = 125 902 rows, 15 s), because the page-of-ids subquery sorts the joined columns;
-  the view itself is 1.5 ms. The client that needs a paradigm's labels wants them per sub type.
+  `Query.findFormSlots(subType: PartOfSpeechSubType)` answers it (`FormSlotsFinder`, entry `impl/graph/`)
+  — one part of speech at a time, or the whole vocabulary when `subType` is omitted, ordered by the
+  slot path with `ordering` left to the client. It is deliberately **not** built on `AllFinderBase`:
+  that machinery pages, counts and orders by an id, and a slot has none (D3); the vocabulary of a sub
+  type is a form's whole field list, so it is never paged. The GraphQL type takes no `(orderBy:)`
+  arguments for the same reason.
+- Only the entry's own forms are a relation: `KashubianEntry.wordForms`. Its rows have no id either,
+  so `KashubianEntryGraphQLMapper.mapAndAssignByNaturalKey` groups by the slot name qualified by the
+  entry it is a form of (`(entry, slot)` — the key of `word_form`), and the join relations in
+  `shared/graph/FinderBase` take `Field<*>` rather than `Field<Long>` for that. The vocabulary is
+  *not* a second relation of an entry (P3 had `wordFormSlots`; P4 removed it): two to-many relations
+  in one query multiply, and this read model is one flat query — measured on the corpus at 322 forms ×
+  391 slots = 125 902 rows and 15 s for a single entry, while the same data through the two queries
+  above answers in 0.07 s each. The view itself was never the cost (1.5 ms in psql); the page-of-ids
+  subquery sorting the joined columns was.
 - The vocabulary has three sources and is only ever edited in one: `entry/out/values/*.kt` is the
   source, `scripts/generate-form-slots.sh` writes the migration from it (it also prints the diff
   against a corpus slot listing — `SLOT_CORPUS_FILE`, since psql is not on every host), and two

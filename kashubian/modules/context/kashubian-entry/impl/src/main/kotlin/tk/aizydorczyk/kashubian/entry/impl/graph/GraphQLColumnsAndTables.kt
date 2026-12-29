@@ -131,16 +131,6 @@ internal class GraphQLColumnsAndTables {
         fun entryPartOfSpeechSubType() = entryTable().PART_OF_SPEECH_SUB_TYPE.`as`("entry_part_of_speech_sub_type")
         fun entryPartOfSpeech() = entryTable().PART_OF_SPEECH.`as`("entry_part_of_speech")
         fun entryPriority() = entryTable().PRIORITY.`as`("entry_priority")
-        /**
-         * The paradigm as the one JSON value the read model has always answered with — composed from
-         * its rows by `word_forms_json(entry_id)` (`V1_0_9__word_form.sql`; `localized_json()` of
-         * `V1_0_8` is the precedent for composing a JSON value in SQL rather than in the mapper).
-         * Until P4 retires the field, this is what keeps the GraphQL contract unchanged while its
-         * storage stops being a blob: a query pays for the forms an entry has, not for the ~94 %
-         * of the old column that spelled absent forms as empty strings.
-         */
-        fun entryVariation() =
-            field(select(Routines.wordFormsJson(entryTable().ID))).`as`("entry_variation")
         fun entryNormalizedWord() = entryTable().NORMALIZED_WORD.`as`("entry_normalized_word")
         fun entryWord() = entryTable().WORD.`as`("entry_word")
         fun antonymMeaningEntryTable() = Tables.KASHUBIAN_ENTRY.`as`("antonym_meaning_entry")
@@ -180,15 +170,5 @@ internal class GraphQLColumnsAndTables {
          */
         fun wordFormSlot() = wordFormTable().SLOT.`as`("word_form_slot")
         fun wordFormForm() = wordFormTable().FORM.`as`("word_form_form")
-        /**
-         * A slot of the paradigm that describes this entry's part of speech: the vocabulary joined
-         * for one sub type by `applicable_form_slot` (`V1_0_15__applicable_form_slot.sql`). Also
-         * addressed by name — `form_slot` has no id either, by the same decision (D3).
-         */
-        fun applicableFormSlotTable() = Tables.APPLICABLE_FORM_SLOT.`as`("applicable_form_slot")
-        fun formSlotSlot() = applicableFormSlotTable().SLOT.`as`("form_slot_slot")
-        fun formSlotLabelKey() = applicableFormSlotTable().LABEL_KEY.`as`("form_slot_label_key")
-        fun formSlotRenderKind() = applicableFormSlotTable().RENDER_KIND.`as`("form_slot_render_kind")
-        fun formSlotOrdering() = applicableFormSlotTable().ORDERING.`as`("form_slot_ordering")
     }
 }

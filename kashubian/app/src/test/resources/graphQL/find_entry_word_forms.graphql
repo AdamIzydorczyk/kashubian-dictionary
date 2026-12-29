@@ -1,0 +1,9 @@
+{
+    findKashubianEntry(id: 1) {
+        id
+        wordForms {
+            slot
+            form
+        }
+    }
+}

@@ -358,6 +358,28 @@ of an entry pays 3.3 KB of mostly-nothing (F2).
     contract does not change in this plan.
   * Decide before starting: whether a reader's page should keep asking for the whole paradigm in
     one query (it does today) or take only the case/person tables it renders.
+  * *Answered before starting:* a reader's page keeps asking for the whole paradigm — it renders the
+    whole paradigm today, and `wordForms` answers one entry's rows in 0.07 s on the corpus (§4, P4's
+    gate). Nothing in this phase narrows that.
+  * *Correction, the vocabulary is a query of its own, not a field of an entry:* P3's
+    `KashubianEntry.wordFormSlots` is **dropped** and replaced by
+    `Query.findFormSlots(subType: PartOfSpeechSubType): [WordFormSlot]`. The measurement P3 recorded
+    is the reason: joining the vocabulary to entries multiplied 322 forms × 391 slots into 125 902
+    rows and took 15.3 s for one entry. As a root query it is one plain jOOQ select over
+    `applicable_form_slot` (`FormSlotsFinder`), and one client asks it once per part of speech and
+    keeps the answer — measured on the corpus, `findFormSlots(CONJUGATION_III)` answers 391 slots
+    (17 of them groups) in 0.07 s, and the whole vocabulary (1 871 rows, 22 sub types) in 0.06 s.
+    `WordFormSlot` keeps no `(orderBy:)` arguments: its order is the `ordering` column, which is what
+    the vocabulary *is* for, and there is nothing to page through.
+  * Done in the backend: `variation` is gone from `type KashubianEntry`, from
+    `KashubianEntryGraphQL`, from the query relations and from `GraphQLFields`; `V1_0_16` drops
+    `word_forms_json(bigint)` with its last reader. Nothing in the read model composes a paradigm
+    any more — a client that wants a tree nests the rows by their own dotted slot path, and the spec
+    that used to test the SQL composition now proves the rows are enough for that. The REST request
+    shape is unchanged (D8): `entry/out/values/`, the validators and the `variation` field of
+    `KashubianEntryDto`/`KashubianEntryDraft` stay, and the write path still flattens that tree into
+    rows (D4).
+  * Not done yet: the frontend half (`../dictionary-fe`) — see the two bullets above.
 
 ## 4. Gates
 
@@ -365,11 +387,12 @@ Every phase ends with the full gate of the previous plans green and is committed
 `DB_URL=jdbc:postgresql://localhost:5555/kas DB_USER=kas DB_PASSWORD=kas ./gradlew clean build
 bootJar`, `checkContractBoundary` passing, every spec green (44 feature methods in
 `kashubian/app/src/test/groovy` at the time of writing, 50 since P1 added six, 62 since P3 added
-nine) plus everything a phase adds. Any table
+nine, 64 since P4 added two) plus everything a phase adds. Any table
 change goes through `generateJooq`, which needs the dev DB up (see the run-and-test skill).
 
-P1, P2 and P3 have one extra gate, run against a scratch restore of `../db/kas-prod-2026-12-28.dump`
-(35 147 entries, 198 330 form values): the migration's own parity check, and after P2 a count
+P1, P2, P3 and P4 have one extra gate, run against a scratch restore of
+`../db/kas-prod-2026-12-28.dump` (35 147 entries, 198 330 form values): the migration's own parity
+check, and after P2 a count
 confirming every non-headword string in the corpus is reachable. Note the two Postgres versions
 in play — the dump and the dev DB are 14.5, `kas-mig`/the README name 18 — so the migration and
 `word_forms_json` must avoid version-specific syntax and be run on both.
@@ -400,6 +423,35 @@ on 14.5 and on 18.6; the digest over every form row, `5b4adbe391632f0b70799c228f
 compared with this; P3’s claim is same expression, three databases, two Postgres versions.) Through
 the running application, `wordForms` answers exactly the entry’s own rows and `wordFormSlots` its
 sub type’s vocabulary; what that costs when both are asked in one query is recorded in §3, P3.
+
+*Run for P4, on 2026-12-29:* the dump was restored twice again into fresh `kas_prod_move` databases
+(`kas-db` on 14.5, `kas-mig18` on 18.6) and **the built jar did the whole migration on both**, 1.0.5
+→ **1.0.16**: 14.7 s and 23.6 s of application start, `V1_0_10` taking 8.5 s of it and `V1_0_16`
+0 ms. Both end in the state P3 recorded — 233 477 form rows over 461 slots, 533 `form_slot` rows,
+540 slot/paradigm pairs, 1 871 `applicable_form_slot` rows over 22 sub types — with
+`word_forms_json` gone from `pg_proc`, 0 rows failing the slot FK or the applicability check, 0 form
+rows without an entry, and the digest over every form row
+(`md5(string_agg(kashubian_entry_id || '|' || slot || '|' || form || '|' || normalized_form,
+'' order by kashubian_entry_id, slot))` = `09da9bbf43edc2b76d9ca9cff488c88a`) identical on 14.5 and
+on 18.6. P3's D5 digest (`199dbdd9…`) is deliberately **not** re-run: it measured
+`word_forms_json(id)`, which this phase removed. What guarantees the same thing now is a spec —
+writing a paradigm through REST, reading the rows back, and nesting them by their own slot path
+rebuilds exactly the tree (`WordFormsTest`).
+
+The order of those two restores is itself worth recording, because the first attempt was wrong: the
+Gradle `flywayMigrate` task was run on the restores first, and it applied 1.0.11 → 1.0.16 **without**
+`V1_0_10` (it cannot see Java migrations). The application then refused to start —
+`Detected resolved migration not applied to database: 1.0.10` — because the application's Flyway
+validates and does not carry on: the `ignoreMigrationPatterns` that lets the Gradle codegen path
+tolerate that pending migration is configured on the Gradle task only. A restore has to be migrated by
+the application, in order; that is also the deploy path, so testing it is the point.
+
+Through the running application, measured on the corpus at 1.0.16: `findKashubianEntry(id: 114)`
+(“lëdac”, CONJUGATION_III) with `wordForms` answers exactly its 322 rows in **0.07 s** on 14.5 and
+**0.17 s** on 18.6; `findFormSlots(CONJUGATION_III)` answers its 391 slots (17 of them groups) in
+**0.07 s** / **0.40 s**; `findFormSlots` with no argument answers all 1 871 rows in **0.06 s** /
+**0.07 s**. P3 measured 15.3 s for that same entry when the vocabulary was a field of it — the
+multiplication is gone because the vocabulary is no longer joined to entries (§3, P4's correction).
 
 One thing that gate taught, worth repeating for P2: editing the *comment* of a migration that a
 database has already applied changes its checksum, and `flywayMigrate` (the codegen path) then

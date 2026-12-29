@@ -37,11 +37,9 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
         val antonyms = mutableMapOf<Long, AntonymGraphQL>()
         val simplifiedEntries = mutableMapOf<Long, KashubianEntrySimplifiedGraphQL>()
         val simplifiedMeanings = mutableMapOf<Long, MeaningSimplifiedGraphQL>()
-        // a form of an entry and a slot of a paradigm are both addressed by their slot, not by an id,
-        // so these two are keyed by that name - together with the entry it is a form of, since a slot
-        // only names a form within one entry
+        // a form of an entry has no id to be recognised by: it is addressed by the slot it fills, and
+        // that name means nothing without the entry it is a form of (`word_form`'s primary key)
         val wordForms = mutableMapOf<String, WordFormGraphQL>()
-        val wordFormSlots = mutableMapOf<String, WordFormSlotGraphQL>()
 
         for (record in results) {
             mapEntries(record, entries)
@@ -50,7 +48,6 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
             mapBase(record, simplifiedEntries, entries)
             mapSoundFile(record, soundFiles, entries)
             mapWordForms(record, wordForms, entries)
-            mapWordFormSlots(record, wordFormSlots, entries)
             mapMeanings(record, meanings, entries)
             mapTranslation(record, translations, meanings)
             mapHyperonym(record, simplifiedMeanings, meanings)
@@ -358,8 +355,6 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                                     String::class.java),
                             bases = record.fetchValueOrNull("entry_bases",
                                     ArrayNode::class.java) ?: jacksonObjectMapper().createArrayNode(),
-                            variation = record.fetchValueOrNull("entry_variation",
-                                    JsonNode::class.java) ?: jacksonObjectMapper().createObjectNode(),
                             derivatives = record.fetchValueOrNull("entry_derivatives",
                                     ArrayNode::class.java) ?: jacksonObjectMapper().createArrayNode(),
                             meaningsCount = record.fetchValueOrNull("meanings_count",
@@ -515,31 +510,6 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 },
                 // a form is the pair (entry, slot): that is the primary key of `word_form`, and the
                 // only thing that makes its text this entry's text
-                { ownerId, slot -> "$ownerId.$slot" })
-    }
-
-    private fun mapWordFormSlots(record: Record,
-        wordFormSlots: MutableMap<String, WordFormSlotGraphQL>,
-        entries: MutableMap<Long, KashubianEntryGraphQL>) {
-        record.mapAndAssignByNaturalKey(
-                "form_slot_slot",
-                wordFormSlots,
-                { slot ->
-                    WordFormSlotGraphQL(
-                            slot = slot,
-                            labelKey = record.fetchValueOrNull("form_slot_label_key", String::class.java),
-                            renderKind = record.fetchValueOrNull("form_slot_render_kind", String::class.java),
-                            // `ordering` is a smallint: the vocabulary of a paradigm is a few hundred rows
-                            ordering = record.fetchValueOrNull("form_slot_ordering", Short::class.java)?.toInt())
-                },
-                "entry_id",
-                entries,
-                { entry, wordFormSlot ->
-                    entry.wordFormSlots.add(wordFormSlot)
-                },
-                // and a slot of a paradigm likewise: what a slot is called is the same everywhere, but
-                // where it stands belongs to the pair (`form_slot_paradigm`), which is this entry's
-                // part of speech that chooses
                 { ownerId, slot -> "$ownerId.$slot" })
     }
 

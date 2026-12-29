@@ -6,7 +6,10 @@
             id(orderBy: ASC)
             word
             normalizedWord
-            variation
+            wordForms {
+                slot
+                form
+            }
             priority
             note {
                 polish

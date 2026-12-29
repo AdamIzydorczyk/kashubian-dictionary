@@ -3,6 +3,7 @@ package tk.aizydorczyk.kashubian.crud.domain
 import org.junit.runner.RunWith
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.test.web.servlet.ResultActions
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.jdbc.SqlGroup
@@ -59,20 +60,9 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.soundFile').value(null))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.others').isArray())
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.others').isEmpty())
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.dative').value("dative"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.genitive').value("genitive"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.locative').value("locative"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.vocative').value("vocative"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.accusative').value("accusative"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.nominative').value("nominative"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.dativePlural').value("dativePlural"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.instrumental').value("instrumental"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.genitivePlural').value("genitivePlural"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.locativePlural').value("locativePlural"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.vocativePlural').value("vocativePlural"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.accusativePlural').value("accusativePlural"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.nominativePlural').value("nominativePlural"))
-        findResult.andExpect(jsonPath('$.data.findKashubianEntry.variation.nounVariation.instrumentalPlural').value("instrumentalPlural"))
+        // the paradigm the entry was written with, as the read model answers it since P4: one form
+        // per row, each found by the slot that means it
+        caseFormsAreAnsweredByTheirSlots(findResult, '$.data.findKashubianEntry')
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].id').value(1))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].origin').value("origin_1"))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].definition.polish').value("definition_1"))
@@ -187,20 +177,8 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].others[0].other.id').value(1))
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].others[0].other.word').value("test"))
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].others[0].note.polish').value("other_note_1"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.dative').value("dative"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.genitive').value("genitive"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.locative').value("locative"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.vocative').value("vocative"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.accusative').value("accusative"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.nominative').value("nominative"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.dativePlural').value("dativePlural"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.instrumental').value("instrumental"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.genitivePlural').value("genitivePlural"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.locativePlural').value("locativePlural"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.vocativePlural').value("vocativePlural"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.accusativePlural').value("accusativePlural"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.nominativePlural').value("nominativePlural"))
-        findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].variation.nounVariation.instrumentalPlural').value("instrumentalPlural"))
+        // and the same for the entry of the second test: its forms are answered by their slots
+        caseFormsAreAnsweredByTheirSlots(findResult, '$.data.findAllKashubianEntries.select[1]')
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].meanings[0].id').value(3))
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].meanings[0].origin').value("origin_1"))
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].meanings[0].definition.polish').value("definition_1"))
@@ -290,5 +268,25 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].meanings[1].kashubianEntry.id').value(2))
         findResult.andExpect(jsonPath('$.data.findAllKashubianEntries.select[1].meanings[1].kashubianEntry.word').value("ąčéëłńó ?ôœǫřšž!"))
     }
+
+    /**
+     * Every case form the entry fixtures carry - each one spelled as its own case name - asserted
+     * where the read model answers it. A form is addressed by the slot that means it: there is no
+     * composed `variation` object to walk since P4 retired it (VARIATION_PLAN.md D7).
+     */
+    private static void caseFormsAreAnsweredByTheirSlots(ResultActions findResult, String entryInJson) {
+        for (grammaticalCase in NOUN_CASE_FORMS) {
+            findResult.andExpect(jsonPath(
+                    "${entryInJson}.wordForms[?(@.slot == 'nounVariation.$grammaticalCase')].form")
+                    .value([grammaticalCase]))
+        }
+    }
+
+    /** The case slots the noun paradigm of these fixtures fills, in the order the fixture spells them. */
+    private static final List<String> NOUN_CASE_FORMS = [
+            'dative'      , 'genitive', 'locative', 'vocative', 'accusative', 'nominative',
+            'dativePlural', 'instrumental', 'genitivePlural', 'locativePlural', 'vocativePlural',
+            'accusativePlural', 'nominativePlural', 'instrumentalPlural',
+    ]
 
 }

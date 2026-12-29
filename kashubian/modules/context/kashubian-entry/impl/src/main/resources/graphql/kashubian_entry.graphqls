@@ -6,6 +6,11 @@ type Query {
     findAllKashubianEntries(page: Page, where: KashubianEntryCriteriaExpression): KashubianEntriesPaged
     findMeaning(id:Int): Meaning
     findAllMeanings(page: Page, where: MeaningsCriteriaExpression): MeaningsPaged
+    # the inflection vocabulary: which forms a part of speech has, what each of them is called and
+    # in what order a form asks for them. Fixed data addressed by its own name (D3), the same for
+    # every entry of that part of speech - which is why it is asked here once and kept, not asked
+    # per entry. Without `subType`, the whole vocabulary (1 871 rows over all 22 sub types).
+    findFormSlots(subType: PartOfSpeechSubType): [WordFormSlot]
 }
 
 #-------------------------------------
@@ -184,9 +189,6 @@ type KashubianEntry {
     id(orderBy: OrderBy): Int
     word(orderBy: OrderBy): String
     normalizedWord(orderBy: OrderBy): String
-    # the paradigm of this entry, composed from its `word_form` rows: the same JSON as before, and
-    # retired in P4 in favour of the typed form-slot relations (VARIATION_PLAN.md D7)
-    variation: JSON
     priority(orderBy: OrderBy): Boolean
     note: LocalizedText
     partOfSpeech(orderBy: OrderBy): PartOfSpeechType
@@ -196,13 +198,11 @@ type KashubianEntry {
     bases: JSON
     derivatives: JSON
     soundFile: SoundFile
-    # every form this entry holds, one row per slot of its paradigm: the same data the `variation`
-    # JSON answers with, but addressable (VARIATION_PLAN.md P3); the entry's own word is among them
-    # as the `word` slot (D6)
+    # every form this entry holds, one row per slot of its paradigm: addressable by the slot that
+    # means it, and the entry's own word is among them as the `word` slot (VARIATION_PLAN.md D6).
+    # What the slots *are* - their labels and order - is not here: it belongs to the part of speech,
+    # not to the entry, and asking for both at once multiplies them (see findFormSlots)
     wordForms: [WordForm]
-    # the slots of the paradigm that describes this entry's part of speech, with the keys their
-    # labels are built from and the order the paradigm is asked in: what a form of an entry is
-    wordFormSlots: [WordFormSlot]
     others: [Other]
     meanings: [Meaning]
 }
@@ -214,15 +214,18 @@ type WordForm {
     form(orderBy: OrderBy): String
 }
 
-# One slot of a paradigm: what a form is, as opposed to the text of one (`WordForm`). `labelKey`
+# One slot of a paradigm: what a form *is*, as opposed to the text of one (`WordForm`). `labelKey`
 # is the chain of i18n keys the client joins into the label of this form ('CASE_GENITIVE.
 # NUMBER_PLURAL'), empty when the form needs none; `renderKind` says whether the slot holds a value
-# or groups others; `ordering` is its place among the slots it stands with.
+# ('text'), a value from a closed set ('choice') or groups others ('section'); `ordering` is its
+# place among the slots it stands with. Generated from the model classes and kept equal to them by
+# two specs (VARIATION_PLAN.md D3, F8) — a client renders a paradigm from these rows instead of
+# keeping a third copy of the field tables.
 type WordFormSlot {
-    slot(orderBy: OrderBy): String
-    labelKey(orderBy: OrderBy): String
-    renderKind(orderBy: OrderBy): String
-    ordering(orderBy: OrderBy): Int
+    slot: String
+    labelKey: String
+    renderKind: String
+    ordering: Int
 }
 
 type KashubianEntrySimplified {
