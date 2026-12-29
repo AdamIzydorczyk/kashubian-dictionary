@@ -1,9 +1,25 @@
 -- The entry every "all fields" read is checked against: two meanings, each with an example,
 -- an idiom, a proverb and a quote. Its notes and definitions — no longer columns of those rows —
--- are `localized_text` rows, one per language, addressed by the row that owns them.
-INSERT INTO public.kashubian_entry (id, priority, part_of_speech, part_of_speech_sub_type, word, normalized_word, variation, base_id)
-VALUES (nextval('kashubian_entry_id_sequence'), true, 'NOUN', 'NEUTER', 'test', 'test',
-        '{"nounVariation": {"nominative": "nominative","nominativePlural": "nominativePlural","genitive": "genitive","genitivePlural": "genitivePlural","dative": "dative","dativePlural": "dativePlural","accusative": "accusative","accusativePlural": "accusativePlural","instrumental": "instrumental","instrumentalPlural": "instrumentalPlural","locative": "locative","locativePlural": "locativePlural","vocative": "vocative","vocativePlural": "vocativePlural"}}', NULL);
+-- are `localized_text` rows, one per language, addressed by the row that owns them. Its paradigm
+-- is a `word_form` row per slot: the read model composes exactly the JSON it used to read out of
+-- one column, so the "all fields" expectations for `variation` are unchanged by that.
+INSERT INTO public.kashubian_entry (id, priority, part_of_speech, part_of_speech_sub_type, word, normalized_word, base_id)
+VALUES (nextval('kashubian_entry_id_sequence'), true, 'NOUN', 'NEUTER', 'test', 'test', NULL);
+INSERT INTO public.word_form (kashubian_entry_id, slot, form, normalized_form)
+VALUES (1, 'nounVariation.nominative', 'nominative', 'nominative'),
+       (1, 'nounVariation.nominativePlural', 'nominativePlural', 'nominativeplural'),
+       (1, 'nounVariation.genitive', 'genitive', 'genitive'),
+       (1, 'nounVariation.genitivePlural', 'genitivePlural', 'genitiveplural'),
+       (1, 'nounVariation.dative', 'dative', 'dative'),
+       (1, 'nounVariation.dativePlural', 'dativePlural', 'dativeplural'),
+       (1, 'nounVariation.accusative', 'accusative', 'accusative'),
+       (1, 'nounVariation.accusativePlural', 'accusativePlural', 'accusativeplural'),
+       (1, 'nounVariation.instrumental', 'instrumental', 'instrumental'),
+       (1, 'nounVariation.instrumentalPlural', 'instrumentalPlural', 'instrumentalplural'),
+       (1, 'nounVariation.locative', 'locative', 'locative'),
+       (1, 'nounVariation.locativePlural', 'locativePlural', 'locativeplural'),
+       (1, 'nounVariation.vocative', 'vocative', 'vocative'),
+       (1, 'nounVariation.vocativePlural', 'vocativePlural', 'vocativeplural');
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'kashubian_entry', 1, 'note', 'pl', 'test');
 

@@ -30,6 +30,11 @@ dependencies {
     implementation(libs.spring.boot.starter.jooq)
     implementation(libs.jackson.module.kotlin)
 
+    // compileOnly: only the base class of the one Java migration (`V1_0_10__Backfill_word_forms`)
+    // is needed here; the Flyway engine itself runs in the application (spring-boot-starter-flyway)
+    // and in the `flywayMigrate` task (the buildscript classpath above), never in this jar
+    compileOnly(libs.flyway.core)
+
     // api: this module provides the beans behind those interfaces, and the wiring of the
     // application hands them out as the `persistence.out` types
     api(project(":kashubian:modules:persistence:out"))

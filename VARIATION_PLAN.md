@@ -1,0 +1,333 @@
+# Plan: word forms as rows — replace the `variation` jsonb with `word_form` and a slot vocabulary
+
+> **Status: P1 done (2026-12-29); P2 not started.** The direction (relational `word_form`, the
+> slot vocabulary as a table, this document as the work order) and decisions D1–D8 were agreed with
+> the owner on 2026-12-29. The numbers in §0 are measured, not estimated, and how they were
+> measured is in §5. Where P1 found a number or an assumption in this document wrong, the text was
+> corrected in place and marked *Correction* rather than rewritten.
+
+The inflection paradigm of an entry is one `jsonb` column (`V1_0_0__initdb.sql:10 variation
+jsonb`), written whole by the store (`KashubianEntryStoreImpl.kt:201,210`), read whole by the
+read model (`GraphQLColumnsAndTables.kt:134 entryVariation()`, `kashubian_entry.graphqls:173
+variation: JSON`), shaped only by a hand-written validator
+(`entry/out/validators/CorrectVariationJsonFormatByPartOfSpeechSubType.kt`) and mirrored twice
+more in the frontend. This plan moves that data into rows and makes its vocabulary data too.
+It deliberately moves **no contract** on the way: the REST DTO, the v3 event payloads, the seed
+file, `ReplayEntryLog` and the GraphQL `variation` field keep their exact shapes until P4,
+where the JSON field is retired on purpose. The one exception is the `variation` *criterion*
+(a GraphQL input field with no consumer), which goes in P1 — recorded as D7.
+
+The reason is not purity. §0 measured it: the paradigm is a fixed sparse grid with a closed
+vocabulary (510 slots, depth ≤ 2, ~94 % of the stored values are empty strings), and it holds
+104 538 spellings that the dictionary cannot look up.
+
+## 0. What the data actually is (measured on `../db/kas-prod-2026-12-28.dump`)
+
+| measured | value |
+|---|---|
+| entries / entries carrying a variation | 35 147 / 34 691 |
+| non-empty form values inside those blobs | 198 330 (≈ 5.7 per entry) |
+| **distinct strings that are not the entry's own headword** | **104 538** |
+| average `variation` value | 3.3 KB of text (max 16.7 KB); `kashubian_entry` totals 35 MB |
+| leaf values that are empty strings | 3 397 100 of 3 595 430 (≈ 94 %) — a blob writes out every table of its model in full; there is not a single JSON `null` in the corpus |
+| slot paths declared by `entry/out/values/*.kt` | 510 (noun 14, verb 373, adjective 39, numeral 39, adjective pronoun 35, noun pronoun 14, adverb 3) |
+| slot paths holding data in production | 460 — **all 460 inside the declared 510**, depth ≤ 2, 37 top-level keys |
+
+Per part-of-speech sub type: nouns 131 434 values over 14 slots (the whole case table),
+inflective adjectives 57 314 over 39, verbs 8 693, the rest in the hundreds. The declared set
+is never exceeded, so **the move loses nothing** — which is also what makes rows safe: the
+vocabulary is closed, and nothing document-shaped is lost by naming the slots.
+
+Two consequences drive the phases: the paradigm cannot be queried at all (F1), and every read
+of an entry pays 3.3 KB of mostly-nothing (F2).
+
+## 1. Findings
+
+| # | Finding | Fixed in |
+|---|---|---|
+| F1 | An inflected form is not a lookup key. The search path is `normalizedWord BY_NORMALIZED` only (`../dictionary-fe/src/app/modules/entry/graphql.service.ts:118`); the 104 538 non-headword spellings live inside blobs | P2 |
+| F2 | `entryVariation()` selects the whole blob into every page and every detail read: 3.3 KB per entry, of which ~94 % is empty-string placeholders for forms that do not exist | P1 |
+| F3 | The slot vocabulary is written three times and checked nowhere: `entry/out/values/*.kt` (510 paths), `../dictionary-fe/src/app/modules/entry/admin/variation.models.ts` (359 lines of field tables + `kindForSubType`), `entry-page.ts` `CASE_KEYS`/`PERSON_KEYS` plus the `CASE_*`/`PERSON_*` keys of five i18n dicts | P3, P4 |
+| F4 | The database has no idea what a paradigm is: no constraint separates a case table from a typo, and the only query surface (`variation: JsonCriteria` → `BY_JSON` containment, `AllFinderBase.jsonContains`) has no consumer — `BY_JSON` appears nowhere in `../dictionary-fe/src` | P1, P3 |
+| F5 | One case form means rewriting and re-recording the whole paradigm. Kept: the aggregate is the unit of the event contract (D8); per-form events would be a v4 payload contract and are out of scope | recorded, not fixed |
+| F6 | `AllFinderBase.countEntriesIfPaginationFieldsExists` counts **rows**, while the page of ids is taken with `selectDistinct` (`AllFinderBase.kt:96-131`). A criterion joining a child table already miscounts today; a join on `word_form` would count an entry once per matching form | P2 |
+| F7 | `GET /custom-query/variation-example/{partOfSpeechSubType}` (`CustomQueryController.kt:22`, `ExampleVariationsGenerator`) answers a *fake* EasyRandom paradigm, and its real purpose is "tell the client a shape it cannot see". No consumer: `variation-example` appears nowhere in `../dictionary-fe/src` | P3 |
+| F8 | The `values/` classes, the validator's sub type → class map and the frontend's field table can drift apart silently | P3 (parity specs) |
+| F9 | `normalized*` columns are derived in Kotlin (`shared/Extensions.kt normalize()`, applied by `entry/impl/mapping/DraftNormalization.kt`). A SQL backfill of a normalized column would be a second implementation of that one rule | P1 (D4) |
+| F10 | A `BY_NORMALIZED` search is a sequential scan today, index unused: under the database's `en_US.utf8` collation a plain btree cannot serve `LIKE 'x%'` — measured on the dump, `explain select id from kashubian_entry where normalized_word like 'wod%'` → `Seq Scan`, and with an index on `(normalized_word text_pattern_ops)` the same statement becomes an `Index Scan`. At 35 k entries it is survivable; over ~233 k form rows (P2) it is not | P2 |
+
+## 2. Decisions
+
+* **D1 — rows, not jsonb, not a projection alongside it.** One row per (entry, slot, form).
+  Rejected: keeping the blob and adding a derived form index (two representations of one fact —
+  the thing `V1_0_8__localized_text.sql` refused for texts: "one place for this text, not two");
+  one wide table per part of speech (≈ 500 slots spread over eight shapes, a DDL change for
+  every paradigm-shape change); paradigm templates by inflection class (needs an inflection
+  engine and a published source per class — the seed data policy says nothing invented. Reachable
+  later *on top of* rows, not instead of them).
+* **D2 — the store keeps receiving the paradigm as one `ObjectNode`.** `KashubianEntryDraft.variation`
+  and `KashubianEntryDto.variation` do not change; the store flattens the tree generically
+  (dotted slot paths) and composes it back. A typed model at the store edge would need an edge
+  from `:persistence:impl` to `:kashubian-entry:out` — `checkContractBoundary` would rightly
+  refuse it, and the flattening needs no dictionary knowledge anyway.
+* **D3 — the vocabulary becomes data**: `inflection_paradigm` (noun, verb, adjective, numeral,
+  noun pronoun, adjective pronoun, adverb, plus `lemma` for the headword row of D6),
+  `paradigm_sub_type` (the table the validator's `when` implements), `form_slot` (slot path,
+  paradigm, `label_key`, render kind, order).
+  Seeded by a generated migration in P3 from the model classes, with two parity specs (F8):
+  reflection over `values/` ≡ `form_slot`, and the validator's map ≡ `paradigm_sub_type`.
+  None of the three carries a surrogate id: `form_slot` is keyed by its `slot`,
+  `inflection_paradigm` by its name, `paradigm_sub_type` by (paradigm, sub type) — a deviation
+  from the id-plus-sequence habit of this schema, deliberate: this is fixed data addressed by
+  name, and nothing in the code should be able to point at a stale id.
+* **D4 — normalization for the backfill runs in Kotlin.** The Flyway Java migration of P1
+  (`V1_0_10__backfill_word_forms`, in `:persistence:impl`, which already depends on
+  `:modules:shared`) writes rows with `shared.normalize()` — one implementation of the rule.
+  Rejected: a SQL twin with `translate()`/`unaccent()` (a second rule to keep in sync, F9). The
+  *criteria* keep normalizing the search term in Kotlin as they do today
+  (`AllFinderBase.prepareCondition`, `.BY_NORMALIZED`), so no SQL normalize is needed at all.
+* **D5 — read model in P1 composes the identical JSON from rows** in SQL
+  (`word_forms_json(entry_id)`, selected under the existing `entry_variation` alias —
+  `localized_json()` in `V1_0_8` is the precedent), so `KashubianEntryQueryRelations`,
+  `KashubianEntryGraphQLMapper:352` and the two `find_*_all_fields.graphql` fixtures stay as
+  they are. The trap to avoid in that function: several rows share one parent key
+  (`nounVariation.…`), so the parent objects must be built by grouping first and only then
+  merged with the top-level scalars — a plain `jsonb_object_agg(split_part(…))` overwrites.
+* **D6 — the headword is also a form row** (`slot = 'word'`): `kashubian_entry.word` /
+  `normalized_word` stay the source of the headword, and the store writes the matching row from
+  the same draft. "Find the Kashubian word a reader typed" then becomes one indexed predicate
+  over ~233 k rows instead of an OR the criteria machinery does not have (criteria are AND-only,
+  `AllFinderBase.prepareWheresWithJoins`). Rejected: the frontend running two searches and
+  merging pages; a `/custom-query/find-by-form` endpoint; adding an OR operator to the shared
+  criteria machinery.
+* **D7 — GraphQL keeps `variation: JSON` through P3** (composed from rows) and drops it in P4,
+  when the frontend is switched to the typed relations. The *criterion* `variation: JsonCriteria`
+  goes in P1: no consumer (F4), and `bases`/`derivatives` `JsonCriteria` — the jsonb hierarchy
+  columns built by `find_bases`/`find_derivatives` — are a different thing and stay.
+* **D8 — the event contract stays v3.** Payloads carry the paradigm object as they do now; only
+  its storage changes. `ReplayEntryLog`, `SeedKashubianEntries` and `kashubian-words.json` are
+  untouched by every phase.
+
+## 3. Phases
+
+* **P1 — the data moves, nothing else does.** *(done; two corrections to this text, marked below,
+  were learned from the corpus itself)*
+  * `V1_0_9__word_form.sql`:
+    ```sql
+    create table public.word_form (
+        kashubian_entry_id bigint not null,
+        slot varchar(128) not null,           -- 'nounVariation.genitivePlural', 'infinitive', …
+        form text not null,
+        normalized_form text,                 -- not null once the backfill has run (D4)
+        constraint pk_word_form primary key (kashubian_entry_id, slot),
+        constraint fk_word_form_kashubian_entry foreign key (kashubian_entry_id)
+            references public.kashubian_entry(id) on delete cascade on update restrict
+    );
+    ```
+    *Correction, measured on the dump:* the plan said `varchar(64)`. The longest slot path the
+    corpus holds is 70 characters (`passiveAdjectiveParticipleVariationsSecond.
+    instrumentalPluralMasculine`), and 460 distinct paths exist, so the column is `varchar(128)`
+    with headroom only for vocabulary the model classes add in P3. `V1_0_9` also defines
+    `public.word_forms_json(bigint)`, the SQL side of D5.
+    A real foreign key with `on delete cascade` — the `(owner_table, owner_id)` + nine-trigger
+    shape of `localized_text` is only needed there because that owner is polymorphic. `slot` is
+    unconstrained in this phase on purpose: the vocabulary arrives in P3, and the `alter table
+    add constraint` there is the moment the corpus proves the generated vocabulary complete.
+  * `V1_0_10__backfill_word_forms` (a Flyway Java migration — a Kotlin class
+    `V1_0_10__Backfill_word_forms` extending `BaseJavaMigration`, in
+    `:persistence:impl/src/main/kotlin/…`; that module needs `flyway-core` as a compile-only
+    dependency to see the base class): for every entry, flatten `variation` (generic dotted
+    walk, keeping only non-empty strings — the corpus spells absent forms as `""`, never as
+    `null`), normalize with `shared.normalize()`, insert; then, **in the same migration**,
+    `set not null` on `normalized_form`, `create index word_form_normalized_form_index on
+    word_form (normalized_form text_pattern_ops)` (F10 — the operator class is not decoration,
+    see P2), and `alter table kashubian_entry drop column variation`. Before the drop it
+    verifies itself and aborts the deploy rather than half-moving the schema (the loud-failure
+    rule of the event plan): the inserted row count must equal the number of non-empty leaf
+    values counted before the move (198 330 on the production corpus), every slot must be a
+    dotted path of identifiers that fits the column (the vocabulary does not exist yet in this
+    phase — P3's foreign key is what proves it complete), no (entry, slot) may repeat, and
+    `word_forms_json(id) = variation::jsonb` must hold for all 34 691 entries.
+    *Correction, measured on the dump:* that last equality cannot hold. 94 % of the blob's leaves
+    are `""` (§0/F2), and those are not rows, so the composition is the blob **with its empty
+    strings removed** — which is the tree the read model already answers with, because
+    `ObjectNode.put(field, "")` … is exactly what the old column returned as `""`. What the
+    migration therefore checks is the identity that matters: `word_forms_json(id)` must equal the
+    tree the Kotlin flattener just moved, for every entry (`left join` over a temp table of those
+    expected trees, `is distinct from`, zero allowed), and the row count must equal the §5 SQL walk
+    of non-empty leaf values. On `kas-prod-2026-12-28.dump` that is 198 330 rows over 19 742
+    entries — the other 14 949 blobs hold nothing but empty strings — 460 distinct slots, longest
+    slot 70 characters, longest form 80, 315 rows whose normalized text is empty (`-` and `- ` are
+    real forms), 5.5 s for the whole migration.
+    *Correction, discovered in the build:* the Flyway Gradle plugin 13.15.0 has no
+    `javaMigrations`/`classpath` property, so `flywayMigrate` (the codegen path) cannot load a Java
+    migration at all. The recorded fallback applies with one adjustment: the migration stays one
+    unit, and it becomes a **Spring bean** (`@Component`, `:persistence:impl`), because Boot's
+    `FlywayAutoConfiguration` collects `ObjectProvider<JavaMigration>` beans — so the application
+    runs the move at startup, before the store or any read touches the schema, and it is ordered
+    above `V1_0_9` so the column can never be dropped before its rows exist.
+    If the module layout makes a Java migration awkward, the recorded fallback is a one-off
+    backfill run by the application once at startup before the drop lands in a following
+    migration — same rule applied in Kotlin, same loudness, two migrations instead of one.
+  * Rollback stance, stated once: no down migration; `../db/kas-prod-*.dump` is the recovery
+    point, as with the `localized_text` move.
+  * Store: `setEntryFields` no longer touches `VARIATION`; a `writeWordForms(entryId, variation)`
+    sits beside `writeLocalizedText` (delete the entry's rows, insert the non-empty leaves —
+    forms are keyed by slot, so there is nothing to reconcile positionally). Nothing is added to
+    `moveIdSequencesPastStoredIds`: `word_form` takes no id from a sequence — its primary key is
+    the composite above.
+  * Read: `entryVariation()` becomes the `word_forms_json(…)` scalar (D5). The *criterion* goes:
+    `variation: JsonCriteria` out of `KashubianEntryCriteriaExpression` in
+    `kashubian_entry.graphqls`, `variation` out of the criteria class
+    `entry/out/graph/criteria/KashubianEntryCriteriaExpression.kt`, and with it the
+    `CRITERIA_FIELDS` entry at `KashubianEntryQueryRelations.kt:357` — that entry is what makes
+    the criterion resolvable at all, since `CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN` (:520) only
+    expands every registered path over the operator suffixes. `bases`/`derivatives` keep their
+    `.BY_JSON`.
+  * Specs: every existing spec passes untouched — the GraphQL `variation` responses being
+    byte-identical *is* the test (F2's payload drop is visible in the logged SQL, not in the
+    contract). New: write a paradigm → read it back equal; a v3 `CREATE_ENTRY` replay produces
+    rows; deleting an entry deletes its rows; `word_forms_json` merges parents correctly
+    (two case tables under one parent, plus top-level scalars).
+* **P2 — the lookup a dictionary needs (F1, F6).**
+  * The store writes the lemma row too (`slot = 'word'`, D6) on create and update.
+  * Criteria: `WordFormsCriteriaExpression { normalizedForm: NormalizedCriteria }` on
+    `KashubianEntryCriteriaExpression`, with the join relations in
+    `entry/impl/graph/KashubianEntryQueryRelations.kt` — `TranslationCriteriaExpression` is the
+    shape to copy.
+  * Fix `countEntriesIfPaginationFieldsExists` to count distinct ids whenever a criterion joined
+    a child table (F6), with a spec pinning `total` for a criterion matching two child rows.
+  * Make the lookup actually use an index (F10): the form index is created with
+    `text_pattern_ops` (done in P1's migration), and `V1_0_11__form_search_index.sql` replaces
+    `kashubian_entry_normalized_word_index` with a `text_pattern_ops` one — measured on the dump,
+    that search is a `Seq Scan` today and an `Index Scan` with the operator class. Gate: `explain`
+    of both searches shows an index scan. The reason belongs in the migration comment: `LIKE
+    '…%'` cannot use a plain btree under the database's `en_US.utf8` collation.
+  * Frontend: `searchWhere('kas', term)` in `graphql.service.ts` uses the form criterion; the
+    suggestion queries keep their shape (they return the matched entry's `word`).
+  * Acceptance on the restored dump: entries reachable by an inflected form go from 0 to the
+    corpus number, and a probe for a real inflected form (e.g. a genitive plural in the corpus)
+    returns its lemma.
+* **P3 — the vocabulary becomes data, backend only (F3-partial, F4, F7, F8).**
+  * `scripts/generate-form-slots.sh` (the `scripts/generate-mock-sounds.sh` precedent) walks
+    `entry/out/values/*.kt` and writes `V1_0_12__inflection_vocabulary.sql`: `inflection_paradigm`,
+    `paradigm_sub_type`, the 510 `form_slot` rows of those classes (each with a `label_key` taken
+    from the frontend's existing i18n keys — see D3 — a render kind and an order), plus the lemma
+    row below, then `alter table word_form add
+    constraint fk_word_form_slot foreign key (slot) references form_slot (slot)`.
+  * The extra row is the headword: a `lemma` paradigm carrying slot `word` and applicable to
+    every sub type, so the foreign key and the applicability trigger below hold for the lemma row
+    P2 introduced (D6) as well. Its `label_key` is empty — the entry's word is the label.
+  * A deferred constraint trigger rejects a form row whose slot's paradigm is not applicable to
+    its entry's sub type, through `paradigm_sub_type` — the invariant the jsonb column could
+    never state (F4). Deferred for the usual reason here: the store writes rows one by one
+    inside one transaction.
+  * A stricter applicability per conjugation is explicitly **not** claimed: the corpus shows
+    `CONJUGATION_III` entries using 321 slots where `CONJUGATION_II` entries use 29, which is a
+    fact about the sources, not a rule to invent (data policy). Applicability is seeded from the
+    model classes; narrowing it needs a published source.
+  * *Measured while P1 moved the data, because it decides whether P3's foreign key can work at
+    all:* the seven `values/` classes declare **510 distinct** slot paths (517 counting the paths
+    the seven classes repeat — the plan's 510 is the distinct count and is right), at depth ≤ 2 and
+    at most 70 characters, which is the same 70 the corpus holds and is what sizes `slot`. All 460
+    slots the corpus uses are among those 510, so `fk_word_form_slot` rejects nothing that already
+    exists; 50 declared slots are used by no entry, all of them under
+    `prePastSecondVariations` (21), `futureComplexVariationsSecond` (21),
+    `prePastFirstVariations` (6), `prePastImpersonal` and one imperative-person form. The generator
+    should print those two counts and the diff: a vocabulary that is not a superset of the corpus
+    is a bug in the generator, not in the data.
+  * GraphQL: `KashubianEntry.wordFormSlots` (ordered, for that entry's sub type) and
+    `KashubianEntry.wordForms` (the stored values) as typed relations; delete
+    `VariationBySubtypeFinder`, `ExampleVariationsGenerator` and the `variation-example` mapping
+    of `CustomQueryController` (F7 — no consumer). `variation: JSON` stays (D7).
+  * Specs: the two parity specs (F8); an inapplicable slot is rejected; an unknown slot is
+    rejected by the FK.
+* **P4 — one vocabulary, the JSON field retires (touches `../dictionary-fe`).**
+  * The admin editor builds its form from `wordFormSlots` and the reader's tables from
+    `wordForms` + `label_key` → its own i18n text. `variation.models.ts`, `kindForSubType`,
+    `CASE_KEYS`/`PERSON_KEYS` and the `variation-form.ts` path/section table go away; the i18n
+    dicts keep only the words.
+  * Backend: drop `variation: JSON` from `type KashubianEntry` and from
+    `KashubianEntryGraphQL`/the query relations; `word_forms_json` goes with its last reader.
+    `entry/out/values/` and the validator stay — they are the REST request shape, and the request
+    contract does not change in this plan.
+  * Decide before starting: whether a reader's page should keep asking for the whole paradigm in
+    one query (it does today) or take only the case/person tables it renders.
+
+## 4. Gates
+
+Every phase ends with the full gate of the previous plans green and is committed:
+`DB_URL=jdbc:postgresql://localhost:5555/kas DB_USER=kas DB_PASSWORD=kas ./gradlew clean build
+bootJar`, `checkContractBoundary` passing, every spec green (44 feature methods in
+`kashubian/app/src/test/groovy` at the time of writing, 50 since P1 added six) plus everything a
+phase adds. Any table
+change goes through `generateJooq`, which needs the dev DB up (see the run-and-test skill).
+
+P1 and P2 have one extra gate, run against a scratch restore of `../db/kas-prod-2026-12-28.dump`
+(35 147 entries, 198 330 form values): the migration's own parity check, and after P2 a count
+confirming every non-headword string in the corpus is reachable. Note the two Postgres versions
+in play — the dump and the dev DB are 14.5, `kas-mig`/the README name 18 — so the migration and
+`word_forms_json` must avoid version-specific syntax and be run on both.
+
+*Run for P1, on 2026-12-29:* the dump was restored twice, into `postgres:14.5` and into
+`postgres:18.6-alpine`, and the built jar migrated both (5.5 s and 6.2 s, `V1_0_9` then
+`V1_0_10`). Afterwards both databases hold 198 330 rows over 19 742 entries with 460 distinct
+slots, `kashubian_entry.variation` is gone, `normalized_form` is `not null`, both indexes exist,
+`word_forms_json(id)` is `{}` for exactly the entries with no rows and never for the others,
+`like 'wod%'` on `normalized_form` is an `Index Scan` on `word_form_normalized_form_index` — and
+an md5 over `(entry, slot, form, normalized_form)` ordered by key, and an md5 over
+`(id, word_forms_json(id))`, are **identical on 14.5 and on 18.6**. The scratch databases are
+`kas_prod_move` (14.5) and the `kas-mig18` container (18.6); the dev `kas` database is left at the
+migrated schema, since `generateJooq` needs it.
+
+One thing that gate taught, worth repeating for P2: editing the *comment* of a migration that a
+database has already applied changes its checksum, and `flywayMigrate` (the codegen path) then
+fails validation. `./gradlew :kashubian:modules:persistence:impl:flywayRepair` after editing, or a
+wiped dev database before it, is enough — the migration itself did not change.
+
+And the cost of running the move as a bean rather than as SQL, accepted on purpose: the
+`flywayMigrate`/`generateJooq` path cannot see a Java migration (the Gradle plugin has no
+`javaMigrations` property), so a database that path has only ever migrated sits at 1.0.9 and
+generates `kashubian_entry.VARIATION` and a nullable `word_form.NORMALIZED_FORM`, while one the
+application migrated sits at 1.0.10 and generates neither. Flyway warns
+(`Schema "public" has a version (1.0.10) that is newer than the latest available migration`) and
+carries on; both shapes compile, because nothing reads the first and the second is only used by
+inserts. Splitting the schema part into a following SQL migration would make the two identical, at
+the price of a path that could drop the blob before copying it — which is the one state this plan
+refuses to allow. (Also recorded in the `kashubian-run-test` skill.)
+
+## 5. Appendix: how §0 was measured
+
+```bash
+docker exec kas-db createdb -U kas kas_prod_look
+docker run --rm --network container:kas-db -v "$PWD/../db":/d:ro postgres:14.5 \
+  pg_restore -h 127.0.0.1 -U kas -d kas_prod_look -j2 /d/kas-prod-2026-12-28.dump
+```
+
+The slot inventory, used unchanged by D3's generator to cross-check the model classes:
+
+```sql
+with recursive walk as (
+  select e.id, e.part_of_speech_sub_type st, k.key as path, k.value
+  from kashubian_entry e, jsonb_each(e.variation) k where e.variation is not null
+  union all
+  select w.id, w.st, w.path || '.' || k.key, k.value
+  from walk w, jsonb_each(w.value) k where jsonb_typeof(w.value) = 'object')
+select st, path, count(*) filter (where jsonb_typeof(value) = 'string' and value #>> '{}' <> '')
+from walk group by 1, 2
+having count(*) filter (where jsonb_typeof(value) = 'string' and value #>> '{}' <> '') > 0;
+-- 587 (sub type, slot) rows, 460 distinct slots, 198 330 values
+```
+
+The lookup-surface number: the same walk, selecting `count(distinct form)` over values that
+differ from the entry's own `normalized_word` → 104 538.
+
+F10 was measured on the same restore:
+
+```sql
+explain select id from kashubian_entry where normalized_word like 'wod%';     -- Seq Scan
+create index on kashubian_entry (normalized_word text_pattern_ops);
+explain select id from kashubian_entry where normalized_word like 'wod%';     -- Index Scan
+```
+
+The scratch database (`kas_prod_look`) was dropped after the measurements.

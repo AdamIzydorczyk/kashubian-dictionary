@@ -354,7 +354,10 @@ object KashubianEntryQueryRelations {
         listOf(
                 "$SELECT_PREFIX$ID_FIELD" to (entryTable().ID joinedBy emptyList()),
                 "$SELECT_PREFIX$WORD_FIELD" to (entryTable().WORD joinedBy emptyList()),
-                "$SELECT_PREFIX$VARIATION_FIELD" to (entryTable().VARIATION joinedBy emptyList()),
+                // no `variation` criterion: the one query surface of the blob (`BY_JSON`
+                // containment) has no consumer anywhere, and a paradigm is rows now - reaching a
+                // form is P2's `wordForms` criterion, not a containment check inside a value. The
+                // `bases`/`derivatives` jsonb columns are a different thing and keep their `.BY_JSON`.
                 "$SELECT_PREFIX$BASES_FIELD" to (entryBases() joinedBy emptyList()),
                 "$SELECT_PREFIX$DERIVATIVES_FIELD" to (entryDerivatives() joinedBy emptyList()),
                 "$SELECT_PREFIX$NORMALIZED_WORD_FIELD" to (entryTable().NORMALIZED_WORD joinedBy emptyList()),

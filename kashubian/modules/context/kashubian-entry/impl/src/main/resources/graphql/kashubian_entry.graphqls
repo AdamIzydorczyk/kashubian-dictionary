@@ -22,7 +22,9 @@ input KashubianEntryCriteriaExpression{
     note: LocalizedTextCriteriaExpression
     word: StringCriteria
     normalizedWord: NormalizedCriteria
-    variation: JsonCriteria
+    # no `variation` criterion: it was a jsonb containment check over the paradigm blob, it has no
+    # consumer, and a paradigm is rows now (VARIATION_PLAN.md D7). `bases`/`derivatives` are the
+    # hierarchy jsonb and keep their JsonCriteria.
     base: KashubianEntryCriteriaExpressionSimplified
     bases: JsonCriteria
     derivatives: JsonCriteria
@@ -170,6 +172,8 @@ type KashubianEntry {
     id(orderBy: OrderBy): Int
     word(orderBy: OrderBy): String
     normalizedWord(orderBy: OrderBy): String
+    # the paradigm of this entry, composed from its `word_form` rows: the same JSON as before, and
+    # retired in P4 in favour of the typed form-slot relations (VARIATION_PLAN.md D7)
     variation: JSON
     priority(orderBy: OrderBy): Boolean
     note: LocalizedText

@@ -11,7 +11,6 @@ data class KashubianEntryCriteriaExpression(
     val id: NumericCriteria?,
     val note: LocalizedTextCriteriaExpression?,
     val word: StringCriteria?,
-    val variation: JsonCriteria?,
     val bases: JsonCriteria?,
     val derivatives: JsonCriteria?,
     val normalizedWord: NormalizedCriteria?,

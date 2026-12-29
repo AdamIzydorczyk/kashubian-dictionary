@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Propagation.SUPPORTS
 import org.springframework.transaction.annotation.Transactional
 import tk.aizydorczyk.kashubian.persistence.impl.entry.childIds
-import tk.aizydorczyk.kashubian.persistence.impl.entry.jsonb
 import tk.aizydorczyk.kashubian.persistence.impl.entry.moveSequencePastStoredIds
 import tk.aizydorczyk.kashubian.persistence.impl.entry.nextIdField
+import tk.aizydorczyk.kashubian.persistence.impl.entry.wordFormRows
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.AntonymDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.ExampleDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.IdiomDraft
@@ -49,6 +49,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.PROVERB
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.QUOTE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.SYNONYM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.TRANSLATION
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.WORD_FORM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.records.KashubianEntryRecord
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.tables.records.MeaningRecord
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
@@ -67,6 +68,11 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * a meaning's translation. Removing an owner row needs nothing here: the
  * `<table>_delete_localized_text_trigger` triggers of `V1_0_8__localized_text.sql` remove its
  * text, including below a cascade.
+ *
+ * A paradigm is not a jsonb column either: it is one `word_form` row per slot. [writeWordForms]
+ * is the only way those rows are written, and it replaces them whole — unlike the child lists, a
+ * form is addressed by its slot, so there is nothing to pair by position. Removing an entry needs
+ * nothing here: `fk_word_form_kashubian_entry` of `V1_0_9__word_form.sql` cascades.
  */
 @Repository
 @Transactional(propagation = SUPPORTS)
@@ -98,6 +104,7 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                 .setEntryFields(draft)
                 .returning(KASHUBIAN_ENTRY.ID)
                 .fetchOne()!!.getId()
+                .also { writeWordForms(it, draft.variation) }
                 .also { writeLocalizedText(LocalizedTextOwner.KASHUBIAN_ENTRY, it, LocalizedTextField.NOTE, draft.note) }
 
         draft.others.forEach { insertOther(createdEntryId, it) }
@@ -118,6 +125,7 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                 .where(KASHUBIAN_ENTRY.ID.eq(entryId))
                 .execute()
         writeLocalizedText(LocalizedTextOwner.KASHUBIAN_ENTRY, entryId, LocalizedTextField.NOTE, draft.note)
+        writeWordForms(entryId, draft.variation)
 
         reconcile(draft.others,
                 oldIds = { dsl.childIds(OTHER, OTHER.ID, OTHER.KASHUBIAN_ENTRY_ID, entryId) },
@@ -198,7 +206,6 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
             .set(KASHUBIAN_ENTRY.PRIORITY, draft.priority)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH, draft.partOfSpeech?.name)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH_SUB_TYPE, draft.partOfSpeechSubType?.name)
-            .set(KASHUBIAN_ENTRY.VARIATION, jsonb(draft.variation))
             .set(KASHUBIAN_ENTRY.BASE_ID, draft.base)
 
     private fun org.jooq.UpdateSetMoreStep<KashubianEntryRecord>.setEntryFields(draft: KashubianEntryDraft) = set(
@@ -207,7 +214,6 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
             .set(KASHUBIAN_ENTRY.PRIORITY, draft.priority)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH, draft.partOfSpeech?.name)
             .set(KASHUBIAN_ENTRY.PART_OF_SPEECH_SUB_TYPE, draft.partOfSpeechSubType?.name)
-            .set(KASHUBIAN_ENTRY.VARIATION, jsonb(draft.variation))
             .set(KASHUBIAN_ENTRY.BASE_ID, draft.base)
 
     private fun org.jooq.InsertSetMoreStep<MeaningRecord>.setMeaningFields(draft: MeaningDraft) = set(
@@ -333,6 +339,31 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                             .execute()
                 }
             }
+        }
+    }
+
+    /**
+     * The paradigm of one entry, replaced whole: the tree the draft carries becomes (slot, form)
+     * rows, and those rows are written again under the entry's id. Nothing is reconciled by
+     * position — a form is addressed by its slot, so clearing one form removes exactly its row and
+     * adding one writes exactly one. A draft with no paradigm leaves no rows, which is what reads
+     * back as “this entry has no forms”.
+     *
+     * `normalized_form` is written with the same rule the search criteria apply to the term a reader
+     * typed (`shared.normalize`): these rows are what a lookup is matched against, so that rule
+     * stays a single one, in Kotlin (VARIATION_PLAN.md D4).
+     */
+    private fun writeWordForms(entryId: Long, variation: ObjectNode?) {
+        dsl.deleteFrom(WORD_FORM)
+                .where(WORD_FORM.KASHUBIAN_ENTRY_ID.eq(entryId))
+                .execute()
+        wordFormRows(variation).forEach { form ->
+            dsl.insertInto(WORD_FORM)
+                    .set(WORD_FORM.KASHUBIAN_ENTRY_ID, entryId)
+                    .set(WORD_FORM.SLOT, form.slot)
+                    .set(WORD_FORM.FORM, form.form)
+                    .set(WORD_FORM.NORMALIZED_FORM, form.normalizedForm)
+                    .execute()
         }
     }
 

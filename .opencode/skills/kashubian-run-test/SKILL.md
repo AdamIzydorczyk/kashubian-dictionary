@@ -46,6 +46,18 @@ export DB_USER=kas DB_PASSWORD=kas
   via `TestConfig.Initializer`) start their own `postgres:18.6-alpine`
   Testcontainers 2 container. Testcontainers 2 speaks the modern Docker Engine
   API natively — the `api.version=1.40` workaround of 1.x is gone for good.
+- **`flywayMigrate` (the codegen path) sees SQL migrations only.** The Flyway Gradle plugin
+  13.15.0 has no `javaMigrations`/classpath property, so a Java migration is invisible to it;
+  `V1_0_10__Backfill_word_forms` is a Spring bean and runs when the *application* migrates.
+  A database migrated by `flywayMigrate` (dev DB, CI service container) therefore sits at 1.0.9 and
+  generates `kashubian_entry.VARIATION` plus a nullable `word_form.NORMALIZED_FORM`; one migrated
+  by the app sits at 1.0.10 and does not. Flyway prints
+  `Schema "public" has a version (1.0.10) that is newer than the latest available migration` in that
+  case and still succeeds — load-bearing, do not "fix" it (the drop of a column belongs with the
+  copy of its data).
+- **Editing a comment inside an already-applied migration changes its checksum** and the next
+  `flywayMigrate` fails validation. `./gradlew :kashubian:modules:persistence:impl:flywayRepair`
+  (same `DB_URL`) or a wiped dev DB is enough.
 - The full gate is `./gradlew build bootJar` (compiles every module, runs
   `checkContractBoundary`, then the specs); the boot jar is
   `kashubian/app/build/libs/kashubian-app.jar`.
