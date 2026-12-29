@@ -2,7 +2,7 @@ package tk.aizydorczyk.kashubian.entry.out.graph.model
 
 data class AntonymGraphQL(
     val id: Long,
-    val note: String?,
+    val note: LocalizedTextGraphQL?,
     var antonym: MeaningSimplifiedGraphQL? = null
 ) {
     override fun equals(other: Any?): Boolean {

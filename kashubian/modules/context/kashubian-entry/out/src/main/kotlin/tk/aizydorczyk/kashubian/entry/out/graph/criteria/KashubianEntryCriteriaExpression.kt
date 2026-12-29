@@ -9,7 +9,7 @@ import tk.aizydorczyk.kashubian.shared.graph.criteria.BooleanCriteria
 
 data class KashubianEntryCriteriaExpression(
     val id: NumericCriteria?,
-    val note: StringCriteria?,
+    val note: LocalizedTextCriteriaExpression?,
     val word: StringCriteria?,
     val variation: JsonCriteria?,
     val bases: JsonCriteria?,

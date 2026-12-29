@@ -1,6 +1,8 @@
 {
   "word": "test_word",
-  "note": "test_note",
+  "note": {
+    "polish": "test_note"
+  },
   "partOfSpeech": "PRONOUN",
   "partOfSpeechSubType": "ADJECTIVE_PRONOUN",
   "variation": {
@@ -16,7 +18,9 @@
         "german": null,
         "ukrainian": null
       },
-      "definition": "test_definition"
+      "definition": {
+        "polish": "test_definition"
+      }
     }
   ]
 }

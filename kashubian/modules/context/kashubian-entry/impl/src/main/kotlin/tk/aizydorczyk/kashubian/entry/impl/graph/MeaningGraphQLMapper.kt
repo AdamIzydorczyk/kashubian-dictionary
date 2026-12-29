@@ -79,8 +79,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     MeaningSimplifiedGraphQL(
                             id = id,
-                            definition = record.fetchValueOrNull("meaning_hyperonym_definition",
-                                    String::class.java))
+                            definition = record.localizedText("meaning_hyperonym_definition"))
                 },
                 "meaning_id",
                 meanings,
@@ -117,8 +116,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     ExampleGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("example_note",
-                                    String::class.java),
+                            note = record.localizedText("example_note"),
                             example = record.fetchValueOrNull("example_example",
                                     String::class.java))
                 },
@@ -138,8 +136,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     PhrasalVerbGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("idiom_note",
-                                    String::class.java),
+                            note = record.localizedText("idiom_note"),
                             idiom = record.fetchValueOrNull("idiom_idiom",
                                     String::class.java))
                 },
@@ -159,8 +156,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     ProverbGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("proverb_note",
-                                    String::class.java),
+                            note = record.localizedText("proverb_note"),
                             proverb = record.fetchValueOrNull("proverb_proverb",
                                     String::class.java))
                 },
@@ -180,8 +176,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     QuoteGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("quote_note",
-                                    String::class.java),
+                            note = record.localizedText("quote_note"),
                             quote = record.fetchValueOrNull("quote_quote",
                                     String::class.java))
                 },
@@ -243,8 +238,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                     MeaningGraphQL(
                             id = id,
                             definition =
-                            record.fetchValueOrNull("meaning_definition",
-                                    String::class.java),
+                            record.localizedText("meaning_definition"),
                             origin =
                             record.fetchValueOrNull("meaning_origin",
                                     String::class.java),
@@ -266,8 +260,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     AntonymGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("antonym_note",
-                                    String::class.java))
+                            note = record.localizedText("antonym_note"))
                 },
                 "meaning_id",
                 meanings,
@@ -285,8 +278,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     SynonymGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("synonym_note",
-                                    String::class.java))
+                            note = record.localizedText("synonym_note"))
                 },
                 "meaning_id",
                 meanings,
@@ -304,8 +296,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     MeaningSimplifiedGraphQL(
                             id = id,
-                            definition = record.fetchValueOrNull("synonym_meaning_definition",
-                                    String::class.java))
+                            definition = record.localizedText("synonym_meaning_definition"))
                 },
                 "synonym_id",
                 synonyms,
@@ -323,8 +314,7 @@ internal class MeaningGraphQLMapper : GraphQLMapper<MeaningGraphQL> {
                 { id ->
                     MeaningSimplifiedGraphQL(
                             id = id,
-                            definition = record.fetchValueOrNull("antonym_meaning_definition",
-                                    String::class.java))
+                            definition = record.localizedText("antonym_meaning_definition"))
                 },
                 "antonym_id",
                 antonyms,

@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.out.graph.model
 
 data class OtherGraphQL(
     val id: Long,
-    val note: String?,
+    val note: LocalizedTextGraphQL?,
     var other: KashubianEntrySimplifiedGraphQL? = null
 ) {
     override fun equals(other: Any?): Boolean {

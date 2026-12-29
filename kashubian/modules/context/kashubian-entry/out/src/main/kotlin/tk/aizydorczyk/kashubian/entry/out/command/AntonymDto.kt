@@ -12,5 +12,5 @@ data class AntonymDto(
     @field:NotMeaningOfUpdatedEntry(groups = [OnUpdate::class])
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
     val meaningId: Long = 0,
-    val note: String?
+    val note: LocalizedTextDto?
 )

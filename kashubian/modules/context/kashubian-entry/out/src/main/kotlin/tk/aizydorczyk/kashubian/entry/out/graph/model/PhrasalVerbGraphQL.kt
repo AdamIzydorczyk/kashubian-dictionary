@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.out.graph.model
 
 data class PhrasalVerbGraphQL(
     val id: Long,
-    val note: String?,
+    val note: LocalizedTextGraphQL?,
     val idiom: String?
 ) {
     override fun equals(other: Any?): Boolean {

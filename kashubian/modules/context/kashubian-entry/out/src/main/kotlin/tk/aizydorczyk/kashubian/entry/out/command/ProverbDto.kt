@@ -11,4 +11,4 @@ data class ProverbDto(
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
     @field:Size(max = 150, message = LENGTH_150_EXCEED, groups = [OnCreate::class, OnUpdate::class])
     val proverb: String,
-    val note: String)
+    val note: LocalizedTextDto?)

@@ -5,10 +5,14 @@
       "word": "białka",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "woman",
+      "definition": {
+        "english": "woman"
+      },
       "polish": "kobieta",
       "english": "woman",
-      "note": "dorosły człowiek płci żeńskiej",
+      "note": {
+        "polish": "dorosły człowiek płci żeńskiej"
+      },
       "origin": "praindoeur *bʰelH-",
       "sound": {
         "file": "sounds/mock-bialka.mp3",
@@ -18,13 +22,17 @@
       "idioms": [
         {
           "idiom": "mòja białka",
-          "note": "moja żona (pl.wikt)"
+          "note": {
+            "polish": "moja żona (pl.wikt)"
+          }
         }
       ],
       "examples": [
         {
           "example": "Białka Lota – to je pòstacjô z Knédżi Zôczątków (Zo 19).",
-          "note": "Kaszëbskô Wikipedijia: Białka Lota (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Białka Lota (csbwiki)"
+          }
         }
       ]
     },
@@ -32,10 +40,14 @@
       "word": "chłop",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "man",
+      "definition": {
+        "english": "man"
+      },
       "polish": "mężczyzna",
       "english": "man",
-      "note": "dorosły człowiek płci męskiej",
+      "note": {
+        "polish": "dorosły człowiek płci męskiej"
+      },
       "antonymOf": "białka",
       "origin": "prasł *xolp-",
       "sound": {
@@ -48,14 +60,20 @@
       "word": "człowiek",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "human being",
+      "definition": {
+        "english": "human being"
+      },
       "polish": "człowiek",
       "english": "human being",
-      "note": "istota o najwyższym stopniu świadomości zamieszkująca Ziemię",
+      "note": {
+        "polish": "istota o najwyższym stopniu świadomości zamieszkująca Ziemię"
+      },
       "proverbs": [
         {
           "proverb": "Nie sądzë, a cebie nie bãdą sądzëlë",
-          "note": "przysłów biblijny; za: Kaszubopedia"
+          "note": {
+            "polish": "przysłów biblijny; za: Kaszubopedia"
+          }
         }
       ]
     },
@@ -63,10 +81,14 @@
       "word": "dzeckò",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "child",
+      "definition": {
+        "english": "child"
+      },
       "polish": "dziecko",
       "english": "child",
-      "note": "potomek niezależnie od wieku: syn lub córka w odniesieniu do swoich rodziców biologicznych lub przybranych",
+      "note": {
+        "polish": "potomek niezależnie od wieku: syn lub córka w odniesieniu do swoich rodziców biologicznych lub przybranych"
+      },
       "sound": {
         "file": "sounds/mock-dzecko.mp3",
         "type": "audio/mpeg",
@@ -76,15 +98,21 @@
       "examples": [
         {
           "example": "Dzeckò sedzy przë stole.",
-          "note": "dziecko siedzi przy stole"
+          "note": {
+            "polish": "dziecko siedzi przy stole"
+          }
         },
         {
           "example": "Trzeba ò tim pamiãtac jak sã ùczi dzeckò.",
-          "note": "Kaszëbskô Wikipedijia: Drëdżi jãzëk (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Drëdżi jãzëk (csbwiki)"
+          }
         },
         {
           "example": "Czim wicy Twoje dzeckò czuje jak sã pò kaszëbskù gôdô, tim lepi.",
-          "note": "Kaszëbskô Wikipedijia: Drëdżi jãzëk (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Drëdżi jãzëk (csbwiki)"
+          }
         }
       ]
     },
@@ -92,10 +120,14 @@
       "word": "matka",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "mother",
+      "definition": {
+        "english": "mother"
+      },
       "polish": "matka",
       "english": "mother",
-      "note": "rodzic płci żeńskiej",
+      "note": {
+        "polish": "rodzic płci żeńskiej"
+      },
       "sound": {
         "file": "sounds/mock-matka.mp3",
         "type": "audio/mpeg",
@@ -104,15 +136,21 @@
       "examples": [
         {
           "example": "Mòja matka robi chleb.",
-          "note": "moja matka robi chleb"
+          "note": {
+            "polish": "moja matka robi chleb"
+          }
         },
         {
           "example": "Dzys lëdze mówią na tã chójkã Tuszkòwskô Matka.",
-          "note": "Kaszëbskô Wikipedijia: Tuszkòwë (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Tuszkòwë (csbwiki)"
+          }
         },
         {
           "example": "Agnieszkã wësëszi ju matka na słuńcu pielëszkã.",
-          "note": "Kaszëbskô Wikipedijia: 21 stëcznika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 21 stëcznika (csbwiki)"
+          }
         }
       ]
     },
@@ -120,19 +158,27 @@
       "word": "òjc",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "father",
+      "definition": {
+        "english": "father"
+      },
       "polish": "ojciec",
       "english": "father",
-      "note": "mężczyzna mający własne dziecko (w stosunku do tego dziecka)",
+      "note": {
+        "polish": "mężczyzna mający własne dziecko (w stosunku do tego dziecka)"
+      },
       "origin": "od , od",
       "examples": [
         {
           "example": "Òjc – to w òglowym znaczenim je chłop, jeden ze starszich gwësnégò dzecka abò dzecy (òjc rodzëznë).",
-          "note": "Kaszëbskô Wikipedijia: Òjc (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Òjc (csbwiki)"
+          }
         },
         {
           "example": "Starszi – to w òglowym znaczenim, są òsobë, òd chtërëch dzeckò pòchòdzy prosto – òjc i matka gwësnégò dzecka abò dzecy.",
-          "note": "Kaszëbskô Wikipedijia: Starszi (rodzëzna) (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Starszi (rodzëzna) (csbwiki)"
+          }
         }
       ]
     },
@@ -140,18 +186,26 @@
       "word": "zwierzã",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "animal",
+      "definition": {
+        "english": "animal"
+      },
       "polish": "zwierzę",
       "english": "animal",
-      "note": "organizm cudzożywny o komórkach eukariotycznych, bez ściany komórkowej",
+      "note": {
+        "polish": "organizm cudzożywny o komórkach eukariotycznych, bez ściany komórkowej"
+      },
       "examples": [
         {
           "example": "Je to zwierzã baro pòżëteczny.",
-          "note": "Kaszëbskô Wikipedijia: Jéż (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Jéż (csbwiki)"
+          }
         },
         {
           "example": "Jéż (Erinaceus europaeus) Jéż to zwierzã-cëcôl, chtërégò òkriwają kòlce.",
-          "note": "Kaszëbskô Wikipedijia: Jéż (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Jéż (csbwiki)"
+          }
         }
       ]
     },
@@ -159,29 +213,41 @@
       "word": "rëba",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "fish",
+      "definition": {
+        "english": "fish"
+      },
       "polish": "ryba",
       "english": "fish",
-      "note": "zwierzę z gromady kręgowców, żyjące w wodzie",
+      "note": {
+        "polish": "zwierzę z gromady kręgowców, żyjące w wodzie"
+      },
       "hypernymOf": "zwierzã",
       "proverbs": [
         {
           "proverb": "Chto rëbë łąpie, rëbów nie jé",
-          "note": "za: E. Rogowska, Acta Cassubiana IV, 2002"
+          "note": {
+            "polish": "za: E. Rogowska, Acta Cassubiana IV, 2002"
+          }
         }
       ],
       "examples": [
         {
           "example": "W mòrzu je wiele rëb.",
-          "note": "w morzu jest wiele ryb"
+          "note": {
+            "polish": "w morzu jest wiele ryb"
+          }
         },
         {
           "example": "Sandra (Sander lucioperca) rëba z rodzëznë òkónkòwatëch.",
-          "note": "Kaszëbskô Wikipedijia: Sandra (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Sandra (csbwiki)"
+          }
         },
         {
           "example": "Lasfór (Salmo trutta) – rëba, chtërna nierzchnie sã w rzékach, a tak żëje colemało w słony wòdze.",
-          "note": "Kaszëbskô Wikipedijia: Lasfór (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Lasfór (csbwiki)"
+          }
         }
       ]
     },
@@ -189,16 +255,22 @@
       "word": "ptôch",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "bird",
+      "definition": {
+        "english": "bird"
+      },
       "polish": "ptak",
       "english": "bird",
-      "note": "zwierzę opierzone posiadające skrzydła i dziób",
+      "note": {
+        "polish": "zwierzę opierzone posiadające skrzydła i dziób"
+      },
       "hypernymOf": "zwierzã",
       "origin": "prasł *pъtakъ",
       "idioms": [
         {
           "idiom": "spiéwac jak ptôch",
-          "note": "śpiewać jak ptak (pl.wikt)"
+          "note": {
+            "polish": "śpiewać jak ptak (pl.wikt)"
+          }
         }
       ]
     },
@@ -206,23 +278,33 @@
       "word": "pies",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "dog",
+      "definition": {
+        "english": "dog"
+      },
       "polish": "pies",
       "english": "dog",
-      "note": "zwierzę domowe",
+      "note": {
+        "polish": "zwierzę domowe"
+      },
       "hypernymOf": "zwierzã",
       "examples": [
         {
           "example": "Pies sedzy przed dodóm.",
-          "note": "pies siedzi przed domem"
+          "note": {
+            "polish": "pies siedzi przed domem"
+          }
         },
         {
           "example": "To je baro rozumni i letczi do tresérowaniô pies.",
-          "note": "Kaszëbskô Wikipedijia: Cocker spaniel (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Cocker spaniel (csbwiki)"
+          }
         },
         {
           "example": "Spaniel to je niewiôldżi pies ò wëważóni sylwetce.",
-          "note": "Kaszëbskô Wikipedijia: Cocker spaniel (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Cocker spaniel (csbwiki)"
+          }
         }
       ]
     },
@@ -230,15 +312,21 @@
       "word": "wąż",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "snake",
+      "definition": {
+        "english": "snake"
+      },
       "polish": "wąż",
       "english": "snake",
-      "note": "przedstawiciel podrzędu beznogich gadów o podłużnym ciele",
+      "note": {
+        "polish": "przedstawiciel podrzędu beznogich gadów o podłużnym ciele"
+      },
       "hypernymOf": "zwierzã",
       "examples": [
         {
           "example": "Wąż òbiecôł Jewie, że czej zjédzą z z tegò drzewa, to mdą jak Bòg.",
-          "note": "Kaszëbskô Wikipedijia: Adam i Jewa (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Adam i Jewa (csbwiki)"
+          }
         }
       ]
     },
@@ -246,20 +334,28 @@
       "word": "robôk",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "worm",
+      "definition": {
+        "english": "worm"
+      },
       "polish": "robak",
       "english": "worm",
-      "note": "typ bezkręgowca o nitkowatym kształcie",
+      "note": {
+        "polish": "typ bezkręgowca o nitkowatym kształcie"
+      },
       "hypernymOf": "zwierzã",
       "origin": "prasłowiański *xrob-",
       "examples": [
         {
           "example": "Na Gromiczną robôk przewrôcô sã w zemi na drëgą stronã.",
-          "note": "Kaszëbskô Wikipedijia: 2 gromicznika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 2 gromicznika (csbwiki)"
+          }
         },
         {
           "example": "Òna w sercu, w zbòżu, w spiéwie, òna w schwôce lëdzczich rąk, z ni nôlëchszi robôk bierze, w ni nôlepszi nieba krąg.",
-          "note": "Kaszëbskô Wikipedijia: Eùropejskô Ùniô (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Eùropejskô Ùniô (csbwiki)"
+          }
         }
       ]
     },
@@ -267,40 +363,56 @@
       "word": "drzewò",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "tree",
+      "definition": {
+        "english": "tree"
+      },
       "polish": "drzewo",
       "english": "tree",
-      "note": "tkanka roślinna zbudowana głównie z martwych komórek, przewodząca wodę i sole mineralne z korzeni do liści oraz stanowiąca szkielet podtrzymujący roślinę"
+      "note": {
+        "polish": "tkanka roślinna zbudowana głównie z martwych komórek, przewodząca wodę i sole mineralne z korzeni do liści oraz stanowiąca szkielet podtrzymujący roślinę"
+      }
     },
     {
       "word": "las",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "forest",
+      "definition": {
+        "english": "forest"
+      },
       "polish": "las",
       "english": "forest",
-      "note": "gęste zbiorowisko drzew",
+      "note": {
+        "polish": "gęste zbiorowisko drzew"
+      },
       "relatedTo": [
         {
           "word": "drzewò",
-          "note": "w lesie rosną drzewa"
+          "note": {
+            "polish": "w lesie rosną drzewa"
+          }
         }
       ],
       "origin": "prasł *lěsъ",
       "idioms": [
         {
           "idiom": "bùczënowi las",
-          "note": "las bukowy • miészóny las → las mieszany • nieprzedërchóny las → las dziewiczy (pl.wikt)"
+          "note": {
+            "polish": "las bukowy • miészóny las → las mieszany • nieprzedërchóny las → las dziewiczy (pl.wikt)"
+          }
         }
       ],
       "examples": [
         {
           "example": "Terôczasny Kòbëlôsz abò Kòbëlôszny Las i Pòtãgòwò są fòlwarkama pòwstałima na przeł.",
-          "note": "Kaszëbskô Wikipedijia: Kòbëlôsz-Pòtãgòwò (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Kòbëlôsz-Pòtãgòwò (csbwiki)"
+          }
         },
         {
           "example": "Las – zajimô wiôldżi sztëk zemi, na chtërny roscą drzéwiãtã, krze roscënë i żëją tam zwierzãta.",
-          "note": "Kaszëbskô Wikipedijia: Las (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Las (csbwiki)"
+          }
         }
       ]
     },
@@ -308,18 +420,26 @@
       "word": "brzôd",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "fruit",
+      "definition": {
+        "english": "fruit"
+      },
       "polish": "owoc",
       "english": "fruit",
-      "note": "organ rozrodczy roślin, powstający z zalążni, zawierający nasiona",
+      "note": {
+        "polish": "organ rozrodczy roślin, powstający z zalążni, zawierający nasiona"
+      },
       "examples": [
         {
           "example": "Brzôd Czôrny, jadalny, baro smaczny.",
-          "note": "Kaszëbskô Wikipedijia: Jeżëna fałdowanô (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Jeżëna fałdowanô (csbwiki)"
+          }
         },
         {
           "example": "Ù dzëkò rosnącëch malën brzôd je baro czãsto robaczëwé.",
-          "note": "Kaszëbskô Wikipedijia: Malëna (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Malëna (csbwiki)"
+          }
         }
       ]
     },
@@ -327,31 +447,43 @@
       "word": "semiã",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "seed",
+      "definition": {
+        "english": "seed"
+      },
       "polish": "ziarno",
       "english": "seed",
-      "note": "organ roślin nasiennych składający się z zarodka, tkanki zapasowej i łupiny nasiennej",
+      "note": {
+        "polish": "organ roślin nasiennych składający się z zarodka, tkanki zapasowej i łupiny nasiennej"
+      },
       "origin": "praindoeur. *s(e)men– 'nasiono'",
       "proverbs": [
         {
           "proverb": "Chto seje niezgòdã, zbiérô bùrzã",
-          "note": "przysłów; za: Kaszubopedia"
+          "note": {
+            "polish": "przysłów; za: Kaszubopedia"
+          }
         }
       ],
       "idioms": [
         {
           "idiom": "semiã lniané",
-          "note": "siemię lniane • semiã gòrczëcowé → siemię gorczycowe (pl.wikt)"
+          "note": {
+            "polish": "siemię lniane • semiã gòrczëcowé → siemię gorczycowe (pl.wikt)"
+          }
         }
       ],
       "examples": [
         {
           "example": "na Kaszëbach, a ji jeden brzôd mô jedno semiã.",
-          "note": "Kaszëbskô Wikipedijia: Jednoseminnô mąkùszka (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Jednoseminnô mąkùszka (csbwiki)"
+          }
         },
         {
           "example": "Pòtemù z sercowinë (zôwiãżégò) je semiã, a z zôwiãżënë brzôd.",
-          "note": "Kaszëbskô Wikipedijia: Kwiat (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Kwiat (csbwiki)"
+          }
         }
       ]
     },
@@ -359,10 +491,14 @@
       "word": "lëst",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "leaf",
+      "definition": {
+        "english": "leaf"
+      },
       "polish": "liść",
       "english": "leaf",
-      "note": "element budowy sporofitu rośliny naczyniowej, pełniący funkcje odżywcze dzięki zawartości chlorofilu",
+      "note": {
+        "polish": "element budowy sporofitu rośliny naczyniowej, pełniący funkcje odżywcze dzięki zawartości chlorofilu"
+      },
       "origin": "prasł *list-",
       "variation": {
         "nounVariation": {
@@ -373,11 +509,15 @@
       "examples": [
         {
           "example": "Ten Lëst pòwiôdô téż ò pòwòłanim do Kòscoła pòganów.",
-          "note": "Kaszëbskô Wikipedijia: Lëst do Galatczików (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Lëst do Galatczików (csbwiki)"
+          }
         },
         {
           "example": "Swiãti Paweł dłëgszi czas béł Kòrince, ale ten lëst trafił do Rzimianów.",
-          "note": "Kaszëbskô Wikipedijia: Lëst do Rzimianów (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Lëst do Rzimianów (csbwiki)"
+          }
         }
       ]
     },
@@ -385,15 +525,21 @@
       "word": "kòrzéń",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "root",
+      "definition": {
+        "english": "root"
+      },
       "polish": "korzeń",
       "english": "root",
-      "note": "organ roślin naczyniowych umiejscowiony zwykle w podłożu (glebie), utrzymujący roślinę w jednym miejscu i pobierający dla niej wodę i składniki mineralne",
+      "note": {
+        "polish": "organ roślin naczyniowych umiejscowiony zwykle w podłożu (glebie), utrzymujący roślinę w jednym miejscu i pobierający dla niej wodę i składniki mineralne"
+      },
       "origin": "prasł *koren-",
       "examples": [
         {
           "example": "Dôwni czãsto plotło sã krãżną techniką, co òznôczô, że zwiniãti w spiralã nieszczépióny kòrzéń przeplôtało sã szczépiónym kòrzeniã.",
-          "note": "Kaszëbskô Wikipedijia: Ùplotë (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Ùplotë (csbwiki)"
+          }
         }
       ]
     },
@@ -401,15 +547,21 @@
       "word": "kóra",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "bark of a tree",
+      "definition": {
+        "english": "bark of a tree"
+      },
       "polish": "kora",
       "english": "bark of a tree",
-      "note": "'kora pierwotna' tkanka łodygi i korzenia znajdująca się między walcem osiowym a skórką",
+      "note": {
+        "polish": "'kora pierwotna' tkanka łodygi i korzenia znajdująca się między walcem osiowym a skórką"
+      },
       "origin": "prasł *kora",
       "examples": [
         {
           "example": "Kóra zbiérónô je 2-3 razë w rokù òb czas deszczowégò cządu.",
-          "note": "Kaszëbskô Wikipedijia: Cynamón (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Cynamón (csbwiki)"
+          }
         }
       ]
     },
@@ -417,19 +569,27 @@
       "word": "kwiat",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "flower",
+      "definition": {
+        "english": "flower"
+      },
       "polish": "kwiat",
       "english": "flower",
-      "note": "organ roślin nasiennych, w którym wykształcają się wyspecjalizowane elementy służące do rozmnażania",
+      "note": {
+        "polish": "organ roślin nasiennych, w którym wykształcają się wyspecjalizowane elementy służące do rozmnażania"
+      },
       "origin": "praindoeur *k̑u̯ei̯t-",
       "examples": [
         {
           "example": "Kwiat – òrgan naseniowëch roscenòw, w chtërnym wësztôłcają sã specjalny elementë do rozmłodzaniô.",
-          "note": "Kaszëbskô Wikipedijia: Kwiat (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Kwiat (csbwiki)"
+          }
         },
         {
           "example": "Słodkògòrzczi lilek abò klôsztorny kwiat (Solanum dulcamara L.) – jednorocznô roscëna z rodzëznë lilkòwatëch (Solanaceae L.).",
-          "note": "Kaszëbskô Wikipedijia: Słodkògòrzczi lilek (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Słodkògòrzczi lilek (csbwiki)"
+          }
         }
       ]
     },
@@ -437,48 +597,68 @@
       "word": "trôwa",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "grass",
+      "definition": {
+        "english": "grass"
+      },
       "polish": "trawa",
       "english": "grass",
-      "note": "roślina z rodziny wiechlinowatych, zwykle w kolorze zielonym, rozłogowa lub kępiasta, o długich, wąskich liściach",
+      "note": {
+        "polish": "roślina z rodziny wiechlinowatych, zwykle w kolorze zielonym, rozłogowa lub kępiasta, o długich, wąskich liściach"
+      },
       "origin": "praindoeur *treu̯H-"
     },
     {
       "word": "lina",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "rope",
+      "definition": {
+        "english": "rope"
+      },
       "polish": "lina",
       "english": "rope",
-      "note": "elastyczne cięgno z włókna lub drutów"
+      "note": {
+        "polish": "elastyczne cięgno z włókna lub drutów"
+      }
     },
     {
       "word": "skóra",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "skin",
+      "definition": {
+        "english": "skin"
+      },
       "polish": "skóra",
       "english": "skin",
-      "note": "zewnętrzna powłoka ciała kręgowców",
+      "note": {
+        "polish": "zewnętrzna powłoka ciała kręgowców"
+      },
       "origin": "praindoeur *(s)ker-"
     },
     {
       "word": "miãso",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "meat",
+      "definition": {
+        "english": "meat"
+      },
       "polish": "mięso",
       "english": "meat",
-      "note": "jadalne części zabitego zwierzęcia",
+      "note": {
+        "polish": "jadalne części zabitego zwierzęcia"
+      },
       "origin": "praindoeur *mē(m)s-",
       "examples": [
         {
           "example": "Miãso je mést fòrmòwóné w ruloniczi i prażoné (grillowóné) abò brunioné.",
-          "note": "Kaszëbskô Wikipedijia: Ćevapi (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Ćevapi (csbwiki)"
+          }
         },
         {
           "example": "Jan Piepka W zôpùstë mùszi bëc miãso, bò chto w zôpùstë mie jé miãsa, tegò mëdżi òb lato zjedzą.",
-          "note": "Kaszëbskô Wikipedijia: 8 gromicznika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 8 gromicznika (csbwiki)"
+          }
         }
       ]
     },
@@ -486,15 +666,21 @@
       "word": "krew",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "blood",
+      "definition": {
+        "english": "blood"
+      },
       "polish": "krew",
       "english": "blood",
-      "note": "płynna tkanka łączna zwierząt",
+      "note": {
+        "polish": "płynna tkanka łączna zwierząt"
+      },
       "origin": "praindoeur. *ker– 'krew'",
       "examples": [
         {
           "example": "Òne piją krew, mògą przenôszac chòrobë, a żëją m.jin.",
-          "note": "Kaszëbskô Wikipedijia: Klészcz (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Klészcz (csbwiki)"
+          }
         }
       ]
     },
@@ -502,33 +688,47 @@
       "word": "kòsc",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "bone",
+      "definition": {
+        "english": "bone"
+      },
       "polish": "kość",
       "english": "bone",
-      "note": "część szkieletu ludzi lub zwierząt"
+      "note": {
+        "polish": "część szkieletu ludzi lub zwierząt"
+      }
     },
     {
       "word": "jajo",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "egg",
+      "definition": {
+        "english": "egg"
+      },
       "polish": "jajo",
       "english": "egg",
-      "note": "dojrzała komórka rozrodcza żeńska zwierząt i człowieka"
+      "note": {
+        "polish": "dojrzała komórka rozrodcza żeńska zwierząt i człowieka"
+      }
     },
     {
       "word": "róg",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "horn",
+      "definition": {
+        "english": "horn"
+      },
       "polish": "róg",
       "english": "horn",
-      "note": "twardy wyrostek występujący na głowie niektórych ssaków, zwykle parzyście",
+      "note": {
+        "polish": "twardy wyrostek występujący na głowie niektórych ssaków, zwykle parzyście"
+      },
       "origin": "(1.1)",
       "examples": [
         {
           "example": "Jak jeden z nich sedzôł na jednym brzegù jezora, a jiny na drëdżim, to òni sobie mòglë letkò pòdac róg z tobaką.",
-          "note": "Kaszëbskô Wikipedijia: Stolem (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Stolem (csbwiki)"
+          }
         }
       ]
     },
@@ -536,15 +736,21 @@
       "word": "ògón",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "tail",
+      "definition": {
+        "english": "tail"
+      },
       "polish": "ogon",
       "english": "tail",
-      "note": "część ciała niektórych zwierząt, składająca się z włosów, piór lub kręgów, także futro z tej części ciała",
+      "note": {
+        "polish": "część ciała niektórych zwierząt, składająca się z włosów, piór lub kręgów, także futro z tej części ciała"
+      },
       "origin": "praindoeur *gʷʰen-",
       "examples": [
         {
           "example": "Diôbli ògón abò jurk abò brëm (Sarothamnus scoparius syn.",
-          "note": "Kaszëbskô Wikipedijia: Diôbli ògón (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Diôbli ògón (csbwiki)"
+          }
         }
       ]
     },
@@ -552,19 +758,27 @@
       "word": "pióro",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "feather",
+      "definition": {
+        "english": "feather"
+      },
       "polish": "pióro",
       "english": "feather",
-      "note": "wytwór naskórka ptaków, pokrywający ich ciało, składający się z elastycznej osi i dwu chorągiewek"
+      "note": {
+        "polish": "wytwór naskórka ptaków, pokrywający ich ciało, składający się z elastycznej osi i dwu chorągiewek"
+      }
     },
     {
       "word": "głowa",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "head",
+      "definition": {
+        "english": "head"
+      },
       "polish": "głowa",
       "english": "head",
-      "note": "część ciała zwierząt i człowieka, znajdująca się u góry lub z przodu ciała, zawierająca mózg",
+      "note": {
+        "polish": "część ciała zwierząt i człowieka, znajdująca się u góry lub z przodu ciała, zawierająca mózg"
+      },
       "variation": {
         "nounVariation": {
           "nominative": "głowa",
@@ -574,21 +788,29 @@
       "idioms": [
         {
           "idiom": "mic cos w głowã",
-          "note": "mieć coś w głowie = knuć, planować"
+          "note": {
+            "polish": "mieć coś w głowie = knuć, planować"
+          }
         },
         {
           "idiom": "miec głowã jak bania",
-          "note": "mieć głowę jak dynia (pl.wikt)"
+          "note": {
+            "polish": "mieć głowę jak dynia (pl.wikt)"
+          }
         }
       ],
       "examples": [
         {
           "example": "Bòli mie głowa.",
-          "note": "boli mnie głowa"
+          "note": {
+            "polish": "boli mnie głowa"
+          }
         },
         {
           "example": "Not béło gò ùnieszkòdlëwic – ùcąc głowa i ja dac w nodzi, włożëc dëtka pòd jãzék, dac do trëme séc, żëbë ùmarłi miôł długò co robic.",
-          "note": "Kaszëbskô Wikipedijia: Ópi (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Ópi (csbwiki)"
+          }
         }
       ]
     },
@@ -596,15 +818,21 @@
       "word": "ùchò",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "ear",
+      "definition": {
+        "english": "ear"
+      },
       "polish": "ucho",
       "english": "ear",
-      "note": "małżowina uszna",
+      "note": {
+        "polish": "małżowina uszna"
+      },
       "origin": "praindoeur *h₂eu̯s-",
       "examples": [
         {
           "example": "Kaszëbi mògą na niã gadac òrãżé, a jak kùdżelkã z ji lësta włożi snôdkò w ùchò to òno mô òprzestac bòlec.",
-          "note": "Kaszëbskô Wikipedijia: Pôchnącô pelargoniô (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Pôchnącô pelargoniô (csbwiki)"
+          }
         }
       ]
     },
@@ -612,20 +840,28 @@
       "word": "òkò",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "eye",
+      "definition": {
+        "english": "eye"
+      },
       "polish": "oko",
       "english": "eye",
-      "note": "narząd wzroku",
+      "note": {
+        "polish": "narząd wzroku"
+      },
       "idioms": [
         {
           "idiom": "czëtac kòmù z òków",
-          "note": "czytać komuś z oczu"
+          "note": {
+            "polish": "czytać komuś z oczu"
+          }
         }
       ],
       "proverbs": [
         {
           "proverb": "Cëzé wadë widzymë, a swòjich ni mòżemë ùdwignąc",
-          "note": "przysłów biblijny; za: Kaszubopedia"
+          "note": {
+            "polish": "przysłów biblijny; za: Kaszubopedia"
+          }
         }
       ]
     },
@@ -633,14 +869,20 @@
       "word": "nos",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "nose",
+      "definition": {
+        "english": "nose"
+      },
       "polish": "nos",
       "english": "nose",
-      "note": "część twarzy powyżej ust, między oczami, narząd zmysłu węchu, część układu oddechowego, również u zwierząt",
+      "note": {
+        "polish": "część twarzy powyżej ust, między oczami, narząd zmysłu węchu, część układu oddechowego, również u zwierząt"
+      },
       "idioms": [
         {
           "idiom": "mic nos w górã",
-          "note": "mieć nos w górze = być próżnym"
+          "note": {
+            "polish": "mieć nos w górze = być próżnym"
+          }
         }
       ],
       "origin": "praindoeur *(H)nā̆s-"
@@ -649,28 +891,40 @@
       "word": "gãba",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "mouth",
+      "definition": {
+        "english": "mouth"
+      },
       "polish": "gęba",
       "english": "mouth",
-      "note": "część ciała służąca głównie do spożywania pokarmów oraz artykulacji głosek"
+      "note": {
+        "polish": "część ciała służąca głównie do spożywania pokarmów oraz artykulacji głosek"
+      }
     },
     {
       "word": "zãb",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "tooth",
+      "definition": {
+        "english": "tooth"
+      },
       "polish": "ząb",
       "english": "tooth",
-      "note": "twór anatomiczny osadzony w szczęce lub żuchwie, ułatwiający gryzienie pokarmu"
+      "note": {
+        "polish": "twór anatomiczny osadzony w szczęce lub żuchwie, ułatwiający gryzienie pokarmu"
+      }
     },
     {
       "word": "jãzëk",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "tongue; language",
+      "definition": {
+        "english": "tongue; language"
+      },
       "polish": "język",
       "english": "tongue; language",
-      "note": "mięsień znajdujący się w jamie ustnej lub gębowej, pełniący funkcję narządu smaku, ułatwiający jedzenie, a u ludzi także mówienie",
+      "note": {
+        "polish": "mięsień znajdujący się w jamie ustnej lub gębowej, pełniący funkcję narządu smaku, ułatwiający jedzenie, a u ludzi także mówienie"
+      },
       "variation": {
         "nounVariation": {
           "nominative": "jãzëk",
@@ -685,23 +939,31 @@
       "idioms": [
         {
           "idiom": "trzëmac jãzëk za zãbama",
-          "note": "trzymać język za zębami = nie plotkować"
+          "note": {
+            "polish": "trzymać język za zębami = nie plotkować"
+          }
         }
       ],
       "quotes": [
         {
           "quote": "Nigdë do zgùbë nie przińdą Kaszëbë",
-          "note": "Hieronim Derdowski, XIX w."
+          "note": {
+            "polish": "Hieronim Derdowski, XIX w."
+          }
         }
       ],
       "examples": [
         {
           "example": "Angelsczi jãzëk pò II swiat.",
-          "note": "Kaszëbskô Wikipedijia: Angelsczi jãzëk (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Angelsczi jãzëk (csbwiki)"
+          }
         },
         {
           "example": "angelsczi jãzëk, téż anielsczi (an.",
-          "note": "Kaszëbskô Wikipedijia: Angelsczi jãzëk (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Angelsczi jãzëk (csbwiki)"
+          }
         }
       ]
     },
@@ -709,15 +971,21 @@
       "word": "noga",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "leg",
+      "definition": {
+        "english": "leg"
+      },
       "polish": "noga",
       "english": "leg",
-      "note": "część ciała tworząca dolny koniec nogi, ograniczona piętą i kostką",
+      "note": {
+        "polish": "część ciała tworząca dolny koniec nogi, ograniczona piętą i kostką"
+      },
       "origin": "od <",
       "examples": [
         {
           "example": "Kapela „A Matizer Noga” abò „A Matizernoga” – kapela.",
-          "note": "Kaszëbskô Wikipedijia: Kapela „A Matizer Noga” (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Kapela „A Matizer Noga” (csbwiki)"
+          }
         }
       ]
     },
@@ -725,14 +993,20 @@
       "word": "rãka",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "hand",
+      "definition": {
+        "english": "hand"
+      },
       "polish": "ręka",
       "english": "hand",
-      "note": "część kończyny górnej człowieka lub małpy człekokształtnej od nadgarstka do końca palców, dłoń",
+      "note": {
+        "polish": "część kończyny górnej człowieka lub małpy człekokształtnej od nadgarstka do końca palców, dłoń"
+      },
       "idioms": [
         {
           "idiom": "dac kòmù rãkã",
-          "note": "podać komuś rękę = pomóc"
+          "note": {
+            "polish": "podać komuś rękę = pomóc"
+          }
         }
       ],
       "origin": "prabałtosłowiański *renk-"
@@ -741,24 +1015,34 @@
       "word": "brzëch",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "belly",
+      "definition": {
+        "english": "belly"
+      },
       "polish": "brzuch",
       "english": "belly",
-      "note": "dolna część tułowia",
+      "note": {
+        "polish": "dolna część tułowia"
+      },
       "origin": "prasł *bŕuxъ"
     },
     {
       "word": "serce",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "heart",
+      "definition": {
+        "english": "heart"
+      },
       "polish": "serce",
       "english": "heart",
-      "note": "u ludzi i wielu zwierząt: organ (mięsień), którego praca powoduje przepływ krwi w organizmie",
+      "note": {
+        "polish": "u ludzi i wielu zwierząt: organ (mięsień), którego praca powoduje przepływ krwi w organizmie"
+      },
       "examples": [
         {
           "example": "Paweł Czaplewsczi Kaszëba mô cwiardą mòwã, ale mitczé serce.",
-          "note": "Kaszëbskô Wikipedijia: 12 stëcznika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 12 stëcznika (csbwiki)"
+          }
         }
       ]
     },
@@ -766,10 +1050,14 @@
       "word": "wòda",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "water",
+      "definition": {
+        "english": "water"
+      },
       "polish": "woda",
       "english": "water",
-      "note": "bezbarwna i bezzapachowa ciecz, tlenek wodoru, H₂O",
+      "note": {
+        "polish": "bezbarwna i bezzapachowa ciecz, tlenek wodoru, H₂O"
+      },
       "origin": "praindoeur. *ued– 'woda'",
       "sound": {
         "file": "sounds/mock-woda.mp3",
@@ -779,17 +1067,23 @@
       "examples": [
         {
           "example": "Dzeckò pije wòdã.",
-          "note": "dziecko pije wodę"
+          "note": {
+            "polish": "dziecko pije wodę"
+          }
         },
         {
           "example": "Wda (Czôrnô Wòda) – to je rzéka dłużawë 198 km.",
-          "note": "Kaszëbskô Wikipedijia: Wda (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Wda (csbwiki)"
+          }
         }
       ],
       "idioms": [
         {
           "idiom": "jic pòd wòdã",
-          "note": "pl.wikt"
+          "note": {
+            "polish": "pl.wikt"
+          }
         }
       ]
     },
@@ -797,24 +1091,34 @@
       "word": "deszcz",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "rain",
+      "definition": {
+        "english": "rain"
+      },
       "polish": "deszcz",
       "english": "rain",
-      "note": "opad atmosferyczny, krople wody powstające w chmurach i spadające na ziemię",
+      "note": {
+        "polish": "opad atmosferyczny, krople wody powstające w chmurach i spadające na ziemię"
+      },
       "relatedTo": [
         {
           "word": "wòda",
-          "note": "deszcz to woda z nieba"
+          "note": {
+            "polish": "deszcz to woda z nieba"
+          }
         }
       ],
       "examples": [
         {
           "example": "Zwiksza òna je pòtemù jak deszcz chilôł.",
-          "note": "Kaszëbskô Wikipedijia: Plëta (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Plëta (csbwiki)"
+          }
         },
         {
           "example": "Deszcz Jezoro Zbiérk òdjimków na Wikimedia Commons 🚧To je blós ùzémk artikla.",
-          "note": "Kaszëbskô Wikipedijia: Plëta (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Plëta (csbwiki)"
+          }
         }
       ]
     },
@@ -822,25 +1126,35 @@
       "word": "rzéka",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "river",
+      "definition": {
+        "english": "river"
+      },
       "polish": "rzeka",
       "english": "river",
-      "note": "ciek na powierzchni ziemi",
+      "note": {
+        "polish": "ciek na powierzchni ziemi"
+      },
       "relatedTo": [
         {
           "word": "wòda",
-          "note": "rzeka niesie wodę"
+          "note": {
+            "polish": "rzeka niesie wodę"
+          }
         }
       ],
       "origin": "praindoeur *h₃rei̯H-",
       "examples": [
         {
           "example": "Łeba – rzéka dłużawë 117 km.",
-          "note": "Kaszëbskô Wikipedijia: Łeba (rzéka) (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Łeba (rzéka) (csbwiki)"
+          }
         },
         {
           "example": "Kaszëbsczé słowò rzéka mô swoje òdpòwiedniczi w jinszich słowiańsczich jãzëkach (rus.",
-          "note": "Kaszëbskô Wikipedijia: Rzéka (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Rzéka (csbwiki)"
+          }
         }
       ]
     },
@@ -848,14 +1162,20 @@
       "word": "jezero",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "lake",
+      "definition": {
+        "english": "lake"
+      },
       "polish": "jezioro",
       "english": "lake",
-      "note": "śródlądowy zbiornik wodny, zwykle naturalny",
+      "note": {
+        "polish": "śródlądowy zbiornik wodny, zwykle naturalny"
+      },
       "relatedTo": [
         {
           "word": "rëba",
-          "note": "w jeziorze żyją ryby"
+          "note": {
+            "polish": "w jeziorze żyją ryby"
+          }
         }
       ]
     },
@@ -863,20 +1183,28 @@
       "word": "mòrze",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "sea",
+      "definition": {
+        "english": "sea"
+      },
       "polish": "morze",
       "english": "sea",
-      "note": "duży zbiornik słonej wody mający połączenie z oceanem",
+      "note": {
+        "polish": "duży zbiornik słonej wody mający połączenie z oceanem"
+      },
       "relatedTo": [
         {
           "word": "rëba",
-          "note": "w morzu żyją ryby"
+          "note": {
+            "polish": "w morzu żyją ryby"
+          }
         }
       ],
       "proverbs": [
         {
           "proverb": "Na mòrzu nie je czas gadac, le robic",
-          "note": "za: E. Rogowska, Acta Cassubiana IV, 2002 (uwspółcześniona pisownia)"
+          "note": {
+            "polish": "za: E. Rogowska, Acta Cassubiana IV, 2002 (uwspółcześniona pisownia)"
+          }
         }
       ]
     },
@@ -884,31 +1212,43 @@
       "word": "sól",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "salt",
+      "definition": {
+        "english": "salt"
+      },
       "polish": "sól",
       "english": "salt",
-      "note": "chlorek sodu",
+      "note": {
+        "polish": "chlorek sodu"
+      },
       "origin": "praindoeur *sal-"
     },
     {
       "word": "kam",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "stone",
+      "definition": {
+        "english": "stone"
+      },
       "polish": "kamień",
       "english": "stone",
-      "note": "obiekt pochodzenia mineralnego o konsystencji stałej, twardy, wyraźnie odgraniczający się od otoczenia",
+      "note": {
+        "polish": "obiekt pochodzenia mineralnego o konsystencji stałej, twardy, wyraźnie odgraniczający się od otoczenia"
+      },
       "proverbs": [
         {
           "proverb": "Chto na cebie kamieniã, të na niegò chlebã",
-          "note": "przysłów; za: Kaszubopedia"
+          "note": {
+            "polish": "przysłów; za: Kaszubopedia"
+          }
         }
       ],
       "origin": "praindoeur *h₂ek̑-",
       "examples": [
         {
           "example": "Lód Firn Diôbli kam Zbiérk òdjimków na Wikimedia Commons 🚧To je blós ùzémk artikla.",
-          "note": "Kaszëbskô Wikipedijia: Lodofôłt (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Lodofôłt (csbwiki)"
+          }
         }
       ]
     },
@@ -916,14 +1256,20 @@
       "word": "piôsk",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "sand",
+      "definition": {
+        "english": "sand"
+      },
       "polish": "piasek",
       "english": "sand",
-      "note": "luźna skała osadowa złożona z ziaren i okruchów skalnych o rozmiarze od 0,0625 do 2 mm, głównie kwarcu",
+      "note": {
+        "polish": "luźna skała osadowa złożona z ziaren i okruchów skalnych o rozmiarze od 0,0625 do 2 mm, głównie kwarcu"
+      },
       "relatedTo": [
         {
           "word": "kam",
-          "note": "piasek to drobne kamienie"
+          "note": {
+            "polish": "piasek to drobne kamienie"
+          }
         }
       ]
     },
@@ -931,25 +1277,35 @@
       "word": "zemia",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "earth, land",
+      "definition": {
+        "english": "earth, land"
+      },
       "polish": "ziemia",
       "english": "earth, land",
-      "note": "kraina, obszar geograficzny",
+      "note": {
+        "polish": "kraina, obszar geograficzny"
+      },
       "origin": "praindoeur. *dʰǵʰm̥mū 'ziemia'",
       "quotes": [
         {
           "quote": "Nigdë ùmrą Kaszëbë",
-          "note": "początek wiersza 'Zemia Kaszëbskô' Antoniego Majkowskiego (kaszubski hymn)"
+          "note": {
+            "polish": "początek wiersza 'Zemia Kaszëbskô' Antoniego Majkowskiego (kaszubski hymn)"
+          }
         }
       ],
       "examples": [
         {
           "example": "Wiele razy „Rodnô Zemia” zajimała pierszi môl westrzód wszëtczich programów TVG.",
-          "note": "Kaszëbskô Wikipedijia: Rodnô Zemia (telewizyjny program) (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Rodnô Zemia (telewizyjny program) (csbwiki)"
+          }
         },
         {
           "example": "Prëczkòwsczi „Kaszëbi, chtërny przódë nie bëlë nôłożen bëc na antenie TV, „Rodną Zemiã” ùwôżelë jakno swój program.",
-          "note": "Kaszëbskô Wikipedijia: Rodnô Zemia (telewizyjny program) (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Rodnô Zemia (telewizyjny program) (csbwiki)"
+          }
         }
       ]
     },
@@ -957,18 +1313,26 @@
       "word": "chmùra",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "cloud",
+      "definition": {
+        "english": "cloud"
+      },
       "polish": "chmura",
       "english": "cloud",
-      "note": "krople wody lub kryształki lodu zawieszone w atmosferze",
+      "note": {
+        "polish": "krople wody lub kryształki lodu zawieszone w atmosferze"
+      },
       "examples": [
         {
           "example": "Cirrus (Ci – pierzastô chmùra) je chmùrą wësoką.",
-          "note": "Kaszëbskô Wikipedijia: Cirrus (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Cirrus (csbwiki)"
+          }
         },
         {
           "example": "Cumulus (Cu - kłãbiastô chmùra) je biôłą chmùrą niską z wëdatnyma znankama pionowi bùdowë.",
-          "note": "Kaszëbskô Wikipedijia: Cumulus (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Cumulus (csbwiki)"
+          }
         }
       ]
     },
@@ -976,19 +1340,27 @@
       "word": "niebò",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "sky",
+      "definition": {
+        "english": "sky"
+      },
       "polish": "niebo",
       "english": "sky",
-      "note": "część atmosfery lub kosmosu widziana z Ziemi jako otaczająca ją sfera",
+      "note": {
+        "polish": "część atmosfery lub kosmosu widziana z Ziemi jako otaczająca ją sfera"
+      },
       "origin": "praindoeur *nebʰ-",
       "examples": [
         {
           "example": "Czãsto òbcëgô cawne niebò a czasã wëstãpòwô z ópôdënkã mżëcczi czë sniégù.",
-          "note": "Kaszëbskô Wikipedijia: Altostratus (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Altostratus (csbwiki)"
+          }
         },
         {
           "example": "Nimbostratus (Ns – warstwòwô-deszczowô chmùra) je chmùrą niską z cemnoszarich warstwów, chtërna zwiksza czësto zacygô niebò.",
-          "note": "Kaszëbskô Wikipedijia: Nimbostratus (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Nimbostratus (csbwiki)"
+          }
         }
       ]
     },
@@ -996,24 +1368,34 @@
       "word": "wiater",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "wind",
+      "definition": {
+        "english": "wind"
+      },
       "polish": "wiatr",
       "english": "wind",
-      "note": "ruszające się masy powietrza",
+      "note": {
+        "polish": "ruszające się masy powietrza"
+      },
       "relatedTo": [
         {
           "word": "chmùra",
-          "note": "wiatr goni chmury"
+          "note": {
+            "polish": "wiatr goni chmury"
+          }
         }
       ],
       "examples": [
         {
           "example": "Bernata Chrzanowsczégò „Pòrësził wiater òd mòrza” (pòl.",
-          "note": "Kaszëbskô Wikipedijia: Medal m. Bernata Chrzanowsczégò „Pòrësził wiater òd mòrza” (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Medal m. Bernata Chrzanowsczégò „Pòrësził wiater òd mòrza” (csbwiki)"
+          }
         },
         {
           "example": "Medal miona Bernata Chrzanowsczégò „Pòrësził wiater òd mòrza” (pòl.",
-          "note": "Kaszëbskô Wikipedijia: Medal m. Bernata Chrzanowsczégò „Pòrësził wiater òd mòrza” (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Medal m. Bernata Chrzanowsczégò „Pòrësził wiater òd mòrza” (csbwiki)"
+          }
         }
       ]
     },
@@ -1021,24 +1403,34 @@
       "word": "sniég",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "snow",
+      "definition": {
+        "english": "snow"
+      },
       "polish": "śnieg",
       "english": "snow",
-      "note": "opad w postaci kryształków lodu",
+      "note": {
+        "polish": "opad w postaci kryształków lodu"
+      },
       "origin": "praindoeur *snei̯gʷʰ-"
     },
     {
       "word": "lód",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "ice",
+      "definition": {
+        "english": "ice"
+      },
       "polish": "lód",
       "english": "ice",
-      "note": "stały stan skupienia wody",
+      "note": {
+        "polish": "stały stan skupienia wody"
+      },
       "examples": [
         {
           "example": "Firn – to je lód – jegò przechódnô fòrma midzë sniegã a firnowim lodã.",
-          "note": "Kaszëbskô Wikipedijia: Firn (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Firn (csbwiki)"
+          }
         }
       ]
     },
@@ -1046,54 +1438,76 @@
       "word": "òdżin",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "fire",
+      "definition": {
+        "english": "fire"
+      },
       "polish": "ogień",
       "english": "fire",
-      "note": "płomienie i żar powstające podczas procesu gwałtownego utleniania",
+      "note": {
+        "polish": "płomienie i żar powstające podczas procesu gwałtownego utleniania"
+      },
       "origin": "od , od"
     },
     {
       "word": "droga",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "road",
+      "definition": {
+        "english": "road"
+      },
       "polish": "droga",
       "english": "road",
-      "note": "każdy wytyczony lub przyjęty pas terenu przeznaczony do ruchu pojazdów i ludzi, także zwierząt"
+      "note": {
+        "polish": "każdy wytyczony lub przyjęty pas terenu przeznaczony do ruchu pojazdów i ludzi, także zwierząt"
+      }
     },
     {
       "word": "góra",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "mountain",
+      "definition": {
+        "english": "mountain"
+      },
       "polish": "góra",
       "english": "mountain",
-      "note": "duże wzniesienie terenu"
+      "note": {
+        "polish": "duże wzniesienie terenu"
+      }
     },
     {
       "word": "noc",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "night",
+      "definition": {
+        "english": "night"
+      },
       "polish": "noc",
       "english": "night",
-      "note": "okres od zmierzchu do świtu",
+      "note": {
+        "polish": "okres od zmierzchu do świtu"
+      },
       "origin": "praindoeur *negʷ-"
     },
     {
       "word": "dzéń",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "day",
+      "definition": {
+        "english": "day"
+      },
       "polish": "dzień",
       "english": "day",
-      "note": "okres od świtu do zmierzchu",
+      "note": {
+        "polish": "okres od świtu do zmierzchu"
+      },
       "origin": "praindoeur. *dyeu– 'dzień, jasne niebo'",
       "antonymOf": "noc",
       "examples": [
         {
           "example": "Strzoda – dzéń tidzénia midzë wtórkã a czwiôrtkã.",
-          "note": "Kaszëbskô Wikipedijia: Strzoda (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Strzoda (csbwiki)"
+          }
         }
       ]
     },
@@ -1101,14 +1515,20 @@
       "word": "rok",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "year",
+      "definition": {
+        "english": "year"
+      },
       "polish": "rok",
       "english": "year",
-      "note": "czas, jaki w przybliżeniu zajmuje Ziemi obiegnięcie Słońca, równy 365 lub 366 dni",
+      "note": {
+        "polish": "czas, jaki w przybliżeniu zajmuje Ziemi obiegnięcie Słońca, równy 365 lub 366 dni"
+      },
       "idioms": [
         {
           "idiom": "cządë rokù",
-          "note": "pory roku (pl.wikt)"
+          "note": {
+            "polish": "pory roku (pl.wikt)"
+          }
         }
       ]
     },
@@ -1116,18 +1536,26 @@
       "word": "zëma",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "winter",
+      "definition": {
+        "english": "winter"
+      },
       "polish": "zima",
       "english": "winter",
-      "note": "najchłodniejsza z 4 astronomicznych (lub 6 klimatycznych) pór roku",
+      "note": {
+        "polish": "najchłodniejsza z 4 astronomicznych (lub 6 klimatycznych) pór roku"
+      },
       "examples": [
         {
           "example": "Na swiãtégò Grzegòrza zëma jidze do mòrza.",
-          "note": "Kaszëbskô Wikipedijia: 12 strëmiannika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 12 strëmiannika (csbwiki)"
+          }
         },
         {
           "example": "Pò swiãtim Grzegòrzu zëma ju ni mô tegò gòrzu.",
-          "note": "Kaszëbskô Wikipedijia: 12 strëmiannika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 12 strëmiannika (csbwiki)"
+          }
         }
       ]
     },
@@ -1135,19 +1563,27 @@
       "word": "lato",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "summer",
+      "definition": {
+        "english": "summer"
+      },
       "polish": "lato",
       "english": "summer",
-      "note": "pora roku, charakteryzująca się najwyższymi temperaturami",
+      "note": {
+        "polish": "pora roku, charakteryzująca się najwyższymi temperaturami"
+      },
       "antonymOf": "zëma",
       "examples": [
         {
           "example": "Lato to je snôżi i robòcy cząd rokù.",
-          "note": "Kaszëbskô Wikipedijia: Lato (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Lato (csbwiki)"
+          }
         },
         {
           "example": "Lato – je jednym z przédnich sztërzech cządów rokù.",
-          "note": "Kaszëbskô Wikipedijia: Lato (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Lato (csbwiki)"
+          }
         }
       ]
     },
@@ -1155,23 +1591,33 @@
       "word": "miono",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "name",
+      "definition": {
+        "english": "name"
+      },
       "polish": "imię",
       "english": "name",
-      "note": "indywidualna nazwa osoby i stworzeń wyższych (anioła, boga, diabła itd.), zwierzęcia, rośliny itp"
+      "note": {
+        "polish": "indywidualna nazwa osoby i stworzeń wyższych (anioła, boga, diabła itd.), zwierzęcia, rośliny itp"
+      }
     },
     {
       "word": "miesąc",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "moon, month",
+      "definition": {
+        "english": "moon, month"
+      },
       "polish": "księżyc; miesiąc",
       "english": "moon, month",
-      "note": "naturalny satelita Ziemi",
+      "note": {
+        "polish": "naturalny satelita Ziemi"
+      },
       "relatedTo": [
         {
           "word": "noc",
-          "note": "księżyc świeci w nocy"
+          "note": {
+            "polish": "księżyc świeci w nocy"
+          }
         }
       ],
       "origin": "praindoeur *meh₁-",
@@ -1201,11 +1647,15 @@
       "examples": [
         {
           "example": "Zélnik – ósmi miesąc roku w gregorijansczim kalãdôrzu.",
-          "note": "Kaszëbskô Wikipedijia: Zélnik (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Zélnik (csbwiki)"
+          }
         },
         {
           "example": "Czerwińc – szósti miesąc roku w gregorijansczim kalãdôrzu.",
-          "note": "Kaszëbskô Wikipedijia: Czerwińc (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Czerwińc (csbwiki)"
+          }
         }
       ]
     },
@@ -1213,24 +1663,34 @@
       "word": "gwiôzda",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "star",
+      "definition": {
+        "english": "star"
+      },
       "polish": "gwiazda",
       "english": "star",
-      "note": "ciało niebieskie będące skupiskiem związanej grawitacyjnie materii, w której zachodzą reakcje syntezy jądrowej",
+      "note": {
+        "polish": "ciało niebieskie będące skupiskiem związanej grawitacyjnie materii, w której zachodzą reakcje syntezy jądrowej"
+      },
       "relatedTo": [
         {
           "word": "noc",
-          "note": "gwiazdy świecą w nocy"
+          "note": {
+            "polish": "gwiazdy świecą w nocy"
+          }
         }
       ],
       "examples": [
         {
           "example": "Neùtronowô gwiôzda – pòwstaje w wënikù wëbùchù gwiôzdë tzw.",
-          "note": "Kaszëbskô Wikipedijia: Neùtronowô gwiôzda (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Neùtronowô gwiôzda (csbwiki)"
+          }
         },
         {
           "example": "Szacëje sã, że co tësãcznô gwiôzda w naszi Galaktice to neùtronowô gwiôzda.",
-          "note": "Kaszëbskô Wikipedijia: Neùtronowô gwiôzda (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Neùtronowô gwiôzda (csbwiki)"
+          }
         }
       ]
     },
@@ -1238,25 +1698,35 @@
       "word": "słuńce",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "NEUTER",
-      "definition": "sun",
+      "definition": {
+        "english": "sun"
+      },
       "polish": "słońce",
       "english": "sun",
-      "note": "gwiazda centralna układu planetarnego",
+      "note": {
+        "polish": "gwiazda centralna układu planetarnego"
+      },
       "relatedTo": [
         {
           "word": "dzéń",
-          "note": "słońce daje dzień"
+          "note": {
+            "polish": "słońce daje dzień"
+          }
         }
       ],
       "origin": "praindoeur *seh₂-u̯l̥-",
       "examples": [
         {
           "example": "Czej w Nowi Rok słuńce swiécy, pùsté bãdą stodołë ë sécë.",
-          "note": "Kaszëbskô Wikipedijia: 1 stëcznika (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: 1 stëcznika (csbwiki)"
+          }
         },
         {
           "example": "Słuńce skłôdô sã z gòrący plazmë, jaką ùtrzëmiwô grawitacjô i jaką sztôłtëje magneticzné òkrãżé.",
-          "note": "Kaszëbskô Wikipedijia: Słuńce (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Słuńce (csbwiki)"
+          }
         }
       ]
     },
@@ -1264,22 +1734,32 @@
       "word": "gadac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to talk",
+      "definition": {
+        "english": "to talk"
+      },
       "polish": "gadać",
       "english": "to talk",
-      "note": "mówić, rozmawiać",
+      "note": {
+        "polish": "mówić, rozmawiać"
+      },
       "examples": [
         {
           "example": "Lëdze gadają pò kaszëbskù.",
-          "note": "ludzie gadają po kaszubsku"
+          "note": {
+            "polish": "ludzie gadają po kaszubsku"
+          }
         },
         {
           "example": "òn mòże gadac i pisac pò kaszëbskù.",
-          "note": "Kaszëbskô Wikipedijia: Wójt (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Wójt (csbwiki)"
+          }
         },
         {
           "example": "Z pòczątkù je wôżnô cobë wiele gadac.",
-          "note": "Kaszëbskô Wikipedijia: Drëdżi jãzëk (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Drëdżi jãzëk (csbwiki)"
+          }
         }
       ]
     },
@@ -1287,10 +1767,14 @@
       "word": "spiéwac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to sing",
+      "definition": {
+        "english": "to sing"
+      },
       "polish": "śpiewać",
       "english": "to sing",
-      "note": "wykonywać melodię głosem",
+      "note": {
+        "polish": "wykonywać melodię głosem"
+      },
       "variation": {
         "presentVariations": {
           "firstPersonSingular": "spiéwóm",
@@ -1311,7 +1795,9 @@
       "examples": [
         {
           "example": "Òna spiéwô pò kaszëbskù.",
-          "note": "ona śpiewa po kaszubsku"
+          "note": {
+            "polish": "ona śpiewa po kaszubsku"
+          }
         }
       ]
     },
@@ -1319,33 +1805,47 @@
       "word": "grac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to play",
+      "definition": {
+        "english": "to play"
+      },
       "polish": "grać",
       "english": "to play",
-      "note": "brać udział w grze – sportowej, towarzyskiej itp",
+      "note": {
+        "polish": "brać udział w grze – sportowej, towarzyskiej itp"
+      },
       "origin": "prasł *jĭgr-"
     },
     {
       "word": "kòpac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to dig",
+      "definition": {
+        "english": "to dig"
+      },
       "polish": "kopać",
       "english": "to dig",
-      "note": "uderzać kogoś / coś nogą"
+      "note": {
+        "polish": "uderzać kogoś / coś nogą"
+      }
     },
     {
       "word": "płëwac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to swim",
+      "definition": {
+        "english": "to swim"
+      },
       "polish": "pływać",
       "english": "to swim",
-      "note": "poruszać się w wodzie, po wodzie lub innym płynie",
+      "note": {
+        "polish": "poruszać się w wodzie, po wodzie lub innym płynie"
+      },
       "examples": [
         {
           "example": "Òn chce pływac w jezerze.",
-          "note": "on chce pływać w jeziorze"
+          "note": {
+            "polish": "on chce pływać w jeziorze"
+          }
         }
       ]
     },
@@ -1353,18 +1853,26 @@
       "word": "latac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to fly",
+      "definition": {
+        "english": "to fly"
+      },
       "polish": "latać",
       "english": "to fly",
-      "note": "umieć przemieszczać się ponad gruntem, w powietrzu lub kosmosie",
+      "note": {
+        "polish": "umieć przemieszczać się ponad gruntem, w powietrzu lub kosmosie"
+      },
       "examples": [
         {
           "example": "Pszczołë mògą latac òd wczasnégò zymkù tam, gdze są kwiatë z chtërnëch mògą wząc kwiatowi piszk i nektar (kwiatny sok).",
-          "note": "Kaszëbskô Wikipedijia: Miodnô pszczoła (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Miodnô pszczoła (csbwiki)"
+          }
         },
         {
           "example": "Wëstãpiają blós òd zymkù do lata.",
-          "note": "Kaszëbskô Wikipedijia: Miodnô pszczoła (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Miodnô pszczoła (csbwiki)"
+          }
         }
       ]
     },
@@ -1372,14 +1880,20 @@
       "word": "jachtowac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to hunt",
+      "definition": {
+        "english": "to hunt"
+      },
       "polish": "polować",
       "english": "to hunt",
-      "note": "brać udział w polowaniu, tropić aby zabić",
+      "note": {
+        "polish": "brać udział w polowaniu, tropić aby zabić"
+      },
       "examples": [
         {
           "example": "Òne są tu òbjimniãti dzélową òchrónią, ale òd 1 rujana do 15 gromicznika mòże na nie jachtowac.",
-          "note": "Kaszëbskô Wikipedijia: Eùropejsczi bòber (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Eùropejsczi bòber (csbwiki)"
+          }
         }
       ]
     },
@@ -1387,43 +1901,61 @@
       "word": "dëchac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to breathe",
+      "definition": {
+        "english": "to breathe"
+      },
       "polish": "oddychać",
       "english": "to breathe",
-      "note": "pobierać tlen z naturalnego dla danego gatunku środowiska"
+      "note": {
+        "polish": "pobierać tlen z naturalnego dla danego gatunku środowiska"
+      }
     },
     {
       "word": "ùmierac",
       "partOfSpeech": "VERB",
       "partOfSpeechSubType": "CONJUGATION_I",
-      "definition": "to die",
+      "definition": {
+        "english": "to die"
+      },
       "polish": "umierać",
       "english": "to die",
-      "note": "kończyć swoje życie, przestawać żyć"
+      "note": {
+        "polish": "kończyć swoje życie, przestawać żyć"
+      }
     },
     {
       "word": "wiôldżi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "big",
+      "definition": {
+        "english": "big"
+      },
       "polish": "duży",
       "english": "big",
-      "note": "o nadzwyczaj dużych rozmiarach",
+      "note": {
+        "polish": "o nadzwyczaj dużych rozmiarach"
+      },
       "origin": "praindoeur *u̯elH-",
       "idioms": [
         {
           "idiom": "Wiôlgô Britanijô",
-          "note": "pl.wikt"
+          "note": {
+            "polish": "pl.wikt"
+          }
         }
       ],
       "examples": [
         {
           "example": "Wiôldżi smólsz (Limax maximus) – smôrzcz z rodzëznë smólszowatëch.",
-          "note": "Kaszëbskô Wikipedijia: Wiôldżi smólsz (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Wiôldżi smólsz (csbwiki)"
+          }
         },
         {
           "example": "Wiôldżi bagniôrz abò kùlin (Numenius arquata) – to je ôrt wiôldżégò ptôcha z rodzëznë bekasowatëch (Scolopacidae).",
-          "note": "Kaszëbskô Wikipedijia: Wiôldżi bagniôrz (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Wiôldżi bagniôrz (csbwiki)"
+          }
         }
       ]
     },
@@ -1431,19 +1963,27 @@
       "word": "môłi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "small",
+      "definition": {
+        "english": "small"
+      },
       "polish": "mały",
       "english": "small",
-      "note": "mający niewielkie rozmiary, nieduży, drobny, niski",
+      "note": {
+        "polish": "mający niewielkie rozmiary, nieduży, drobny, niski"
+      },
       "antonymOf": "wiôldżi",
       "examples": [
         {
           "example": "Môłi ksążã, jaczégò pòdjimnął sã Zbigórz Jankòwsczi.",
-          "note": "Kaszëbskô Wikipedijia: Le Petit Prince (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Le Petit Prince (csbwiki)"
+          }
         },
         {
           "example": "Môłi (Kaszëbsczi) Trzëgard abò Môłi (Kaszëbsczi) Trójgard (pòl.",
-          "note": "Kaszëbskô Wikipedijia: Môłi Trzëgard (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Môłi Trzëgard (csbwiki)"
+          }
         }
       ]
     },
@@ -1451,14 +1991,20 @@
       "word": "dłudżi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "long",
+      "definition": {
+        "english": "long"
+      },
       "polish": "długi",
       "english": "long",
-      "note": "mający znaczny wymiar podłużny (długość)",
+      "note": {
+        "polish": "mający znaczny wymiar podłużny (długość)"
+      },
       "examples": [
         {
           "example": "Zëma je dłëgô.",
-          "note": "zima jest długa"
+          "note": {
+            "polish": "zima jest długa"
+          }
         }
       ]
     },
@@ -1466,19 +2012,27 @@
       "word": "krótczi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "short",
+      "definition": {
+        "english": "short"
+      },
       "polish": "krótki",
       "english": "short",
-      "note": "mający małą długość",
+      "note": {
+        "polish": "mający małą długość"
+      },
       "antonymOf": "dłudżi",
       "examples": [
         {
           "example": "Jich dzóbk je môłi i krótczi.",
-          "note": "Kaszëbskô Wikipedijia: Sykórkòwaté (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Sykórkòwaté (csbwiki)"
+          }
         },
         {
           "example": "Òne są dosc môłé – 12 do 13 cm długotë i mają krótczi skrzidła a dłudżi ògón.",
-          "note": "Kaszëbskô Wikipedijia: Sykórkòwaté (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Sykórkòwaté (csbwiki)"
+          }
         }
       ]
     },
@@ -1486,19 +2040,27 @@
       "word": "cepłi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "warm",
+      "definition": {
+        "english": "warm"
+      },
       "polish": "ciepły",
       "english": "warm",
-      "note": "mający temperaturę równą temperaturze pokojowej lub niewiele od niej większą"
+      "note": {
+        "polish": "mający temperaturę równą temperaturze pokojowej lub niewiele od niej większą"
+      }
     },
     {
       "word": "zëmny",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "cold",
+      "definition": {
+        "english": "cold"
+      },
       "polish": "zimny",
       "english": "cold",
-      "note": "mający (względnie) niską temperaturę, wywołujący uczucie zimna",
+      "note": {
+        "polish": "mający (względnie) niską temperaturę, wywołujący uczucie zimna"
+      },
       "baseOf": "zëma",
       "antonymOf": "cepłi"
     },
@@ -1506,20 +2068,28 @@
       "word": "nowi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "new",
+      "definition": {
+        "english": "new"
+      },
       "polish": "nowy",
       "english": "new",
-      "note": "istniejący od niedawna",
+      "note": {
+        "polish": "istniejący od niedawna"
+      },
       "origin": "praindoeur *neu̯-"
     },
     {
       "word": "stôri",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "old",
+      "definition": {
+        "english": "old"
+      },
       "polish": "stary",
       "english": "old",
-      "note": "mający wiele lat, niemłody",
+      "note": {
+        "polish": "mający wiele lat, niemłody"
+      },
       "antonymOf": "nowi",
       "origin": "praindoeur *steh₂-"
     },
@@ -1527,10 +2097,14 @@
       "word": "dobri",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "good",
+      "definition": {
+        "english": "good"
+      },
       "polish": "dobry",
       "english": "good",
-      "note": "miły, uczynny, usłużny, szlachetny",
+      "note": {
+        "polish": "miły, uczynny, usłużny, szlachetny"
+      },
       "variation": {
         "base": "dobri",
         "comparative": "lepszi",
@@ -1539,7 +2113,9 @@
       "examples": [
         {
           "example": "Torf sã barżi żôlił jak pôlił ë to béł dosc dobri òpôł.",
-          "note": "Kaszëbskô Wikipedijia: Torf (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Torf (csbwiki)"
+          }
         }
       ]
     },
@@ -1547,15 +2123,21 @@
       "word": "złi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "bad",
+      "definition": {
+        "english": "bad"
+      },
       "polish": "zły",
       "english": "bad",
-      "note": "agresywny, zdenerwowany (w danej chwili)",
+      "note": {
+        "polish": "agresywny, zdenerwowany (w danej chwili)"
+      },
       "antonymOf": "dobri",
       "examples": [
         {
           "example": "Roczitnik – pòdłùg Kaszëbów, złi dëch, diôbëł co robi mòcny wiater.",
-          "note": "Kaszëbskô Wikipedijia: Roczitnik (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Roczitnik (csbwiki)"
+          }
         }
       ]
     },
@@ -1563,28 +2145,40 @@
       "word": "czerwòny",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "red",
+      "definition": {
+        "english": "red"
+      },
       "polish": "czerwony",
       "english": "red",
-      "note": "mający kolor pierwszego pasma tęczy, taki jak kolor świeżej krwi, truskawki itp.; mający kolor podstawowy",
+      "note": {
+        "polish": "mający kolor pierwszego pasma tęczy, taki jak kolor świeżej krwi, truskawki itp.; mający kolor podstawowy"
+      },
       "origin": "praindoeur *kʷr̥mi-"
     },
     {
       "word": "zelony",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "green",
+      "definition": {
+        "english": "green"
+      },
       "polish": "zielony",
       "english": "green",
-      "note": "mający kolor czwartego pasma tęczy, taki jak kolor świeżej trawy, szmaragdu, malachitu itp.; mający kolor pochodny, powstały ze zmieszania kolorów podstawowych: żółtego i niebieskiego",
+      "note": {
+        "polish": "mający kolor czwartego pasma tęczy, taki jak kolor świeżej trawy, szmaragdu, malachitu itp.; mający kolor pochodny, powstały ze zmieszania kolorów podstawowych: żółtego i niebieskiego"
+      },
       "examples": [
         {
           "example": "Zelony kątór (Bufotes viridis syn.",
-          "note": "Kaszëbskô Wikipedijia: Zelony kątór (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Zelony kątór (csbwiki)"
+          }
         },
         {
           "example": "Zelony mech (Leucobryum glaucum) – to je ôrt mechù.",
-          "note": "Kaszëbskô Wikipedijia: Zelony mech (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Zelony mech (csbwiki)"
+          }
         }
       ]
     },
@@ -1592,18 +2186,26 @@
       "word": "żôłti",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "yellow",
+      "definition": {
+        "english": "yellow"
+      },
       "polish": "żółty",
       "english": "yellow",
-      "note": "mający kolor trzeciego pasma tęczy, taki jak kolor żółtka, kwiatu jaskra, owocu cytryny itp.; mający kolor podstawowy",
+      "note": {
+        "polish": "mający kolor trzeciego pasma tęczy, taki jak kolor żółtka, kwiatu jaskra, owocu cytryny itp.; mający kolor podstawowy"
+      },
       "examples": [
         {
           "example": "Żôłti lëpin (Lupinus luteus L.) – to je jednorocznô roscëna z rodzëznë bòbòwatëch (Fabaceae).",
-          "note": "Kaszëbskô Wikipedijia: Żôłti lëpin (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Żôłti lëpin (csbwiki)"
+          }
         },
         {
           "example": "Żôłti miodownik (Melilotus officinalis) – to je jednorocznô abò dwalatnô roscëna z rodzëznë bòbòwatëch (Fabaceae).",
-          "note": "Kaszëbskô Wikipedijia: Żôłti miodownik (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Żôłti miodownik (csbwiki)"
+          }
         }
       ]
     },
@@ -1611,19 +2213,27 @@
       "word": "biôłi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "white",
+      "definition": {
+        "english": "white"
+      },
       "polish": "biały",
       "english": "white",
-      "note": "mający bardzo jasną barwę przeciwstawną do czarnego, taką jak czysty śnieg, mleko itp",
+      "note": {
+        "polish": "mający bardzo jasną barwę przeciwstawną do czarnego, taką jak czysty śnieg, mleko itp"
+      },
       "origin": "praindoeur *bʰelH-",
       "examples": [
         {
           "example": "Biôłi bòcón (Ciconia ciconia) – to je wiôldżi ptôch z rodzëznë bòcónowatëch (Ciconiidae).",
-          "note": "Kaszëbskô Wikipedijia: Biôłi bòcón (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Biôłi bòcón (csbwiki)"
+          }
         },
         {
           "example": "Biôłi nosoróg (Ceratotherium simum) – to je ôrt wiôldzégò niepôrokòpëtnégò suska z rodzëznë nosorógów.",
-          "note": "Kaszëbskô Wikipedijia: Biôłi nosoróg (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Biôłi nosoróg (csbwiki)"
+          }
         }
       ]
     },
@@ -1631,19 +2241,27 @@
       "word": "czôrny",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "black",
+      "definition": {
+        "english": "black"
+      },
       "polish": "czarny",
       "english": "black",
-      "note": "mający najciemniejszy możliwy kolor",
+      "note": {
+        "polish": "mający najciemniejszy możliwy kolor"
+      },
       "antonymOf": "biôłi",
       "examples": [
         {
           "example": "Czôrny bòcón (Ciconia nigra) – to je wiôldżi ptôch z rodzëznë bòcónowatëch (Ciconiidae).",
-          "note": "Kaszëbskô Wikipedijia: Czôrny bòcón (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Czôrny bòcón (csbwiki)"
+          }
         },
         {
           "example": "Czôrny dzëdzón (Dryocopus martius) – to je ôrt strzédnégò ptôcha z rodzëznë dzëdzónowatëch (Picidae).",
-          "note": "Kaszëbskô Wikipedijia: Czôrny dzëdzón (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Czôrny dzëdzón (csbwiki)"
+          }
         }
       ]
     },
@@ -1651,19 +2269,27 @@
       "word": "mòkri",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "wet",
+      "definition": {
+        "english": "wet"
+      },
       "polish": "mokry",
       "english": "wet",
-      "note": "pokryty lub nasiąknięty wodą, albo inną cieczą",
+      "note": {
+        "polish": "pokryty lub nasiąknięty wodą, albo inną cieczą"
+      },
       "origin": "prabałtosłowiański *mok-",
       "examples": [
         {
           "example": "Òn rosce w dosc mòkri zemi, a nie lubi za wiele słunôszka.",
-          "note": "Kaszëbskô Wikipedijia: Zwëczajny groch (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Zwëczajny groch (csbwiki)"
+          }
         },
         {
           "example": "Mòkri pióra są cãższé a të ptôch mòże pikòwac głãbok w wòda.",
-          "note": "Kaszëbskô Wikipedijia: Zwëczajny szëplôrz (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Zwëczajny szëplôrz (csbwiki)"
+          }
         }
       ]
     },
@@ -1671,16 +2297,22 @@
       "word": "sëchi",
       "partOfSpeech": "ADJECTIVE",
       "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
-      "definition": "dry",
+      "definition": {
+        "english": "dry"
+      },
       "polish": "suchy",
       "english": "dry",
-      "note": "nie wilgotny; pozbawiony wilgoci",
+      "note": {
+        "polish": "nie wilgotny; pozbawiony wilgoci"
+      },
       "antonymOf": "mòkri",
       "origin": "praindoeur *h₂seu̯s-",
       "examples": [
         {
           "example": "Sëchi Dwór – kaszëbskô wies w gminie Kòsôkòwò, w pùcczim krézu pòmòrsczégò wòjewództwa.",
-          "note": "Kaszëbskô Wikipedijia: Sëchi Dwór (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Sëchi Dwór (csbwiki)"
+          }
         }
       ]
     },
@@ -1688,68 +2320,96 @@
       "word": "jeden",
       "partOfSpeech": "NUMERAL",
       "partOfSpeechSubType": "INFLECTIV_NUMERAL",
-      "definition": "one",
+      "definition": {
+        "english": "one"
+      },
       "polish": "jeden",
       "english": "one",
-      "note": "liczba 1"
+      "note": {
+        "polish": "liczba 1"
+      }
     },
     {
       "word": "dwa",
       "partOfSpeech": "NUMERAL",
       "partOfSpeechSubType": "INFLECTIV_NUMERAL",
-      "definition": "two",
+      "definition": {
+        "english": "two"
+      },
       "polish": "dwa",
       "english": "two",
-      "note": "liczba 2",
+      "note": {
+        "polish": "liczba 2"
+      },
       "origin": "praindoeur *du̯o-"
     },
     {
       "word": "trzë",
       "partOfSpeech": "NUMERAL",
       "partOfSpeechSubType": "INFLECTIV_NUMERAL",
-      "definition": "three",
+      "definition": {
+        "english": "three"
+      },
       "polish": "trzy",
       "english": "three",
-      "note": "liczba 3",
+      "note": {
+        "polish": "liczba 3"
+      },
       "origin": "praindoeur *trei̯-"
     },
     {
       "word": "sztërë",
       "partOfSpeech": "NUMERAL",
       "partOfSpeechSubType": "INFLECTIV_NUMERAL",
-      "definition": "four",
+      "definition": {
+        "english": "four"
+      },
       "polish": "cztery",
       "english": "four",
-      "note": "liczba 4"
+      "note": {
+        "polish": "liczba 4"
+      }
     },
     {
       "word": "piãc",
       "partOfSpeech": "NUMERAL",
       "partOfSpeechSubType": "INFLECTIV_NUMERAL",
-      "definition": "five",
+      "definition": {
+        "english": "five"
+      },
       "polish": "pięć",
       "english": "five",
-      "note": "liczba 5"
+      "note": {
+        "polish": "liczba 5"
+      }
     },
     {
       "word": "mëma",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "FEMININE",
-      "definition": "mother (fam.)",
+      "definition": {
+        "english": "mother (fam.)"
+      },
       "polish": "mama",
       "english": "mother (fam.)",
-      "note": "rodzic płci żeńskiej",
+      "note": {
+        "polish": "rodzic płci żeńskiej"
+      },
       "synonymsOf": [
         "matka"
       ],
       "examples": [
         {
           "example": "Czej Mariô bëłô môłô, ji ùmiłotonô sostra Zofiô ùmarła na tifus, pò czim ùmarła téż ji mëma na sëchòtë.",
-          "note": "Kaszëbskô Wikipedijia: Mariô Skłodowskô-Curie (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Mariô Skłodowskô-Curie (csbwiki)"
+          }
         },
         {
           "example": "Ji mëma, Barnisłôwa z dodoma Boguskô herbù Topór, bëła katolëczką ë prowadniczką warszawsczi płôce dlô dzéwczãt.",
-          "note": "Kaszëbskô Wikipedijia: Mariô Skłodowskô-Curie (csbwiki)"
+          "note": {
+            "polish": "Kaszëbskô Wikipedijia: Mariô Skłodowskô-Curie (csbwiki)"
+          }
         }
       ]
     },
@@ -1757,10 +2417,14 @@
       "word": "fater",
       "partOfSpeech": "NOUN",
       "partOfSpeechSubType": "MASCULINE",
-      "definition": "father (fam.)",
+      "definition": {
+        "english": "father (fam.)"
+      },
       "polish": "tata",
       "english": "father (fam.)",
-      "note": "ojciec",
+      "note": {
+        "polish": "ojciec"
+      },
       "synonymsOf": [
         "òjc"
       ]

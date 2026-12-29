@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // No subagents in this project: the modules here are small enough that reading
+  // them directly is cheaper than delegating, and a subagent's summary of a
+  // store/mapper is not something to edit against. Last matching rule wins, so this
+  // denies the `subagent` action for every agent in this repository.
+  "permissions": [
+    { "action": "subagent", "resource": "*", "effect": "deny" }
+  ]
+}

@@ -12,5 +12,5 @@ data class SynonymDto(
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
     @field:NotMeaningOfUpdatedEntry(groups = [OnUpdate::class])
     val meaningId: Long = 0,
-    val note: String?
+    val note: LocalizedTextDto?
 )

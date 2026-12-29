@@ -4,5 +4,5 @@ import tk.aizydorczyk.kashubian.shared.graph.criteria.StringCriteria
 
 data class QuotesCriteriaExpression(
     val id: NumericCriteria?,
-    val note: NumericCriteria?,
+    val note: LocalizedTextCriteriaExpression??,
     val quote: StringCriteria?)

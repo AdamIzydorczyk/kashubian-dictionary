@@ -1,6 +1,6 @@
 ---
 name: Kashubian seed data
-description: Editing, validating or re-seeding the seed dataset in the entry-implementation module (kashubian-words.json) — seed file format, cross-entry link ordering, variation JSON shapes, sound files, data provenance rules, and the wipe-and-reseed procedure.
+description: Editing, validating or re-seeding the seed dataset in the entry-implementation module (kashubian-words.json) — seed file format, texts labelled by the language they are written in (LocalizedTextDto), cross-entry link ordering, variation JSON shapes, sound files, data provenance rules, and the wipe-and-reseed procedure.
 ---
 
 Rules that apply whenever touching the seed dataset
@@ -24,6 +24,30 @@ or the seeder (`.../kotlin/tk/aizydorczyk/kashubian/entry/impl/command/SeedKashu
     adjectives → `base`/`comparative`/`superlative`.
   The `CorrectVariationJsonFormatByPartOfSpeechSubType` validator rejects wrong
   shapes on REST create/update, and the frontend renders these exact shapes.
+
+## A text names the language it is written in
+
+`definition` and every `note` in the seed file are `LocalizedTextDto` objects, not
+strings — `SeedWord.definition`/`SeedWord.note` and the `note` of the
+`SeedExample`/`SeedProverb`/`SeedIdiom`/`SeedQuote`/`SeedRelated` rows in
+`SeedKashubianEntries.kt`:
+
+```jsonc
+"definition": { "english": "fish" },              // the gloss this dictionary holds
+"note": { "polish": "dorosły człowiek…" },        // the note this dictionary holds
+"examples": [{ "example": "…", "note": { "polish": "Kaszëbskô Wikipedijia: …" } }]
+```
+
+- The key is the language the text *is*, not the language it will be shown to. The
+  seed's definition glosses are English (Polish–Kashubian dictionary glosses
+  rendered in English) and its notes are Polish — label them honestly and let the
+  frontend choose what a reader sees; nothing here is machine-translated, and an
+  untranslated dictionary does not gain languages by relabelling them.
+- Keys: `polish`, `english`, `german`, `ukrainian`. Omit a key (or use `null`) for a
+  language the text does not exist in; an empty string is not a language. A definition
+  needs at least one; a note may have none.
+- Adding a translation of a seed text means adding a key to that same object — never a
+  new field, and never a second `note` for another language.
 
 ## Data policy — nothing invented
 

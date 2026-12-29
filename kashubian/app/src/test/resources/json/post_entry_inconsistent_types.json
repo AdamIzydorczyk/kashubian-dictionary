@@ -7,7 +7,9 @@
       "translation": {
         "polish": "test_polish"
       },
-      "definition": "test"
+      "definition": {
+        "polish": "test"
+      }
     }
   ]
 }

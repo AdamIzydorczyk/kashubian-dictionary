@@ -20,6 +20,8 @@ class GraphQLFields {
         const val MEANING_TYPE_PREFIX = "/Meaning"
         const val MEANING_SIMPLIFIED_TYPE_PREFIX = "/MeaningSimplified"
         const val KASHUBIAN_ENTRY_SIMPLIFIED_TYPE_PREFIX = "/KashubianEntrySimplified"
+        // a text field is no longer a scalar: its value is this type, one field per language
+        const val LOCALIZED_TEXT_TYPE_PREFIX = "/LocalizedText"
 
         const val OTHERS_NODE = ".others"
         const val SOUND_FILE_NODE = ".soundFile"

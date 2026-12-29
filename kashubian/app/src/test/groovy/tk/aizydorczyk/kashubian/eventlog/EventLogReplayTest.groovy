@@ -119,7 +119,7 @@ class EventLogReplayTest extends BaseTest {
             insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
             values (nextval('event_id_sequence'), 'RENAME_ENTRY',
                     '{"entryId": 1, "newWord": "whatever"}',
-                    'tester', timestamp '2026-01-01 00:00:00', 2)
+                    'tester', timestamp '2026-01-01 00:00:00', 3)
         """)
 
         when: "the entries are gone and the startup recreation runs"
@@ -151,8 +151,9 @@ class EventLogReplayTest extends BaseTest {
             values (nextval('event_id_sequence'), 'UPDATE_ENTRY',
                     '{"entryId": 999, "entryDto": {"word": "an-entry-of-nothing", "priority": false,
                        "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
-                       "meanings": [{"translation": {"polish": "nic"}, "definition": "nic"}]}}',
-                    'tester', timestamp '2026-01-01 00:00:00', 2)
+                       "meanings": [{"translation": {"polish": "nic"},
+                                     "definition": {"polish": "nic"}}]}}',
+                    'tester', timestamp '2026-01-01 00:00:00', 3)
         """)
 
         when:
@@ -174,18 +175,19 @@ class EventLogReplayTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "a v2 row written by an earlier build, audit still inside its payload, replays with the columns as its audit"() {
+    def "a row whose payload still embeds an audit replays with the columns as its audit"() {
         given: "a create whose payload still embeds an audit, while the row's columns carry another"
         jdbc.execute("""
             insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
             values (nextval('event_id_sequence'), 'CREATE_ENTRY',
                     '{"entryDto": {"word": "a-row-from-p2", "priority": false,
                        "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
-                       "meanings": [{"translation": {"polish": "słowo"}, "definition": "słowo"}]},
+                       "meanings": [{"translation": {"polish": "słowo"},
+                                     "definition": {"polish": "słowo"}}]},
                        "entryId": 7, "meaningIds": [7],
                        "auditingInformation": {"userName": "inside-the-payload",
                                               "executionTime": "2025-01-01T00:00:00"}}',
-                    'in-the-columns', timestamp '2026-01-01 00:00:00', 2)
+                    'in-the-columns', timestamp '2026-01-01 00:00:00', 3)
         """)
 
         when: "the startup recreation runs"
@@ -214,7 +216,8 @@ class EventLogReplayTest extends BaseTest {
                 .andExpect(status().isNoContent())
 
         mockMvc.perform(prepareRequest(put("$KASHUBIAN_ENTRY_PATH/${first.entryId}"),
-                entryBody("the-first-entry").replace('"note": "test"', '"note": "test, updated"')))
+                entryBody("the-first-entry")
+                        .replace('"polish": "test"', '"polish": "test, updated"')))
                 .andExpect(status().isOk())
 
         def removed = createEntry(entryBody("an-entry-deleted-again"))
@@ -240,6 +243,9 @@ class EventLogReplayTest extends BaseTest {
     /** The entries and the sequences they were written with; the event log stays. */
     private void wipeEntriesAndSequences() {
         jdbc.execute("TRUNCATE kashubian_entry CASCADE")
+        // `localized_text` is not reached by that cascade: its rows name their owner instead of
+        // referencing it, and TRUNCATE does not fire the triggers that clean them up
+        jdbc.execute("TRUNCATE localized_text")
         jdbc.execute("""
             select setval(c.oid, 1, false)
               from pg_class c join pg_namespace n on n.oid = c.relnamespace

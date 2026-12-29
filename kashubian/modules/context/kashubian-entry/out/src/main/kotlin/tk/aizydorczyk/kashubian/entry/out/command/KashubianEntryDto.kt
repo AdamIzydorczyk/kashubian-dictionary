@@ -35,7 +35,7 @@ data class KashubianEntryDto(
     @field:NotBlank(message = IS_BLANK, groups = [OnCreate::class, OnUpdate::class])
     @field:Size(max = 100, message = LENGTH_100_EXCEED, groups = [OnCreate::class, OnUpdate::class])
     val word: String?,
-    val note: String?,
+    val note: LocalizedTextDto?,
     // Jackson 3's kotlin module treats non-null params without defaults as required
     // creator properties; the old Jackson 2 leniency for absent primitives was false/0.
     val priority: Boolean = false,

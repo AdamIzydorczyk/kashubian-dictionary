@@ -1,6 +1,8 @@
 {
   "word": " ąčéëłńó ?ôœǫřšž! ",
-  "note": "test",
+  "note": {
+    "polish": "test"
+  },
   "priority": true,
   "partOfSpeech": "NOUN",
   "partOfSpeechSubType": "NEUTER",
@@ -26,7 +28,9 @@
   "others": [
     {
       "entryId": 1,
-      "note": "other_note_1"
+      "note": {
+        "polish": "other_note_1"
+      }
     }
   ],
   "meanings": [
@@ -37,43 +41,57 @@
         "german": " äöüß ",
         "ukrainian": "БбГгҐґДд"
       },
-      "definition": "definition_1",
+      "definition": {
+        "polish": "definition_1"
+      },
       "origin": "origin_1",
       "hyperonym": 1,
       "proverbs": [
         {
           "proverb": "proverb_1",
-          "note": "proverb_note_1"
+          "note": {
+            "polish": "proverb_note_1"
+          }
         }
       ],
       "idioms": [
         {
           "idiom": "idiom_1",
-          "note": "idiom_note_1"
+          "note": {
+            "polish": "idiom_note_1"
+          }
         }
       ],
       "quotes": [
         {
           "quote": "quote_1",
-          "note": "quote_note_1"
+          "note": {
+            "polish": "quote_note_1"
+          }
         }
       ],
       "examples": [
         {
           "example": "example_1",
-          "note": "example_note_1"
+          "note": {
+            "polish": "example_note_1"
+          }
         }
       ],
       "synonyms": [
         {
           "meaningId": 1,
-          "note": "synonym_note_1"
+          "note": {
+            "polish": "synonym_note_1"
+          }
         }
       ],
       "antonyms": [
         {
           "meaningId": 1,
-          "note": "antonym_note_1"
+          "note": {
+            "polish": "antonym_note_1"
+          }
         }
       ]
     },
@@ -84,46 +102,59 @@
         "german": "äöüß",
         "ukrainian": "БбГгҐґДд"
       },
-      "definition": "definition_2",
+      "definition": {
+        "polish": "definition_2"
+      },
       "origin": "origin_2",
       "hyperonym": 2,
       "proverbs": [
         {
           "proverb": "proverb_2",
-          "note": "proverb_note_2"
+          "note": {
+            "polish": "proverb_note_2"
+          }
         }
       ],
       "idioms": [
         {
           "idiom": "idiom_2",
-          "note": "idiom_note_2"
+          "note": {
+            "polish": "idiom_note_2"
+          }
         }
       ],
       "quotes": [
         {
           "quote": "quote_2",
-          "note": "quote_note_2"
+          "note": {
+            "polish": "quote_note_2"
+          }
         }
       ],
       "examples": [
         {
           "example": "example_2",
-          "note": "example_note_2"
+          "note": {
+            "polish": "example_note_2"
+          }
         }
       ],
       "synonyms": [
         {
           "meaningId": 2,
-          "note": "synonym_note_2"
+          "note": {
+            "polish": "synonym_note_2"
+          }
         }
       ],
       "antonyms": [
         {
           "meaningId": 2,
-          "note": "antonym_note_2"
+          "note": {
+            "polish": "antonym_note_2"
+          }
         }
       ]
     }
   ]
 }
-

@@ -88,6 +88,53 @@ On an empty database the app seeds itself (see below).
   throwaway `postgres:18.6-alpine` service container, so a build never touches the
   production database; the Docker image is pushed to ghcr.io afterwards.
 
+## Texts in four languages
+
+Every piece of prose in the dictionary — a meaning's `definition`, and every `note`
+(of an entry, an "other entry" link, an idiom, a proverb, a quote, a synonym, an
+antonym, an example) — is one text held in four language slots: Polish, English,
+German, Ukrainian. Any slot may be absent. A definition must be written in at least
+one language (`@AnyLanguageFilled`, mirrored by the trigger
+`validate_meaning_definition_exists`); a note may be written in none.
+
+- **Storage**: one table, `localized_text`, keyed by
+  `(owner_table, owner_id, field, language)` — `V1_0_8__localized_text.sql`. Which
+  languages a text exists in is rows, not columns, so adding a language to one text
+  never touches a table shape. The migration moves the text of the old `note` columns
+  and `meaning.definition` into their `pl` rows and drops those columns: existing
+  content is Polish, nothing is invented and nothing is machine-translated.
+- **Read (GraphQL)**: a text is one object naming its languages; the client picks:
+
+  ```graphql
+  { findAllKashubianEntries(page: {start: 0, limit: 1}) { select {
+      word
+      note { polish english german ukrainian }
+      meanings { definition { english } examples { example note { polish } } }
+  } } }
+  ```
+
+  Filtering works per language too:
+  `where: {meanings: {definition: {english: {_LIKE: "tongue"}}}}`. Each language of a
+  text is one correlated scalar subquery — never a join, which would multiply the rows
+  of a paged list.
+- **Write (REST)**: `note`/`definition` in the DTOs take the same object; a language
+  left out is not stored, a language blanked out is cleared.
+- **The server never chooses a language.** `../dictionary-fe` decides what a reader is
+  shown: the reader's own language of the text, else the closest other one, marked as
+  another language (Kashubian readers are shown the Polish text, since this dictionary
+  explains Kashubian in Polish). The admin editor writes all four languages of a text.
+- **Upgrading a database that already has data** (`./gradlew flywayMigrate`, or at
+  startup): the migration copies every text into its `pl` row and drops the columns —
+  verified against the 2026-12-28 production dump, where all 122 366 texts (44 759
+  definitions, 37 169 example notes, 17 097 see-also notes, 11 661 entry notes,
+  7 883 proverbs, 2 641 quotes, 1 156 idioms) moved with none lost and none orphaned,
+  the cleanup triggers and the deferred “a meaning must have a definition” invariant
+  hold, and `find_hyperonyms`/`find_hyponyms`/`find_word_of_the_day` keep working.
+  The `event` table is left alone; its old rows are history: this build writes event
+  payload contract **v3** (texts as objects) and refuses to *replay* a v2 row — so a
+  replay of a v2 log only works with the build that wrote it. On a development
+  database, wipe and re-seed instead (see “Reseeding after editing the seed JSON”).
+
 ## Development seed data
 
 `SeedKashubianEntries` (an `ApplicationRunner` in `:kashubian-entry:impl`) creates
@@ -107,14 +154,16 @@ event-log section above).
     {
       "word": "rëba",
       "partOfSpeech": "NOUN", "partOfSpeechSubType": "FEMININE",
-      "definition": "fish", "polish": "ryba", "english": "fish",
+      "definition": { "english": "fish" },   // a text names the language it is in
+      "note": { "polish": "dorosły człowiek…" },
+      "polish": "ryba", "english": "fish",
       "origin": "praindoeur ...",              // etymology (optional)
       "variation": { "nounVariation": { "nominative": "...", ... } },
       "sound": { "file": "sounds/mock-reba.mp3", "type": "audio/mpeg", "generated": true },
-      "examples": [{ "example": "...", "note": "source citation" }],
+      "examples": [{ "example": "...", "note": { "polish": "source citation" } }],
       "proverbs": [...], "idioms": [...], "quotes": [...],
       "synonymsOf": ["..."], "antonymOf": "...", "hypernymOf": "...",
-      "baseOf": "...", "relatedTo": [{ "word": "...", "note": "..." }]
+      "baseOf": "...", "relatedTo": [{ "word": "...", "note": { "polish": "..." } }]
     }
   ]
 }
@@ -183,6 +232,12 @@ All content is real, published material — nothing invented:
 - **Sound files**: the only seeded content that is not published material —
   clearly synthetic tones standing in for recordings that do not exist yet (see
   "Mock sound files"); never presented as pronunciations.
+- **Which language each text is**: the `definition` glosses come from
+  Polish–Kashubian dictionaries rendered in English, so they are labelled
+  `{"english": …}`; the notes (entry, examples, proverbs, quotes) are Polish
+  excerpts and are labelled `{"polish": …}`. Nothing was translated to fill the
+  other languages — an untranslated dictionary does not gain languages by
+  relabelling them, and the reader is shown the language the text really is.
 
 ### Reseeding after editing the seed JSON
 
@@ -213,7 +268,9 @@ generated on purpose.
 ## Custom queries & endpoints
 
 - `GET /custom-query/word-of-the-day` — random priority entry, changes twice a day,
-  returning the word and its definitions. It deliberately carries no entry `note`: the
+  returning the word and its definitions — each one a text per language, like any
+  other text of the dictionary (see “Texts in four languages”). It deliberately carries
+  no entry `note`: the
   frontend card gets the note from the public entry query instead, so neither this
   endpoint, its projection nor `find_word_of_the_day()` had to change
 - `GET /custom-query/variation-example/{partOfSpeechSubType}` — sample inflection

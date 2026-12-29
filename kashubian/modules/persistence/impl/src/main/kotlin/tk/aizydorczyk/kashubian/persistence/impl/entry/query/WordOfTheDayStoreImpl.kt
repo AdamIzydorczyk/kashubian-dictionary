@@ -1,17 +1,20 @@
 package tk.aizydorczyk.kashubian.persistence.impl.entry.query
 
+import tools.jackson.databind.ObjectMapper
 import org.springframework.jdbc.datasource.DataSourceUtils
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Propagation.SUPPORTS
 import org.springframework.transaction.annotation.Transactional
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.WordOfTheDayStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.view.WordOfTheDayRecord
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
 import javax.sql.DataSource
 
 /** The day's words via the schema's `find_word_of_the_day` function. */
 @Repository
 @Transactional(propagation = SUPPORTS)
-internal class WordOfTheDayStoreImpl(private val dataSource: DataSource) : WordOfTheDayStore {
+internal class WordOfTheDayStoreImpl(private val dataSource: DataSource,
+    private val objectMapper: ObjectMapper) : WordOfTheDayStore {
 
     override fun findRandomWordOfTheDay(seed: Double): List<WordOfTheDayRecord> =
             // The SQL function returns a refcursor; it lives only in the current transaction,
@@ -29,7 +32,12 @@ internal class WordOfTheDayStoreImpl(private val dataSource: DataSource) : WordO
                                     add(WordOfTheDayRecord(
                                             entryId = cursor.getLong("id"),
                                             word = cursor.getString("word"),
-                                            definition = cursor.getString("definition")))
+                                            // `find_word_of_the_day` answers the definition as the
+                                            // jsonb of its languages — the same json `LocalizedText`
+                                            // is named by
+                                            definition = objectMapper
+                                                    .readValue(cursor.getString("definition"),
+                                                            LocalizedText::class.java)))
                                 }
                             }
                         } ?: emptyList()

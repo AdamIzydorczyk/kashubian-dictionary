@@ -4,6 +4,8 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import tk.aizydorczyk.kashubian.entry.impl.graph.toGraph
+import tk.aizydorczyk.kashubian.entry.out.graph.model.LocalizedTextGraphQL
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.WordOfTheDayStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.view.WordOfTheDayRecord
 import java.time.Clock
@@ -51,7 +53,7 @@ class WordOfTheDayFinder(
             WordOfTheDay(
                     entryId = it.key.first,
                     word = it.key.second,
-                    definitions = it.value.map(WordOfTheDayRecord::definition))
+                    definitions = it.value.map { record -> record.definition.toGraph() })
         }.ifEmpty { listOf(WordOfTheDay(-1L, "", emptyList())) }.first()
 
 
@@ -62,4 +64,5 @@ fun AtomicReference<WordOfTheDayFinder.CachedWordOfTheDay>.seed() = this.get().s
 
 fun AtomicReference<WordOfTheDayFinder.CachedWordOfTheDay>.wordOfTheDay() = this.get().wordOfTheDay
 
-data class WordOfTheDay(val entryId: Long, val word: String, val definitions: List<String>)
+data class WordOfTheDay(val entryId: Long, val word: String,
+    val definitions: List<LocalizedTextGraphQL>)

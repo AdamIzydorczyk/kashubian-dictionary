@@ -203,7 +203,7 @@ class EventLogRecordingTest extends BaseTest {
         then: "the event carries exactly what the response answered - recovery reads the log, not the response"
         def event = eventStore.findAllEvents().first()
         event.eventType == "CREATE_ENTRY"
-        event.eventVersion == 2
+        event.eventVersion == 3
         event.payload.get("entryId").asLong() == (response.entryId as long)
         event.payload.get("meaningIds").collect { it.asLong() } == response.meaningIds.collect { it as long }
         and: "and the payload still carries the operation itself"
@@ -247,6 +247,29 @@ class EventLogRecordingTest extends BaseTest {
         failure.message.contains("contract version 1")
         failure.message.contains("recreate the data from the seed")
         and: "nothing was replayed into the database"
+        entryStore.countAllEntries() == 0L
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_legacy_v2_event.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "data recreation refuses the log whose texts were one untyped string"() {
+        given: "a version 2 log: its notes and definitions name no language, so they cannot be read here"
+        def failure = null
+
+        when: "the startup recreation runs"
+        try {
+            seeder.run(new DefaultApplicationArguments(new String[0]))
+        } catch (Exception expected) {
+            failure = expected
+        }
+
+        then: "the version that stopped it is named, not guessed at"
+        failure != null
+        failure.message.contains("legacy event log")
+        failure.message.contains("contract version 2")
+        and: "and the log's data stayed out of the database"
         entryStore.countAllEntries() == 0L
     }
 

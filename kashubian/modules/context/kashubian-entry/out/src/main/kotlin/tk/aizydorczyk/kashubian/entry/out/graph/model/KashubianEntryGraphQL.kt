@@ -7,7 +7,7 @@ data class KashubianEntryGraphQL(
     val id: Long,
     val word: String?,
     val normalizedWord: String?,
-    val note: String?,
+    val note: LocalizedTextGraphQL?,
     val priority: Boolean?,
     val partOfSpeech: String?,
     val partOfSpeechSubType: String?,

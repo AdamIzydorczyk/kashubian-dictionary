@@ -18,6 +18,7 @@ import tk.aizydorczyk.kashubian.entry.out.command.AntonymDto
 import tk.aizydorczyk.kashubian.entry.out.command.ExampleDto
 import tk.aizydorczyk.kashubian.entry.out.command.IdiomDto
 import tk.aizydorczyk.kashubian.entry.out.command.KashubianEntryDto
+import tk.aizydorczyk.kashubian.entry.out.command.LocalizedTextDto
 import tk.aizydorczyk.kashubian.entry.out.command.MeaningDto
 import tk.aizydorczyk.kashubian.entry.out.command.OtherDto
 import tk.aizydorczyk.kashubian.entry.out.command.ProverbDto
@@ -124,6 +125,12 @@ internal class SeedKashubianEntries(
  * base form) reference other seed words by name; the seeder resolves
  * them to database ids, so a referenced word must appear earlier in
  * the file than the word referencing it.
+ *
+ * Definitions and notes are named in the language they are written in — the same
+ * `LocalizedTextDto` shape the REST contract speaks, one field per language. This file is not
+ * translated: its definitions are English glosses from the Swadesh-style word lists, its notes
+ * are Polish (its `source` says where each kind came from), so those are the slots its texts
+ * name. A language a text does not name is a language it is not written in.
  */
 data class SeedVocabulary(
     val source: String? = null,
@@ -134,10 +141,10 @@ data class SeedWord(
     val word: String,
     val partOfSpeech: PartOfSpeechType,
     val partOfSpeechSubType: PartOfSpeechSubType,
-    val definition: String,
+    val definition: LocalizedTextDto,
     val polish: String,
     val english: String,
-    val note: String? = null,
+    val note: LocalizedTextDto? = null,
     val origin: String? = null,
     // inflection paradigm as JSON; keys must match the *Variation model for
     // the partOfSpeechSubType, validated on create like any other entry
@@ -172,9 +179,9 @@ data class SeedWord(
                     definition = definition,
                     origin = origin,
                     hyperonym = hypernymOf?.let { requireCreated(created, it, "hypernym of").meaningId },
-                    proverbs = proverbs.map { ProverbDto(it.proverb, it.note ?: "") },
-                    idioms = idioms.map { IdiomDto(it.idiom, it.note ?: "") },
-                    quotes = quotes.map { QuoteDto(it.quote, it.note ?: "") },
+                    proverbs = proverbs.map { ProverbDto(it.proverb, it.note) },
+                    idioms = idioms.map { IdiomDto(it.idiom, it.note) },
+                    quotes = quotes.map { QuoteDto(it.quote, it.note) },
                     examples = examples.map { ExampleDto(it.example, it.note) },
                     synonyms = synonymsOf.map {
                         SynonymDto(requireCreated(created, it, "synonym of").meaningId, null)
@@ -195,15 +202,15 @@ data class SeedWord(
 
 data class CreatedEntry(val entryId: Long, val meaningId: Long)
 
-data class SeedExample(val example: String, val note: String? = null)
+data class SeedExample(val example: String, val note: LocalizedTextDto? = null)
 
-data class SeedProverb(val proverb: String, val note: String? = null)
+data class SeedProverb(val proverb: String, val note: LocalizedTextDto? = null)
 
-data class SeedIdiom(val idiom: String, val note: String? = null)
+data class SeedIdiom(val idiom: String, val note: LocalizedTextDto? = null)
 
-data class SeedQuote(val quote: String, val note: String? = null)
+data class SeedQuote(val quote: String, val note: LocalizedTextDto? = null)
 
-data class SeedRelated(val word: String, val note: String? = null)
+data class SeedRelated(val word: String, val note: LocalizedTextDto? = null)
 
 /**
  * A sound file next to the seed vocabulary, stored as the entry's sound file.

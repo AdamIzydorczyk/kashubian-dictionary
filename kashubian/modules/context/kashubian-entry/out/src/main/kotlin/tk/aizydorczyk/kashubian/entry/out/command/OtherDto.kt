@@ -12,5 +12,5 @@ data class OtherDto(
     @field:NotUpdatedEntry(groups = [OnUpdate::class])
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
     val entryId: Long = 0,
-    val note: String?
+    val note: LocalizedTextDto?
 )

@@ -2,7 +2,7 @@ package tk.aizydorczyk.kashubian.entry.out.graph.model
 
 data class ProverbGraphQL(
     val id: Long,
-    val note: String?,
+    val note: LocalizedTextGraphQL?,
     val proverb: String?
 ) {
     override fun equals(other: Any?): Boolean {

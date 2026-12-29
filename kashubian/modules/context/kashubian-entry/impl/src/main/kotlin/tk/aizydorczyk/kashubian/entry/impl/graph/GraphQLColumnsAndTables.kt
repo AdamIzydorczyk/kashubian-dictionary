@@ -1,13 +1,63 @@
 package tk.aizydorczyk.kashubian.entry.impl.graph
 
+import org.jooq.Field
 import org.jooq.impl.DSL.field
 import org.jooq.impl.DSL.select
 import org.jooq.impl.DSL.selectCount
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Routines
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextField
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner
+import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.LOCALIZED_TEXT_TYPE_PREFIX
+import tk.aizydorczyk.kashubian.shared.joinedBy
+import tk.aizydorczyk.kashubian.shared.graph.FieldWithJoins
+import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 
 internal class GraphQLColumnsAndTables {
     companion object {
+        /**
+         * One language of one text field of one row: `localized_text` has no foreign key (its
+         * owner is named, not referenced), so it is read as a correlated subquery rather than a
+         * join. That is also what keeps the generated query honest — a request that asks for a
+         * note in one language pays for exactly one subquery, and a request that asks for no note
+         * pays for none.
+         */
+        fun localizedText(owner: LocalizedTextOwner, ownerId: Field<Long>,
+            field: LocalizedTextField, language: DictionaryTextLanguage) =
+            field(select(Tables.LOCALIZED_TEXT.CONTENT)
+                    .from(Tables.LOCALIZED_TEXT)
+                    .where(Tables.LOCALIZED_TEXT.OWNER_TABLE.eq(owner.table))
+                    .and(Tables.LOCALIZED_TEXT.OWNER_ID.eq(ownerId))
+                    .and(Tables.LOCALIZED_TEXT.FIELD.eq(field.column))
+                    .and(Tables.LOCALIZED_TEXT.LANGUAGE.eq(language.code)))
+
+        /**
+         * The four language selections of one text field, as `fieldToColumnRelations` wants them:
+         * the graph path of the field (`…​.note`) extended with the `LocalizedText` type and the
+         * language's field name, each bound to its subquery under `<alias prefix>_<language>`.
+         */
+        fun localizedTextRelations(graphPathOfField: String, aliasPrefix: String,
+            owner: LocalizedTextOwner, ownerId: Field<Long>,
+            field: LocalizedTextField): Map<String, Field<*>> =
+            DictionaryTextLanguage.entries.associate { language ->
+                "$graphPathOfField$LOCALIZED_TEXT_TYPE_PREFIX.${language.graphName}" to
+                        localizedText(owner, ownerId, field, language)
+                                .`as`("${aliasPrefix}_${language.code}")
+            }
+
+        /** The same fields for `relationsWithJoin`: searching a text says which language of it,
+         *  and reaches its owner through the joins that criteria path already needs. Unlike a
+         *  selection path, a criteria path is built by walking the criteria expression classes,
+         *  so it names the language under the field directly — no type segment between them. */
+        fun localizedTextCriteriaRelations(graphPathOfField: String, owner: LocalizedTextOwner,
+            ownerId: Field<Long>, field: LocalizedTextField,
+            joins: List<JoinTableWithCondition>): List<Pair<String, FieldWithJoins>> =
+            DictionaryTextLanguage.entries.map { language ->
+                "$graphPathOfField.${language.graphName}" to
+                        (localizedText(owner, ownerId, field, language) joinedBy joins)
+            }
+
         fun antonymMeaningEntryId() = antonymMeaningEntryTable().ID.`as`("antonym_meaning_entry_id")
         fun synonymMeaningEntryId() = synonymMeaningEntryTable().ID.`as`("synonym_meaning_entry_id")
         fun meaningEntryId() = meaningEntryTable().ID.`as`("meaning_entry_id")
@@ -35,18 +85,10 @@ internal class GraphQLColumnsAndTables {
 
         fun meaningEntryWord() = meaningEntryTable().WORD.`as`("meaning_entry_word")
         fun meaningEntryNormalizedWord() = meaningEntryTable().WORD.`as`("meaning_entry_normalized_word")
-        fun antonymMeaningDefinition() = antonymMeaningTable().DEFINITION.`as`("antonym_meaning_definition")
-        fun synonymMeaningDefinition() = synonymMeaningTable().DEFINITION.`as`("synonym_meaning_definition")
-        fun antonymNote() = antonymTable().NOTE.`as`("antonym_note")
-        fun synonymNote() = synonymTable().NOTE.`as`("synonym_note")
         fun idiomPhrasalVerb() = idiomTable().IDIOM_.`as`("idiom_idiom")
-        fun idiomNote() = idiomTable().NOTE.`as`("idiom_note")
         fun exampleExample() = exampleTable().EXAMPLE_.`as`("example_example")
-        fun exampleNote() = exampleTable().NOTE.`as`("example_note")
         fun quoteQuote() = quoteTable().QUOTE_.`as`("quote_quote")
-        fun quoteNote() = quoteTable().NOTE.`as`("quote_note")
         fun proverbProverb() = proverbTable().PROVERB_.`as`("proverb_proverb")
-        fun proverbNote() = proverbTable().NOTE.`as`("proverb_note")
         fun translationNormalizedUkrainian() =
             translationTable().NORMALIZED_UKRAINIAN.`as`("translation_normalized_ukrainian")
 
@@ -59,7 +101,6 @@ internal class GraphQLColumnsAndTables {
         fun translationEnglish() = translationTable().ENGLISH.`as`("translation_english")
         fun translationPolishNormalizedWord() =
             translationTable().NORMALIZED_POLISH.`as`("translation_normalized_polish")
-        fun meaningDefinition() = meaningTable().DEFINITION.`as`("meaning_definition")
         fun meaningOrigin() = meaningTable().ORIGIN.`as`("meaning_origin")
         fun translationPolish() = translationTable().POLISH.`as`("translation_polish")
         fun meaningHyponymsWithAlias() =
@@ -76,7 +117,6 @@ internal class GraphQLColumnsAndTables {
         fun soundFileType() = soundFileTable().TYPE.`as`("sound_file_type")
         fun otherEntryWord() = otherEntryTable().WORD.`as`("other_entry_word")
         fun otherEntryNormalizedWord() = otherEntryTable().WORD.`as`("other_entry_normalized_word")
-        fun otherNote() = otherTable().NOTE.`as`("other_note")
         fun entryDerivativesWithAlias() =
             field(select(Routines.findDerivatives(entryTable().ID))).`as`("entry_derivatives")
 
@@ -90,7 +130,6 @@ internal class GraphQLColumnsAndTables {
 
         fun entryPartOfSpeechSubType() = entryTable().PART_OF_SPEECH_SUB_TYPE.`as`("entry_part_of_speech_sub_type")
         fun entryPartOfSpeech() = entryTable().PART_OF_SPEECH.`as`("entry_part_of_speech")
-        fun entryNote() = entryTable().NOTE.`as`("entry_note")
         fun entryPriority() = entryTable().PRIORITY.`as`("entry_priority")
         fun entryVariation() = entryTable().VARIATION.`as`("entry_variation")
         fun entryNormalizedWord() = entryTable().NORMALIZED_WORD.`as`("entry_normalized_word")
@@ -118,7 +157,6 @@ internal class GraphQLColumnsAndTables {
         fun entryBaseId() = entryBaseTable().ID.`as`("entry_base_id")
         fun entryBaseTable() = Tables.KASHUBIAN_ENTRY.`as`("entry_base")
         fun meaningHyperonymEntryWord() = meaningHyperonymEntryTable().WORD.`as`("meaning_hyperonym_entry_word")
-        fun meaningHyperonymDefinition() = meaningHyperonymTable().DEFINITION.`as`("meaning_hyperonym_definition")
         fun entryBaseWord() = entryBaseTable().WORD.`as`("entry_base_word")
         fun entryBaseNormalizedWord() = entryBaseTable().WORD.`as`("entry_base_normalized_word")
         fun entryTable() = Tables.KASHUBIAN_ENTRY.`as`("entry")

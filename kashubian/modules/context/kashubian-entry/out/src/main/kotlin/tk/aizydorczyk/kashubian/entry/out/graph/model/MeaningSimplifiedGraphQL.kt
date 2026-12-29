@@ -2,7 +2,7 @@ package tk.aizydorczyk.kashubian.entry.out.graph.model
 
 data class MeaningSimplifiedGraphQL(
     val id: Long,
-    val definition: String?,
+    val definition: LocalizedTextGraphQL?,
     var kashubianEntry: KashubianEntrySimplifiedGraphQL? = null
 ) {
     override fun equals(other: Any?): Boolean {

@@ -1,6 +1,8 @@
 {
   "word": "test_word",
-  "note": "test_note",
+  "note": {
+    "polish": "test_note"
+  },
   "partOfSpeech": "ADJECTIVE",
   "partOfSpeechSubType": "INFLECTIV_ADJECTIVE",
   "variation": {
@@ -16,7 +18,9 @@
         "german": null,
         "ukrainian": null
       },
-      "definition": "test_definition"
+      "definition": {
+        "polish": "test_definition"
+      }
     }
   ]
 }

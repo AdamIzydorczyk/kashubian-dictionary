@@ -8,7 +8,7 @@ import tk.aizydorczyk.kashubian.shared.graph.criteria.JsonCriteria
 data class MeaningsCriteriaExpression(
     val id: NumericCriteria?,
     val origin: StringCriteria?,
-    val definition: StringCriteria?,
+    val definition: LocalizedTextCriteriaExpression?,
     val hyperonyms: JsonCriteria?,
     val hyponyms: JsonCriteria?,
     val synonyms: SynonymsCriteriaExpression?,

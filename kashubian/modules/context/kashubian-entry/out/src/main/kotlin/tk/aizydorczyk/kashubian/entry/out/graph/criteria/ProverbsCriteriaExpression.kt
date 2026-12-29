@@ -4,5 +4,5 @@ import tk.aizydorczyk.kashubian.shared.graph.criteria.StringCriteria
 
 data class ProverbsCriteriaExpression(
     val id: NumericCriteria?,
-    val note: StringCriteria?,
+    val note: LocalizedTextCriteriaExpression?,
     val proverb: StringCriteria?)

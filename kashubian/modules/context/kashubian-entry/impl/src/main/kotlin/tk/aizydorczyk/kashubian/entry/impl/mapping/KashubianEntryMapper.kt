@@ -39,7 +39,7 @@ internal class KashubianEntryMapper {
             modifiedBy = null,
             word = dto.word,
             normalizedWord = null,
-            note = dto.note,
+            note = dto.note?.toLocalizedText(),
             priority = dto.priority,
             partOfSpeech = dto.partOfSpeech,
             partOfSpeechSubType = dto.partOfSpeechSubType,
@@ -49,13 +49,13 @@ internal class KashubianEntryMapper {
             others = dto.others.mapNotNull { otherDtoToDraft(it) }
     )
 
-    fun toDraft(dto: ProverbDto): ProverbDraft = ProverbDraft(0, dto.proverb, dto.note, 0)
+    fun toDraft(dto: ProverbDto): ProverbDraft = ProverbDraft(0, dto.proverb, dto.note?.toLocalizedText(), 0)
 
     fun otherDtoToDraft(otherDto: OtherDto?): OtherDraft? =
         otherDto?.let {
             OtherDraft(
                     0L,
-                    it.note,
+                    it.note?.toLocalizedText(),
                     it.entryId,
                     0L
             )
@@ -65,7 +65,7 @@ internal class KashubianEntryMapper {
         synonymDto?.let {
             SynonymDraft(
                     0L,
-                    it.note,
+                    it.note?.toLocalizedText(),
                     it.meaningId,
                     0L
             )
@@ -75,7 +75,7 @@ internal class KashubianEntryMapper {
         antonymDto?.let {
             AntonymDraft(
                     0L,
-                    it.note,
+                    it.note?.toLocalizedText(),
                     it.meaningId,
                     0L
             )
@@ -84,7 +84,7 @@ internal class KashubianEntryMapper {
     private fun toDraft(dto: MeaningDto): MeaningDraft = MeaningDraft(
             id = 0,
             translation = dto.translation?.let { toDraft(it) },
-            definition = dto.definition,
+            definition = dto.definition?.toLocalizedText(),
             origin = dto.origin,
             hyperonym = dto.hyperonym,
             proverbs = dto.proverbs.map { toDraft(it) },
@@ -109,9 +109,9 @@ internal class KashubianEntryMapper {
             meaning = 0
     )
 
-    private fun toDraft(dto: IdiomDto): IdiomDraft = IdiomDraft(0, dto.idiom, dto.note, 0)
+    private fun toDraft(dto: IdiomDto): IdiomDraft = IdiomDraft(0, dto.idiom, dto.note?.toLocalizedText(), 0)
 
-    private fun toDraft(dto: QuoteDto): QuoteDraft = QuoteDraft(0, dto.quote, dto.note, 0)
+    private fun toDraft(dto: QuoteDto): QuoteDraft = QuoteDraft(0, dto.quote, dto.note?.toLocalizedText(), 0)
 
-    private fun toDraft(dto: ExampleDto): ExampleDraft = ExampleDraft(0, dto.example, dto.note, 0)
+    private fun toDraft(dto: ExampleDto): ExampleDraft = ExampleDraft(0, dto.example, dto.note?.toLocalizedText(), 0)
 }

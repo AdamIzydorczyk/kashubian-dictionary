@@ -1,6 +1,8 @@
 {
   "word": "test_word",
-  "note": "test_note",
+  "note": {
+    "polish": "test_note"
+  },
   "partOfSpeech": "NOUN",
   "partOfSpeechSubType": "FEMININE",
   "base": 1,
@@ -19,7 +21,9 @@
       "translation": {
         "polish": "test_polish"
       },
-      "definition": "Kolczasty krzew, na którym rosną niewielkie, kuliste owoce."
+      "definition": {
+        "polish": "Kolczasty krzew, na którym rosną niewielkie, kuliste owoce."
+      }
     }
   ]
 }

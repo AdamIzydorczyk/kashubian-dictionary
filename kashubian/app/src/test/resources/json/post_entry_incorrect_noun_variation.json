@@ -50,7 +50,9 @@
       "translation": {
         "polish": "test_polish"
       },
-      "definition": "test_definition"
+      "definition": {
+        "polish": "test_definition"
+      }
     }
   ]
 }

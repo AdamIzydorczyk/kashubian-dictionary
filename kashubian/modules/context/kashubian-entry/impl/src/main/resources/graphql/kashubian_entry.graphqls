@@ -19,7 +19,7 @@ input Page {
 
 input KashubianEntryCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     word: StringCriteria
     normalizedWord: NormalizedCriteria
     variation: JsonCriteria
@@ -41,7 +41,7 @@ input KashubianEntryCriteriaExpressionSimplified{
 input MeaningsCriteriaExpression{
     id: NumericCriteria
     origin: StringCriteria
-    definition: StringCriteria
+    definition: LocalizedTextCriteriaExpression
     hyperonym: JsonCriteria
     hyperonyms: JsonCriteria
     hyponyms: JsonCriteria
@@ -57,7 +57,7 @@ input MeaningsCriteriaExpression{
 
 input MeaningsCriteriaExpressionSimplified{
     id: NumericCriteria
-    definition: StringCriteria
+    definition: LocalizedTextCriteriaExpression
     kashubianEntry: KashubianEntryCriteriaExpressionSimplified
 }
 
@@ -75,43 +75,43 @@ input TranslationCriteriaExpression{
 
 input SynonymsCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     synonym: MeaningsCriteriaExpressionSimplified
 }
 
 input IdiomsCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     idiom: StringCriteria
 }
 
 input ExamplesCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     example: StringCriteria
 }
 
 input AntonymsCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     antonym: MeaningsCriteriaExpressionSimplified
 }
 
 input QuotesCriteriaExpression{
     id: NumericCriteria
-    note: NumericCriteria
+    note: LocalizedTextCriteriaExpression
     quote: StringCriteria
 }
 
 input ProverbsCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     proverb: StringCriteria
 }
 
 input OthersCriteriaExpression{
     id: NumericCriteria
-    note: StringCriteria
+    note: LocalizedTextCriteriaExpression
     other: KashubianEntryCriteriaExpressionSimplified
 }
 
@@ -143,6 +143,13 @@ input JsonCriteria{
     BY_JSON: JsonNode
 }
 
+input LocalizedTextCriteriaExpression{
+    polish: StringCriteria
+    english: StringCriteria
+    german: StringCriteria
+    ukrainian: StringCriteria
+}
+
 #-------------------------------------
 #TYPES
 #-------------------------------------
@@ -165,7 +172,7 @@ type KashubianEntry {
     normalizedWord(orderBy: OrderBy): String
     variation: JSON
     priority(orderBy: OrderBy): Boolean
-    note(orderBy: OrderBy): String
+    note: LocalizedText
     partOfSpeech(orderBy: OrderBy): PartOfSpeechType
     partOfSpeechSubType(orderBy: OrderBy): PartOfSpeechSubType
     meaningsCount(orderBy: OrderBy): Int
@@ -191,13 +198,13 @@ type SoundFile{
 type Other{
     id(orderBy: OrderBy): Int
     other: KashubianEntrySimplified
-    note(orderBy: OrderBy): String
+    note: LocalizedText
 }
 
 type Meaning{
     id(orderBy: OrderBy): Int
     origin(orderBy: OrderBy): String
-    definition(orderBy: OrderBy): String
+    definition: LocalizedText
     hyperonym: MeaningSimplified
     hyperonyms: JSON
     hyponyms: JSON
@@ -213,20 +220,29 @@ type Meaning{
 
 type MeaningSimplified{
     id(orderBy: OrderBy): Int
-    definition(orderBy: OrderBy): String
+    definition: LocalizedText
     kashubianEntry: KashubianEntrySimplified
 }
 
 type Synonym {
     id(orderBy: OrderBy): Int
     synonym: MeaningSimplified
-    note(orderBy: OrderBy): String
+    note: LocalizedText
 }
 
 type Proverb {
     id(orderBy: OrderBy): Int
-    note(orderBy: OrderBy): String
+    note: LocalizedText
     proverb(orderBy: OrderBy): String
+}
+
+# one text of the dictionary, in every language it is written in; the client picks which one to
+# show, and falls back to another language when this text has none of the reader's
+type LocalizedText {
+    polish: String
+    english: String
+    german: String
+    ukrainian: String
 }
 
 type Translation {
@@ -243,25 +259,25 @@ type Translation {
 
 type Quote {
     id(orderBy: OrderBy): Int
-    note(orderBy: OrderBy): String
+    note: LocalizedText
     quote(orderBy: OrderBy): String
 }
 
 type Antonym {
     id(orderBy: OrderBy): Int
-    note(orderBy: OrderBy): String
+    note: LocalizedText
     antonym: MeaningSimplified
 }
 
 type Example {
     id(orderBy: OrderBy): Int
-    note(orderBy: OrderBy): String
+    note: LocalizedText
     example(orderBy: OrderBy): String
 }
 
 type Idiom {
     id(orderBy: OrderBy): Int
-    note(orderBy: OrderBy): String
+    note: LocalizedText
     idiom(orderBy: OrderBy): String
 }
 

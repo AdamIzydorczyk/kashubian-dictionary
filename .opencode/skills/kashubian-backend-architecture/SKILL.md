@@ -71,6 +71,50 @@ module is named outside those edges:
   public entry query) and
   `GET /custom-query/variation-example/{partOfSpeechSubType}`.
 
+## Every text is one text per language
+
+A meaning's `definition`, and every note (of an entry, an "other entry" link, an
+idiom, proverb, quote, synonym, antonym or example) is one `LocalizedText`: the same
+text in Polish, English, German and Ukrainian, any of which may be absent. A
+definition must be written in at least one language (`@AnyLanguageFilled` in
+`entry/out/validators/`, mirrored by the DB's `validate_meaning_definition_exists`);
+a note may be written in none.
+
+- Storage: one shared table, `localized_text`, keyed by
+  `(owner_table, owner_id, field, language)` — migration
+  `kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_8__localized_text.sql`.
+  Not columns per language on the owner tables, not a jsonb blob: which languages a
+  text exists in is data. Each owner table has a `<table>_delete_localized_text_trigger`
+  for its removals; `TRUNCATE` does not fire triggers, so test fixtures must
+  `TRUNCATE localized_text` by name (it has no foreign key to cascade from).
+- Types: `persistence/out/entry/values/LocalizedText.kt` (`LocalizedText` keyed by the
+  `DictionaryTextLanguage` enum, plus `LocalizedTextField`/`LocalizedTextOwner`) is the
+  store's shape; `entry/out/command/LocalizedTextDto.kt` the REST and event payload
+  shape; `entry/impl/graph/LocalizedTextReading.kt` the read-model shape. GraphQL
+  `LocalizedText` names its fields (`polish`, `english`, `german`, `ukrainian`);
+  `LocalizedTextTextField` (that type's name in the criteria inputs) does the same in
+  `where`.
+- Read path: one correlated scalar subquery per language of every text the query
+  selects — 12 owner/field combinations, aliased `<owner>_<field>_<lang>`, built by
+  `localizedTextColumns()`/`localizedTextCriteriaFields()` in
+  `entry/impl/graph/KashubianEntryQueryRelations.kt` and `MeaningQueryRelations.kt`.
+  Never a join: a joined text would multiply the rows of the page being paged.
+  Selection paths carry the type segment (`…note./LocalizedText.polish`), criteria
+  paths do not (`select.meanings.definition.english`), because criteria relations are
+  derived by walking the criteria classes.
+- The store writes texts only through `KashubianEntryStoreImpl.writeLocalizedText`
+  (delete then insert per owner/field, and no row at all for an absent language);
+  `moveIdSequencesPastStoredIds` includes `LOCALIZED_TEXT_ID_SEQUENCE`.
+- Two vocabularies on purpose: the jsonb hierarchy columns (`meanings.hyperonyms`,
+  `hyponyms`) and the SQL functions that build them (`find_hyperonyms`, `find_hyponyms`,
+  `find_word_of_the_day`) key a text by language *code* (`pl`), as they did before this
+  change; GraphQL and REST name them (`polish`). Nothing consumes the jsonb texts today.
+- Which language a reader is shown is never the backend's decision: a query asks for a
+  text and gets all of its languages. `../dictionary-fe` decides per reader in
+  `src/app/modules/entry/localized-text.ts` (Kashubian readers get the Polish text,
+  since this dictionary explains Kashubian in Polish; a missing language falls back to
+  another one, marked as another language). The admin editor writes all four.
+
 ## Event log (same-transaction outbox, versioned payloads, loud replay)
 
 The `event` table is an outbox written in the transaction of the write it records: the
@@ -84,7 +128,10 @@ records nothing (a spec pins it), so every write path must run in one.
 - Payloads are snapshots of the command shapes at record time, versioned by
   `EVENT_CONTRACT_VERSION` in `entry/out/events/` and stamped into the row's
   `event_version` column. A v2 `CREATE_ENTRY` carries the ids its write produced
-  (`entryId`, `meaningIds`) — recovery reads the log, not a response.
+  (`entryId`, `meaningIds`); **v3** is the current contract, where every definition and
+  note became a `LocalizedTextDto` — a v2 row is refused rather than guessed at, so an
+  old log is replayed by the build that wrote it or not at all. Recovery reads the log,
+  not a response.
 - The audit is the row's `invoked_by`/`invoked_at` columns and never travels inside the
   payload (`auditingInformation` is Jackson-write-only on the event interface).
 - Replay is `ReplayEntryLog` (`entry/impl/command/`), reached from `SeedKashubianEntries`
@@ -105,7 +152,9 @@ changes are contract changes.
 ## Schema ownership
 
 - Flyway owns the schema: `kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_0__initdb.sql`
-  … `V1_0_7__entry_meanings_check_respects_deleted_entry.sql` (functions and triggers are SQL too). The Flyway plugin is
+  … `V1_0_8__localized_text.sql` (functions and triggers are SQL too; `V1_0_8` moves the
+  text of every `note` column and `meaning.definition` into `localized_text` as its
+  Polish row and drops those columns). The Flyway plugin is
   applied in that module (`apply false` at the root breaks Flyway 10+'s SPI lookup).
 - There is no runtime schema validation any more (no Hibernate): Flyway owns the schema,
   and **any table change flows through `generateJooq`** — the store and the read models are

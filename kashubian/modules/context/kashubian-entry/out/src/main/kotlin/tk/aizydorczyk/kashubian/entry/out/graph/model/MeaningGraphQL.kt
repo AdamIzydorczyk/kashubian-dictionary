@@ -5,7 +5,7 @@ import tk.aizydorczyk.kashubian.shared.graph.GraphQLModel
 
 data class MeaningGraphQL(
     val id: Long,
-    val definition: String?,
+    val definition: LocalizedTextGraphQL?,
     val origin: String?,
     var hyperonym: MeaningSimplifiedGraphQL? = null,
     val hyperonyms: JsonNode?,

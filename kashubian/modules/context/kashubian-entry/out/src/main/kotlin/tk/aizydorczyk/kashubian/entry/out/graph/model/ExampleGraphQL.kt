@@ -3,7 +3,7 @@ package tk.aizydorczyk.kashubian.entry.out.graph.model
 
 data class ExampleGraphQL(
     val id: Long,
-    val note: String?,
+    val note: LocalizedTextGraphQL?,
     val example: String?,
 ) {
     override fun equals(other: Any?): Boolean {

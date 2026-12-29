@@ -71,8 +71,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     MeaningSimplifiedGraphQL(
                             id = id,
-                            definition = record.fetchValueOrNull("meaning_hyperonym_definition",
-                                    String::class.java))
+                            definition = record.localizedText("meaning_hyperonym_definition"))
                 },
                 "meaning_id",
                 meanings,
@@ -150,8 +149,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     ExampleGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("example_note",
-                                    String::class.java),
+                            note = record.localizedText("example_note"),
                             example = record.fetchValueOrNull("example_example",
                                     String::class.java))
                 },
@@ -171,8 +169,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     PhrasalVerbGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("idiom_note",
-                                    String::class.java),
+                            note = record.localizedText("idiom_note"),
                             idiom = record.fetchValueOrNull("idiom_idiom",
                                     String::class.java))
                 },
@@ -192,8 +189,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     ProverbGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("proverb_note",
-                                    String::class.java),
+                            note = record.localizedText("proverb_note"),
                             proverb = record.fetchValueOrNull("proverb_proverb",
                                     String::class.java))
                 },
@@ -213,8 +209,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     QuoteGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("quote_note",
-                                    String::class.java),
+                            note = record.localizedText("quote_note"),
                             quote = record.fetchValueOrNull("quote_quote",
                                     String::class.java))
                 },
@@ -277,8 +272,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                     MeaningGraphQL(
                             id = id,
                             definition =
-                            record.fetchValueOrNull("meaning_definition",
-                                    String::class.java),
+                            record.localizedText("meaning_definition"),
                             origin =
                             record.fetchValueOrNull("meaning_origin",
                                     String::class.java),
@@ -325,8 +319,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     OtherGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("other_note",
-                                    String::class.java))
+                            note = record.localizedText("other_note"))
                 },
                 "entry_id",
                 entries,
@@ -347,8 +340,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                                     String::class.java),
                             normalizedWord = record.fetchValueOrNull("entry_normalized_word",
                                     String::class.java),
-                            note = record.fetchValueOrNull("entry_note",
-                                    String::class.java),
+                            note = record.localizedText("entry_note"),
                             priority = record.fetchValueOrNull("entry_priority",
                                     Boolean::class.java),
                             partOfSpeech = record.fetchValueOrNull("entry_part_of_speech",
@@ -375,8 +367,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     AntonymGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("antonym_note",
-                                    String::class.java))
+                            note = record.localizedText("antonym_note"))
                 },
                 "meaning_id",
                 meanings,
@@ -394,8 +385,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     SynonymGraphQL(
                             id = id,
-                            note = record.fetchValueOrNull("synonym_note",
-                                    String::class.java))
+                            note = record.localizedText("synonym_note"))
                 },
                 "meaning_id",
                 meanings,
@@ -413,8 +403,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     MeaningSimplifiedGraphQL(
                             id = id,
-                            definition = record.fetchValueOrNull("synonym_meaning_definition",
-                                    String::class.java))
+                            definition = record.localizedText("synonym_meaning_definition"))
                 },
                 "synonym_id",
                 synonyms,
@@ -432,8 +421,7 @@ internal class KashubianEntryGraphQLMapper : GraphQLMapper<KashubianEntryGraphQL
                 { id ->
                     MeaningSimplifiedGraphQL(
                             id = id,
-                            definition = record.fetchValueOrNull("antonym_meaning_definition",
-                                    String::class.java))
+                            definition = record.localizedText("antonym_meaning_definition"))
                 },
                 "antonym_id",
                 antonyms,

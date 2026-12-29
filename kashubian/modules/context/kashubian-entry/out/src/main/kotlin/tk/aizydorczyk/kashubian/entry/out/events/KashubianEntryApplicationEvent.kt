@@ -11,8 +11,12 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * Version 1 is the log as created by `V1_0_5__event.sql` — no version column, and a
  * `CREATE_ENTRY` payload without the ids the write produced. Version 2 records those ids,
  * which is what lets a replay reproduce them instead of hoping the sequences line up.
+ * Version 3 is the localized text: a payload's notes and definitions are no longer strings but
+ * objects of the four languages (`LocalizedTextDto`), so a version 2 payload would either fail
+ * to read or invent a Polish slot out of an untyped string. Old logs stay on disk; the replay
+ * says so loudly, and the data comes from a reseed or a migrated copy of production.
  */
-const val EVENT_CONTRACT_VERSION: Int = 2
+const val EVENT_CONTRACT_VERSION: Int = 3
 
 /**
  * An operation on the kashubian-entry aggregate, as the event log records it. The REST adapter

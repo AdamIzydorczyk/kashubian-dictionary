@@ -1,6 +1,7 @@
 package tk.aizydorczyk.kashubian.entry.out.command
 
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_NULL
+import tk.aizydorczyk.kashubian.entry.out.validators.AnyLanguageFilled
 import tk.aizydorczyk.kashubian.entry.out.validators.MeaningExists
 import tk.aizydorczyk.kashubian.entry.out.validators.NotInUpdatedEntryMeaningsHyponims
 import tk.aizydorczyk.kashubian.entry.out.validators.NotMeaningOfUpdatedEntry
@@ -14,7 +15,8 @@ data class MeaningDto(
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
     val translation: TranslationDto?,
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
-    val definition: String?,
+    @field:AnyLanguageFilled(groups = [OnCreate::class, OnUpdate::class])
+    val definition: LocalizedTextDto?,
     val origin: String?,
     @field:MeaningExists(groups = [OnCreate::class, OnUpdate::class])
     @field:NotMeaningOfUpdatedEntry(groups = [OnUpdate::class])

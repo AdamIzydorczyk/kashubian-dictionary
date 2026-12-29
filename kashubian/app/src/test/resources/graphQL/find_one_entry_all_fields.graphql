@@ -5,7 +5,12 @@
         normalizedWord
         variation
         priority
-        note
+        note {
+            polish
+            english
+            german
+            ukrainian
+        }
         partOfSpeech
         partOfSpeechSubType
         meaningsCount
@@ -25,15 +30,30 @@
                 id
                 word
             }
-            note
+            note {
+                polish
+                english
+                german
+                ukrainian
+            }
         }
         meanings {
             id(orderBy: ASC)
             origin
-            definition
+            definition {
+                polish
+                english
+                german
+                ukrainian
+            }
             hyperonym {
                 id
-                definition
+                definition {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 kashubianEntry {
                     id
                     word
@@ -42,10 +62,20 @@
             hyperonyms
             hyperonyms
             synonyms {
-                note
+                note {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 synonym {
                     id
-                    definition
+                    definition {
+                        polish
+                        english
+                        german
+                        ukrainian
+                    }
                     kashubianEntry {
                         id
                         word
@@ -54,7 +84,12 @@
             }
             proverbs {
                 id
-                note
+                note {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 proverb
             }
             translation {
@@ -69,15 +104,30 @@
             }
             quotes {
                 id
-                note
+                note {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 quote
             }
             antonyms {
                 id
-                note
+                note {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 antonym {
                     id
-                    definition
+                    definition {
+                        polish
+                        english
+                        german
+                        ukrainian
+                    }
                     kashubianEntry {
                         id
                         word
@@ -86,12 +136,22 @@
             }
             examples {
                 id
-                note
+                note {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 example
             }
             idioms {
                 id
-                note
+                note {
+                    polish
+                    english
+                    german
+                    ukrainian
+                }
                 idiom
             }
             kashubianEntry {
