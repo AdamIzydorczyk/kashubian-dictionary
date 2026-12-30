@@ -787,14 +787,15 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
     So a warning kept to creates could only ever fire on a screen nobody uses, which is what P7's
     note said in other words (“D11's ‘did you mean’ is not rendered, because this editor is never
     told”).
-  * Backend half: the question is asked of an update as well, with one exclusion — the senses this
-    entry already links (`KashubianEntryQuestions.senseIdsLinkedByEntry`) are not in the answer.
-    Asked before the write, as at a create, so it never names a sense the write is making.
+  * Backend half (`dictionary 998bdb7`): the question is asked of an update as well, with one
+    exclusion — the senses this entry already links
+    (`KashubianEntryQuestions.senseIdsLinkedByEntry`) are not in the answer. Asked before the
+    write, as at a create, so it never names a sense the write is making.
   * `V1_0_25__a_sense_goes_when_its_last_link_moves.sql` — the second half of a rule the schema
     already stated for the first half.
-  * Editor half: the ids a save names are read back as senses (`graphql.sensesByIds`) and the
-    question is put on the card whose words caused it, with both answers offered — link the
-    meaning that was already there, or keep the one just written.
+  * Editor half (`dictionary-fe abb95a0`): the ids a save names are read back as senses
+    (`graphql.sensesByIds`) and the question is put on the card whose words caused it, with both
+    answers offered — link the meaning that was already there, or keep the one just written.
   * *Correction as applied* (measured by applying it; the deviations from D11 and from these
     bullets):
     * **D11's rule “asked only of creates” is what made the feature unreachable, so it is not the
@@ -838,9 +839,28 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       and any sense gone that was not an unlinked one. (It also refused once, on its own check:
       `pg_trigger.tgenabled` is `X`/`I` for a constraint trigger, not `O` — the question is whether
       the rule is switched off.)
+    * **A check the plan did not name either: `scripts/try-did-you-mean.sh`, the same kind of live
+      measure as `try-spelling-variants.sh` of P8.** The specs prove the two halves separately — the
+      ask against Testcontainers, the prompt against a mocked HTTP — so nothing had the two in one
+      path. This runs the built jar against the scratch schema it migrated and PUTs payloads built
+      from the rows, the way the editor does (which needs the paradigm read back from `word_form`
+      nested by slot, and `word`/`base` left out of it: those rows are the headword's own, not
+      part of the paradigm the payload carries — the validator refuses a payload that puts them in).
+      Measured on `kas_e2e` at 1.0.25: an ordinary save of links only answers `[]`; a description
+      of words nothing states answers `[]` and makes one sense (100 → 101); the **same entry**
+      describing those words again, spelled with different case and spacing, answers `[]` — the
+      exclusion of the entry's own senses, live (→ 102); **another** entry describing them with the
+      same folded key answers `[106,107]`, both of them (→ 103); taking the answer moves that link
+      and the copy it wrote is gone, `the copy 108 still standing: 0` (→ 102) — the first real
+      firing of V1_0_25; the cleanup restores 100 senses / 100 links / 331 texts exactly.
+    * Both P8 e2e legs still pass over it: `kas_e2e` took V1_0_25 on boot ("senses no entry means:
+      0 found, 0 deleted", "a link that moves now unlinks the sense it leaves") and
+      `npx playwright test --workers=1` → 2 passed (14.4s). Neither writes a meaning, which is the
+      point: an ordinary edit is not asked about.
     * 4 keys in all five `dict.*.ts` (20 strings); the csb wording is flagged with the rest of the
       editor's.
-    * Gate as run: backend `./gradlew clean build bootJar checkContractBoundary` green; frontend
+    * Gate as run: backend `./gradlew clean build bootJar checkContractBoundary` green (full suite
+      512/512, 4m 15s; 4 new feature methods over `ee73cea`); frontend
       `ng test` 235/235 in 21 files (at `43d2abc`: 229; +6 — 4 driving §4's flow, 2 reading ids
       back), `tsc -p tsconfig.app.json --noEmit` clean, `npm run build` green. The first build
       tipped `entry-edit-page.css` to 4.27 kB against its 4.00 kB component budget; rather than
