@@ -54,8 +54,9 @@ The answer written into `target`:
    against Cambridge — both live, because the printed PL→DE / PL→EN dictionaries on archive.org are
    borrow-gated (`db/sources/README.md`, "Not obtainable"). The pattern is then the dictionary's
    own: `дусіц`→СТИСКАТИ senses, `зляпати` = „Зробити що-небудь наспіх, недбало” for
-   `licho namalować`, and for `kokoszka` the name VTSH itself uses, `водяна курочка` (§5.2: modern
-   usage says `курочка водяна`, and the СУМ-20 volume that would settle it is not in the corpus).
+   `licho namalować`, and for `kokoszka` the modern standard name `курочка водяна` — where VTSH
+   (2005) says `водяна курочка` and the СУМ-20 volume that would settle it is not in the corpus, the
+   owner's house norm wins and §5.2 records the disagreement.
   Where there is no safe equivalent the cell says **`NEEDS REVIEW`** and nothing else —
   that is a valid output, inventing is not;
 * never an explanation, never a question, never “I can't translate that” (§5.2);
@@ -151,7 +152,7 @@ model would not trust the cell and asks the owner to fill it.
 | kukiełka | pùpa / noun / „figurka poruszana przez aktora” | puppet, marionette | Marionette, Puppe | маріонетка, лялька |
 | figlarz | stós / noun / „ktoś, kto płata figle; też upiór” | prankster, trickster | Possenreißer, Spaßvogel | жартівник |
 | bęben | srajk / noun / „człowiek dorosły postępujący nierozsądnie” | fool, simpleton | Narr, Tor | дурень |
-| kokoszka | kòkòszka / noun / „Gallinula chloropus …” | moorhen, common gallinule | Teichhuhn | водяна курочка |
+| kokoszka | kòkòszka / noun / „Gallinula chloropus …” | moorhen, common gallinule | Teichhuhn | курочка водяна |
 | kuguar | pùma / noun / „Puma concolor …” | cougar, puma | Puma, Berglöwe | пума |
 | lampart | lampart / noun / „Panthera pardus …” | leopard | Leopard | леопард |
 | ciernik | miecznik / noun / „Xiphias gladius …” | swordfish | Schwertfisch | риба-меч |
@@ -168,12 +169,16 @@ model would not trust the cell and asks the owner to fill it.
    carries „w postępowaniu” by itself, „Boshaftigkeit” dropped as it means spite);
    `зляпати` (VTSH: „Зробити що-небудь наспіх, недбало” — byte-for-byte our definition;
    the earlier guess „наляпати” is wrong: VTSH НАЛЯПАТИ = splashing and prattle);
-   `водяна курочка` — `db/sources/dictq.mjs find 'водяна курочка'` returns VTSH's own
+   **`курочка водяна` — the owner's house norm (2026-12-30): the modern name.** The dictionary
+   evidence is recorded, because it disagrees: `db/sources/dictq.mjs find 'водяна курочка'` returns
+   VTSH's own
    `ПАСТУШКОПОДІБНІ` article, which lists `деркач, лиска, водяна курочка, султанка` as the
    birds of that order; `КУРОЧКА` in VTSH is only a diminutive of *курка*, and „крик” is not in
-   the dictionary at all. Note the tension honestly: current usage (Wikipedia, the Red Book) says
-   `курочка водяна`, and the СУМ-20 volume covering К is not in the corpus — the owner picks the
-   house norm; `водяна курочка` is the form the dictionary we hold uses. These still stand
+   the dictionary at all. So this cell is the one place where the norm is **not** the dictionary
+   we hold: VTSH (2005) writes `водяна курочка`, current usage (Червона книга, Wikipedia) writes
+   `курочка водяна`, and the СУМ-20 volume covering К is not on archive.org to settle it. A
+   dictionary of a living language names birds as their speakers name them now — owner's call,
+   recorded here so the disagreement with our source is visible. These still stand
    or fall by the owner's pass (§4 preamble).
 3. D0 itself is asked separately; this file is valid under option A (review before
    write) exactly as it stands, and also under B or C.
