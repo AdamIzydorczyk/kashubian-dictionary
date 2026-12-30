@@ -64,17 +64,31 @@ characters (0 distinct ones too), and none contains a newline or leading/trailin
 
 ## 3. the D7 queue
 
-`not exists (… language = 'en')` — every sense with a Polish gloss and no English one:
+`not exists (… language = 'en')` — every **gloss row** of every sense with a Polish gloss and no
+English one:
 
 ```
-senses in the queue                  43 362   (43 363 with a pl gloss minus the one with an en answer)
-distinct glosses in the queue       36 918
-max pl rows per sense                    6   (the "most connected first" key of §7)
+senses in the queue                       43 362   (43 363 with a pl gloss minus the one with an en answer)
+gloss rows in the queue                   48 382   (one row per (sense, gloss) — this is the job)
+distinct glosses in the queue             36 918   (≈ 923 batches of 40 at P3)
+max gloss rows per sense                       6   (the "most connected first" key of plan §7)
+senses stating more than one gloss         4 236
 ```
 
-The queue itself — row ids in §7's order (`count(*) desc, sense_id`) — is written to
-`../../tools/mt/queue-en.csv`: `sense_id,gloss_pl,pl_rows`, 43 362 rows, verified by sha256
-after the `lin get`. P3 draws batches from it; P7's apply makes a re-run idempotent through
+**Corrected the same day, and the correction is the point.** The first version of this queue used
+plan §7's query as written, which grouped by sense and took `min(t.text)`: **one row per sense**,
+43 362 rows, 34 376 distinct strings. Measured against the table, that drops 5 020 answers — a
+sense answering five Polish glosses (`nieprosti`: `nie taki`, `niewłaściwy`, `podejrzany`, `zły`,
+`jak być powinien`) would have had one of them translated and four left blank. §7 now queues one
+row per (sense, gloss), and `tools/mt/queue-en.csv` is that query's output: 48 382 rows, sha256
+`a9a81866…6c02`. The superseded file is kept as `queue-en.run1-one-gloss-per-sense.csv`.
+
+Two things the queue carries for P3:
+
+- **104 rows are the split halves of P3.5** (unbalanced parentheses, the 52 senses of
+  `tools/mt/source-repair-001.md`). Until `V1_0_27` has run, batches skip them; after it runs,
+  the queue is re-dumped, because those 104 strings stop existing and 52 new ones appear.
+- P7's apply makes a re-run idempotent through
 the unique index on `(sense_id, language, text)`.
 
 ## 4. what P3/P4 must carry besides the gloss
