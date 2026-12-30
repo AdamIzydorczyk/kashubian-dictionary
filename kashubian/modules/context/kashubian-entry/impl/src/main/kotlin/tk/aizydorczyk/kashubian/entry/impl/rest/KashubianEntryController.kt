@@ -136,10 +136,17 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation): ResponseDto {
         logger.info("Entry id: $entryId updating with payload: $entryDto")
         return transactionSupport.executeInTransaction {
-            updater.update(entryId, kashubianMapper.toDraft(entryDto), auditingInformation)
-                    .also { eventPublisher.publishEvent(UpdateEntryEvent(entryId, entryDto,
-                            it.senseIds, auditingInformation)) }
-        }.run { ResponseDto(this.entryId, this.meaningIds, this.senseIds) }
+            val draft = kashubianMapper.toDraft(entryDto)
+            // D11 again, asked before the write for the same reason as at a create: an answer
+            // naming a sense this write is only now making, or the sense the editor is standing in,
+            // is not a question (SenseAlreadyExists). What is worth answering is the other sense
+            // these words already match.
+            val alreadyStatingIt = senseAlreadyExists.senseIdsAlreadyStatingAt(entryId, draft)
+            val updated = updater.update(entryId, draft, auditingInformation)
+            eventPublisher.publishEvent(UpdateEntryEvent(entryId, entryDto, updated.senseIds,
+                    auditingInformation))
+            ResponseDto(updated.entryId, updated.meaningIds, updated.senseIds, alreadyStatingIt)
+        }
     }
 
     @DeleteMapping(ENTRY_ID_PATH)

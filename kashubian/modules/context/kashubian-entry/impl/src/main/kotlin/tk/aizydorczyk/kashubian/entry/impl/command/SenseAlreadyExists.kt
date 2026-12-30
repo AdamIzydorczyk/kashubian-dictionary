@@ -24,17 +24,35 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
  *    (`KashubianEntryQuestions.senseIdsByDefinitionText`). A sense described in another language
  *    only has no key to ask with; guessing across languages would be a different claim.
  *
- * It is asked before the write, so the answer can never name a sense this very write is making —
- * and it is asked only of creates: an update that edits the sense at a position is editing an
- * existing sense, which is what sharing one means (D7).
+ * It is asked before the write, so the answer can never name a sense this very write is making.
+ *
+ * It is asked of an update too, and that is where the editor actually writes: the edit page saves
+ * every meaning in one payload, so a meaning an editor started by typing a definition over an
+ * existing article is an update, not a create, and a warning kept to creates would never reach the
+ * one screen it was written for. The two acts an update's descriptions are (D7) are asked about
+ * with one exclusion: the senses this entry already links are not in the answer. That is what keeps
+ * D7's shared edit silent — the definition of the sense being edited already lives in the database,
+ * so asking plainly about it would answer with that very sense and tell the editor they might mean
+ * what they are standing in — and what still answers the case worth answering: the description that
+ * makes a new sense duplicates an old one, and the description that edits this entry's sense into
+ * words another sense already states, which is the same duplicate arriving by another road.
  */
 @Component
 internal class SenseAlreadyExists(private val questions: KashubianEntryQuestions) {
 
     fun senseIdsAlreadyStating(draft: KashubianEntryDraft): List<Long> =
+            askedAbout(draft, emptyList())
+
+    /** The same ask for an update, which is why the entry's own senses are named here: they are
+     *  the ones being edited, and D7 says editing one is what sharing it means. */
+    fun senseIdsAlreadyStatingAt(entryId: Long, draft: KashubianEntryDraft): List<Long> =
+            askedAbout(draft, questions.senseIdsLinkedByEntry(entryId))
+
+    private fun askedAbout(draft: KashubianEntryDraft, notThese: List<Long>): List<Long> =
             draft.meanings.mapNotNull { it.sense }
                     .mapNotNull { it.definition.polishText() }
                     .flatMap { questions.senseIdsByDefinitionText(it) }
+                    .filterNot { it in notThese }
                     .distinct()
                     .sorted()
 

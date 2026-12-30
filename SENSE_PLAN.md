@@ -777,6 +777,77 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       budget (4.13 kB), so the variants box joins the framed-editor rules the sound file already uses
       instead of repeating them; the budget is met again.
 
+* **P9 — “did you mean” reaches the screen that writes meanings (D11, unscheduled; added because
+  §4's own D11 check was unmet, and P7 had already measured why).**
+  * The gap, measured before writing any of it: `sensesWithTheSameDefinition` appears in **0 source
+    files** of `dictionary-fe` (it is in 10 spec payloads and in `entry.models.ts`, and nothing
+    reads it); `SenseAlreadyExists` is consulted at exactly one place, `KashubianEntryController`'s
+    `create` — `update` answered `ResponseDto(entryId, meaningIds, senseIds)` with no fourth field.
+    And the edit page never POSTs: every meaning an editor adds to an existing article is a PUT.
+    So a warning kept to creates could only ever fire on a screen nobody uses, which is what P7's
+    note said in other words (“D11's ‘did you mean’ is not rendered, because this editor is never
+    told”).
+  * Backend half: the question is asked of an update as well, with one exclusion — the senses this
+    entry already links (`KashubianEntryQuestions.senseIdsLinkedByEntry`) are not in the answer.
+    Asked before the write, as at a create, so it never names a sense the write is making.
+  * `V1_0_25__a_sense_goes_when_its_last_link_moves.sql` — the second half of a rule the schema
+    already stated for the first half.
+  * Editor half: the ids a save names are read back as senses (`graphql.sensesByIds`) and the
+    question is put on the card whose words caused it, with both answers offered — link the
+    meaning that was already there, or keep the one just written.
+  * *Correction as applied* (measured by applying it; the deviations from D11 and from these
+    bullets):
+    * **D11's rule “asked only of creates” is what made the feature unreachable, so it is not the
+      rule any more.** The reason given for it was sound — an update that describes a definition at
+      a position the entry already links is editing a sense, and D7 calls that sharing one — but it
+      proved to be the wrong exclusion: the store tells those two acts apart by *position*
+      (`writeLinkedSense` vs `writeSense`), and a position rule cannot be asked about before the
+      write without reading the entry's links anyway. What is asked now: every description in the
+      payload, with the senses this entry already links removed from the **answer**. Same outcome
+      for D7's shared edit (the sense being edited names itself, so it is excluded and nothing is
+      said), and one outcome the old rule never gave: an edit that rewrites this entry's meaning
+      into words another sense already states is answered too — the same duplicate P2's merge
+      measured, arriving by another road. Pinned by three specs: a new meaning at a position the
+      entry did not have, an unchanged re-save (silent), and an edit into another sense's words.
+    * **Answering with ids is right and still needs a read to be useful.** `ResponseDto` carries
+      ids, and the criteria that would fetch them can name one id (`NumericCriteria` knows `EQ`) but
+      no list — so the editor reads them one at a time (`sensesByIds`, one GraphQL request per id,
+      dropping an id that answers nothing because a sense with no links is deleted by the schema).
+      An id cannot be weighed by an editor; what decides it is the definition text and the reach
+      (`usedByEntries`), and those are what the prompt shows.
+    * **Attaching the answer to a card is done with the backend's own key, not with response
+      order.** `senseIdsByDefinitionText` matches the Polish definition folded for case and runs of
+      whitespace (D2's tier 2), so the frontend folds the same way (`fold` in `entry-edit-page.ts`:
+      lower-case, whitespace collapsed) and matches the found sense to the card that wrote those
+      words. Zipping the answer against `senseIds` instead would ask the question of whichever card
+      the payload happened to list first. A linked card is never asked about — naming a sense chose
+      one on purpose — which is also why a fork, whose copy duplicates the sense it came from, stays
+      silent: that sense is one of the entry's own.
+    * **One migration the plan did not list: `V1_0_25__a_sense_goes_when_its_last_link_moves.sql`.**
+      Taking the answer is a link moved: the card stops describing the sense it wrote and names the
+      one that was already there. The schema deletes a sense when its last link is *deleted*
+      (`meaning_after_delete_unlink_sense`, V1_0_18) — but nothing fired when a link was *moved*, so
+      a sense nobody means any more stayed. D7's fork never reached that case because it was written
+      for the shared sense, where the others keep their links; D11's answer reaches it on purpose,
+      and the copy the editor meant to give up was the whole point. The file reuses the same
+      function and the same deferral (`after update of sense_id`, `initially deferred`) rather than
+      writing a second rule, and it deletes what the rule has so far never reached. Measured before
+      writing it — and this is why it is not a cleanup: `kas_prod` 44 759 senses / **0** unlinked,
+      `kas_p3` 43 579 / **0**, `kas_merged` 43 664 / **0**, `kas_e2e` 100 / **0**. Its loudness
+      block reports what it deleted and refuses a sense still standing, a link or an article lost,
+      and any sense gone that was not an unlinked one. (It also refused once, on its own check:
+      `pg_trigger.tgenabled` is `X`/`I` for a constraint trigger, not `O` — the question is whether
+      the rule is switched off.)
+    * 4 keys in all five `dict.*.ts` (20 strings); the csb wording is flagged with the rest of the
+      editor's.
+    * Gate as run: backend `./gradlew clean build bootJar checkContractBoundary` green; frontend
+      `ng test` 235/235 in 21 files (at `43d2abc`: 229; +6 — 4 driving §4's flow, 2 reading ids
+      back), `tsc -p tsconfig.app.json --noEmit` clean, `npm run build` green. The first build
+      tipped `entry-edit-page.css` to 4.27 kB against its 4.00 kB component budget; rather than
+      raise the budget the sheet was consolidated — three identical heading rules into one, five
+      copies of the same quiet text into one, three copies of the same framed box into one, then the
+      prompt's own box kept to four rules — and the budget is met.
+
 ## 4. Gates and acceptance
 
 * Backend gate per phase (house rule, §3 preamble). Migration assertions per phase (loudness).

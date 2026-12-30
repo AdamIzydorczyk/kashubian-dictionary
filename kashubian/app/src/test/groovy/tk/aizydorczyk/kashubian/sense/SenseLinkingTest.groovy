@@ -208,6 +208,36 @@ class SenseLinkingTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
+    def "moving a link off the only entry that meant a sense leaves no sense behind (D11's link-one-instead)"() {
+        given: "an entry meaning one thing with two senses of its own, and another entry stating one of them too"
+        def mine = createEntry(entryBody("fish", [described("to co pływa", "it swims"),
+                                                  described("ryba (łac. Pisces)", "fish")]))
+        def ownCopy = mine.senseIds[1]
+        def other = createEntry(entryBody("rëba", [described("ryba (łac. Pisces)", "fish")]))
+
+        when: "the editor answers their own copy by linking the sense that was already there"
+        updateEntry(mine.entryId, entryBody("fish", [described("to co pływa", "it swims"),
+                                                     named(other.senseIds[0])]))
+
+        then: "the entry means the other entry's sense at that position now"
+        sensesOf(mine.entryId) == [mine.senseIds[0], other.senseIds[0]]
+        and: "and the copy nobody means any more is gone — its id, its row, its definition text. " +
+             "The move is the other half of the rule a deleted link already followed (V1_0_25)"
+        !senseIds().contains(ownCopy)
+        definitionRowsOf(ownCopy) == 0
+        senseIds() == [mine.senseIds[0], other.senseIds[0]]
+        and: "the shared sense is untouched, and the other entry still means it"
+        sensesOf(other.entryId) == [other.senseIds[0]]
+        definitionOf(other.senseIds[0]) == "ryba (łac. Pisces)"
+        and: "three links and the two senses they mean: nothing else went with the move"
+        linkRows() == 3
+        senseRows() == 2
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
     def "a payload position pairs with the stored link at that position (D8)"() {
         given: "an entry with one meaning"
         def first = createEntry(entryBody("kòl", [described("kòło", "wheel")]))

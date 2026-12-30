@@ -23,6 +23,13 @@ interface KashubianEntryQuestions {
      *  entry and its own sense would make it its own class or its own synonym. */
     fun isSenseLinkedToEntry(entryId: Long, senseId: Long): Boolean
 
+    /** The senses this entry links right now, as ids. D11 asks with them: an update that describes
+     *  a definition again is describing it at a position this entry may already link, and the sense
+     *  there is the one being edited — telling an editor they might mean the meaning they are
+     *  editing is not a question (D7). What is worth answering is the *other* sense the same words
+     *  now match, whether this link is editing one or writing a new one. */
+    fun senseIdsLinkedByEntry(entryId: Long): List<Long>
+
     /** The senses that already state this definition text — verbatim, or once case and runs of
      *  whitespace are folded (D2's tier-2 key), which is what "the same thing written twice" means
      *  to an editor and to a reader. Accents are not folded: `sen` and `sén` are different words.

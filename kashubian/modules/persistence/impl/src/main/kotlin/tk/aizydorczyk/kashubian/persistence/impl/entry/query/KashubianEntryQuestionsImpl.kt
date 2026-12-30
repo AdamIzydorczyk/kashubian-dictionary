@@ -39,10 +39,23 @@ internal class KashubianEntryQuestionsImpl(private val dsl: DSLContext) : Kashub
             dsl.fetchExists(dsl.selectOne().from(MEANING)
                     .where(MEANING.SENSE_ID.eq(senseId).and(MEANING.ENTRY_ID.eq(entryId))))
 
+    /** The links are the rows that say an entry means a sense; meaning.entry_id and
+     *  meaning.sense_id are their two ends, so this is the same read the store makes when it pairs
+     *  a payload's positions with the links it has. */
+    override fun senseIdsLinkedByEntry(entryId: Long): List<Long> =
+            dsl.select(MEANING.SENSE_ID)
+                    .from(MEANING)
+                    .where(MEANING.ENTRY_ID.eq(entryId))
+                    .orderBy(MEANING.SENSE_ID)
+                    .fetch(MEANING.SENSE_ID)
+
     /**
      * D11's question, asked of the rows a definition lives in: one `localized_text` row per sense
      * and language, so the answer is the owner id of the Polish row whose text is the same once
      * case and spacing are folded.
+     *
+     * A create asks with no exclusions; an update passes the senses it already links, because an
+     *  answer naming the sense the editor is editing is not a question (D7).
      *
      * It is a sequential scan over the definition rows — at this corpus's 41 316 distinct texts
      * that is an editor's keystroke, and if it ever stops being one, the index for it belongs with
