@@ -1,16 +1,17 @@
 package tk.aizydorczyk.kashubian.entry.out.command
 
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.IS_NULL
-import tk.aizydorczyk.kashubian.entry.out.validators.MeaningExists
-import tk.aizydorczyk.kashubian.entry.out.validators.NotMeaningOfUpdatedEntry
+import tk.aizydorczyk.kashubian.entry.out.validators.NotSenseOfUpdatedEntry
 import tk.aizydorczyk.kashubian.entry.out.validators.OnCreate
 import tk.aizydorczyk.kashubian.entry.out.validators.OnUpdate
+import tk.aizydorczyk.kashubian.entry.out.validators.SenseExists
 import jakarta.validation.constraints.NotNull
 
+/** The antonym edge of a sense, addressed by target sense id (D8) — see `SynonymDto`. */
 data class AntonymDto(
-    @field:MeaningExists(groups = [OnCreate::class, OnUpdate::class])
-    @field:NotMeaningOfUpdatedEntry(groups = [OnUpdate::class])
+    @field:SenseExists(groups = [OnCreate::class, OnUpdate::class])
+    @field:NotSenseOfUpdatedEntry(groups = [OnUpdate::class])
     @field:NotNull(message = IS_NULL, groups = [OnCreate::class, OnUpdate::class])
-    val meaningId: Long = 0,
+    val senseId: Long = 0,
     val note: LocalizedTextDto?
 )

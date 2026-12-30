@@ -2,9 +2,8 @@ package tk.aizydorczyk.kashubian.persistence.out.entry.command
 
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
 
+/** One quote of a sense — see ProverbDraft for why no row id or parent appears here. */
 data class QuoteDraft(
-    val id: Long,
-    val quote: String,
-    val note: LocalizedText?,
-    val meaning: Long
+        val quote: String,
+        val note: LocalizedText?
 )

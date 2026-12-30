@@ -48,6 +48,7 @@ import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryRemover
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileUploader
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileDownloader
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileRemover
+import tk.aizydorczyk.kashubian.entry.impl.command.SenseAlreadyExists
 
 
 @RestController
@@ -62,6 +63,7 @@ internal class KashubianEntryController(
     val uploader: KashubianEntrySoundFileUploader,
     val downloader: KashubianEntrySoundFileDownloader,
     val fileRemover: KashubianEntrySoundFileRemover,
+    val senseAlreadyExists: SenseAlreadyExists,
     val eventPublisher: ApplicationEventPublisher,
     val transactionSupport: TransactionSupport) {
 
@@ -73,13 +75,16 @@ internal class KashubianEntryController(
         auditingInformation: AuditingInformation): ResponseDto {
         logger.info("Entry creating with payload: $entryDto")
         return transactionSupport.executeInTransaction {
-            // the write first: what it produces (the ids) belongs to the record of it
-            creator.create(kashubianMapper.toDraft(entryDto), auditingInformation)
-                    .also { ids ->
-                        eventPublisher.publishEvent(CreateEntryEvent(entryDto, ids.entryId,
-                                ids.meaningIds, ids.homographNumber, auditingInformation))
-                    }
-        }.run { ResponseDto(this.entryId, this.meaningIds) }
+            val draft = kashubianMapper.toDraft(entryDto)
+            // D11 asks before the write: an answer naming a sense this very write made would be
+            // the editor being told about its own keystroke
+            val alreadyStatingIt = senseAlreadyExists.senseIdsAlreadyStating(draft)
+            // the write: what it produces (the ids) belongs to the record of it
+            val ids = creator.create(draft, auditingInformation)
+            eventPublisher.publishEvent(CreateEntryEvent(entryDto, ids.entryId, ids.meaningIds,
+                    ids.senseIds, ids.homographNumber, auditingInformation))
+            ResponseDto(ids.entryId, ids.meaningIds, ids.senseIds, alreadyStatingIt)
+        }
     }
 
     @PostMapping(FILE_PATH)
@@ -133,8 +138,8 @@ internal class KashubianEntryController(
         return transactionSupport.executeInTransaction {
             updater.update(entryId, kashubianMapper.toDraft(entryDto), auditingInformation)
                     .also { eventPublisher.publishEvent(UpdateEntryEvent(entryId, entryDto,
-                            auditingInformation)) }
-        }.run { ResponseDto(this.entryId, this.meaningIds) }
+                            it.senseIds, auditingInformation)) }
+        }.run { ResponseDto(this.entryId, this.meaningIds, this.senseIds) }
     }
 
     @DeleteMapping(ENTRY_ID_PATH)

@@ -1,0 +1,8 @@
+{
+  "word": "test_word",
+  "partOfSpeech": "ADVERB",
+  "partOfSpeechSubType": "ADVERB",
+  "meanings": [
+    { "position": 1, "senseId": 999 }
+  ]
+}

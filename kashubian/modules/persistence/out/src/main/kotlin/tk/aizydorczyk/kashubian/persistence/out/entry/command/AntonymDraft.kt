@@ -2,9 +2,8 @@ package tk.aizydorczyk.kashubian.persistence.out.entry.command
 
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
 
+/** The antonym edge of the sense being written — see SynonymDraft for the id pattern. */
 data class AntonymDraft(
-    val id: Long,
-    val note: LocalizedText?,
-    val antonym: Long,
-    val meaning: Long
+        val antonym: Long,
+        val note: LocalizedText?
 )

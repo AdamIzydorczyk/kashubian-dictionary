@@ -19,8 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.ENTRY_ID_PATH
 import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.KASHUBIAN_ENTRY_PATH
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.ENTRY_NOT_EXISTS
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.HYPERONIM_IDS_REPEATED_IN_MEANINGS
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.HYPERONIM_ID_IN_UPDATED_ENTRY_MEANINGS_HYPERONIMS
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.HYPERONYM_SENSE_REPEATED_IN_MEANINGS
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.HYPERONYM_SENSE_SKIPS_UPDATED_ENTRY_CHAIN
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.INCORRECT_ADJECTIVE_PRONOUN_VARIATION_JSON_FORMAT
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.INCORRECT_ADJECTIVE_VARIATION_JSON_FORMAT
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.INCORRECT_ADVERB_VARIATION_JSON_FORMAT
@@ -30,10 +30,13 @@ import static tk.aizydorczyk.kashubian.shared.ValidationMessages.INCORRECT_NUMER
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.INCORRECT_VERB_VARIATION_JSON_FORMAT
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.IN_UPDATED_ENTRY_BASES
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.IN_UPDATED_ENTRY_DERIVATIVES
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.IN_UPDATED_ENTRY_MEANINGS_HYPONIMS
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.HYPERONYM_SENSE_IS_IN_UPDATED_ENTRY_SENSES_HYPONIMS
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.IS_UPDATED_ENTRY
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.MEANING_NOT_EXISTS
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.MEANING_OF_UPDATED_ENTRY
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.POSITIONS_NOT_DENSE_FROM_ONE
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.SAME_SENSE_LINKED_TWICE_TO_ENTRY
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.SENSE_ADDRESSED_BOTH_OR_NEITHER
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.SENSE_NOT_EXISTS
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.SENSE_OF_UPDATED_ENTRY
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.NOT_CONTAINS_AT_LEAST_ONE_MEANING
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.VARIATION_IS_NOT_NULL
@@ -221,7 +224,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
     @SqlGroup([
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "should return status 400 and MEANING_NOT_EXISTS message"() {
+    def "should return status 400 and SENSE_NOT_EXISTS message"() {
         given:
         def requestBody = asJsonString("json/post_entry_hyperonym_not_exists.json")
 
@@ -231,8 +234,96 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         then:
         result.andExpect(status().isBadRequest())
         and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(MEANING_NOT_EXISTS))
-        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].hyperonym"))
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(SENSE_NOT_EXISTS))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].sense.hyperonym"))
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_entry.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "should return status 400 and SENSE_NOT_EXISTS message for a link naming no sense"() {
+        given:
+        def requestBody = asJsonString("json/post_entry_sense_of_link_not_exists.json")
+
+        when:
+        def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
+
+        then:
+        result.andExpect(status().isBadRequest())
+        and:
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(SENSE_NOT_EXISTS))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].senseId"))
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_entry.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "should return status 400 and SENSE_ADDRESSED_BOTH_OR_NEITHER message for a link naming and describing"() {
+        given:
+        def requestBody = asJsonString("json/post_entry_sense_addressed_both_ways.json")
+
+        when:
+        def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
+
+        then:
+        result.andExpect(status().isBadRequest())
+        and:
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(SENSE_ADDRESSED_BOTH_OR_NEITHER))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0]"))
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "should return status 400 and SENSE_ADDRESSED_BOTH_OR_NEITHER message for a link addressing nothing"() {
+        given:
+        def requestBody = asJsonString("json/post_entry_sense_addressed_neither.json")
+
+        when:
+        def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
+
+        then:
+        result.andExpect(status().isBadRequest())
+        and:
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(SENSE_ADDRESSED_BOTH_OR_NEITHER))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0]"))
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "should return status 400 and POSITIONS_NOT_DENSE_FROM_ONE message"() {
+        given: "a payload whose meanings are numbered 1 and 3 — the order a reader counts has no holes"
+        def requestBody = asJsonString("json/post_entry_positions_not_dense.json")
+
+        when:
+        def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
+
+        then:
+        result.andExpect(status().isBadRequest())
+        and:
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(POSITIONS_NOT_DENSE_FROM_ONE))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings"))
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_entry.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "should return status 400 and SAME_SENSE_LINKED_TWICE_TO_ENTRY message"() {
+        given: "two positions of one entry naming the same sense"
+        def requestBody = asJsonString("json/post_entry_same_sense_linked_twice.json")
+
+        when:
+        def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
+
+        then:
+        result.andExpect(status().isBadRequest())
+        and:
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(SAME_SENSE_LINKED_TWICE_TO_ENTRY))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings"))
     }
 
     @SqlGroup([
@@ -256,7 +347,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
             @Sql(scripts = "/sql/insert_entry.sql"),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "should return status 400 and HYPERONIM_IDS_REPEATED_IN_MEANINGS message"() {
+    def "should return status 400 and HYPERONYM_SENSE_REPEATED_IN_MEANINGS message"() {
         given:
         def requestBody = asJsonString("json/post_entry_hyperonyms_repeated.json")
 
@@ -266,7 +357,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         then:
         result.andExpect(status().isBadRequest())
         and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(HYPERONIM_IDS_REPEATED_IN_MEANINGS))
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(HYPERONYM_SENSE_REPEATED_IN_MEANINGS))
         result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings"))
     }
 
@@ -274,7 +365,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
             @Sql(scripts = "/sql/insert_2_entries.sql"),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "should return status 400 and MEANING_OF_UPDATED_ENTRY message"() {
+    def "should return status 400 and SENSE_OF_UPDATED_ENTRY message"() {
         given:
         def requestBody = asJsonString("json/put_entry_self_assign_meaning.json")
 
@@ -284,12 +375,12 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         then:
         result.andExpect(status().isBadRequest())
         and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(MEANING_OF_UPDATED_ENTRY))
-        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].antonyms[0].meaningId"))
-        result.andExpect(jsonPath('$.fieldErrors[1].message').value(MEANING_OF_UPDATED_ENTRY))
-        result.andExpect(jsonPath('$.fieldErrors[1].name').value("meanings[0].synonyms[0].meaningId"))
-        result.andExpect(jsonPath('$.fieldErrors[2].message').value(MEANING_OF_UPDATED_ENTRY))
-        result.andExpect(jsonPath('$.fieldErrors[2].name').value("meanings[0].hyperonym"))
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(SENSE_OF_UPDATED_ENTRY))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].sense.antonyms[0].senseId"))
+        result.andExpect(jsonPath('$.fieldErrors[1].message').value(SENSE_OF_UPDATED_ENTRY))
+        result.andExpect(jsonPath('$.fieldErrors[1].name').value("meanings[0].sense.synonyms[0].senseId"))
+        result.andExpect(jsonPath('$.fieldErrors[2].message').value(SENSE_OF_UPDATED_ENTRY))
+        result.andExpect(jsonPath('$.fieldErrors[2].name').value("meanings[0].sense.hyperonym"))
     }
 
     @SqlGroup([
@@ -352,7 +443,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
             @Sql(scripts = "/sql/insert_5_entries_with_assigned_bases_and_derivatives.sql"),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "should return status 400 and HYPERONIM_ID_IN_UPDATED_ENTRY_MEANINGS_HYPERONIMS message"() {
+    def "should return status 400 and HYPERONYM_SENSE_SKIPS_UPDATED_ENTRY_CHAIN message"() {
         given:
         def requestBody = asJsonString("json/put_meaning_assign_to_hyperonym.json")
 
@@ -362,7 +453,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         then:
         result.andExpect(status().isBadRequest())
         and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(HYPERONIM_ID_IN_UPDATED_ENTRY_MEANINGS_HYPERONIMS))
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(HYPERONYM_SENSE_SKIPS_UPDATED_ENTRY_CHAIN))
         result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings"))
     }
 
@@ -370,7 +461,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
             @Sql(scripts = "/sql/insert_5_entries_with_assigned_bases_and_derivatives.sql"),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "should return status 400 and IN_UPDATED_ENTRY_MEANINGS_HYPONIMS message"() {
+    def "should return status 400 and HYPERONYM_SENSE_IS_IN_UPDATED_ENTRY_SENSES_HYPONIMS message"() {
         given:
         def requestBody = asJsonString("json/put_meaning_assign_to_hyponym.json")
 
@@ -380,7 +471,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         then:
         result.andExpect(status().isBadRequest())
         and:
-        result.andExpect(jsonPath('$.fieldErrors[0].message').value(IN_UPDATED_ENTRY_MEANINGS_HYPONIMS))
-        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].hyperonym"))
+        result.andExpect(jsonPath('$.fieldErrors[0].message').value(HYPERONYM_SENSE_IS_IN_UPDATED_ENTRY_SENSES_HYPONIMS))
+        result.andExpect(jsonPath('$.fieldErrors[0].name').value("meanings[0].sense.hyperonym"))
     }
 }

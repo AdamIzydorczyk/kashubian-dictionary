@@ -26,9 +26,9 @@ INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, c
 VALUES (nextval('localized_text_id_sequence'), 'kashubian_entry', 1, 'note', 'pl', 'test');
 
 INSERT INTO public.sense (id, origin, hyperonym_id)
-VALUES (nextval('meaning_id_sequence'), 'meaning_note_test_1', NULL);
+VALUES (nextval('sense_id_sequence'), 'meaning_note_test_1', NULL);
 INSERT INTO public.meaning (id, entry_id, sense_id, position)
-VALUES (currval('meaning_id_sequence'), 1, currval('meaning_id_sequence'), 1);
+VALUES (nextval('meaning_id_sequence'), 1, currval('sense_id_sequence'), 1);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 1, 'definition', 'pl', 'meaning_test_1');
 INSERT INTO public.translation (id, sense_id, language, text, normalized_text) VALUES
@@ -53,9 +53,9 @@ VALUES
     (nextval('localized_text_id_sequence'), 'quote', 1, 'note', 'pl', 'quote_note_test_1');
 
 INSERT INTO public.sense (id, origin, hyperonym_id)
-VALUES (nextval('meaning_id_sequence'), 'meaning_note_test_2', NULL);
+VALUES (nextval('sense_id_sequence'), 'meaning_note_test_2', NULL);
 INSERT INTO public.meaning (id, entry_id, sense_id, position)
-VALUES (currval('meaning_id_sequence'), 1, currval('meaning_id_sequence'), 2);
+VALUES (nextval('meaning_id_sequence'), 1, currval('sense_id_sequence'), 2);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 2, 'definition', 'pl', 'meaning_test_2');
 INSERT INTO public.translation (id, sense_id, language, text, normalized_text) VALUES

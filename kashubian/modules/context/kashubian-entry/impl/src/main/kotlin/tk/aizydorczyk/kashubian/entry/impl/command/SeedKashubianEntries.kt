@@ -23,8 +23,10 @@ import tk.aizydorczyk.kashubian.entry.out.command.MeaningDto
 import tk.aizydorczyk.kashubian.entry.out.command.OtherDto
 import tk.aizydorczyk.kashubian.entry.out.command.ProverbDto
 import tk.aizydorczyk.kashubian.entry.out.command.QuoteDto
+import tk.aizydorczyk.kashubian.entry.out.command.SenseDto
 import tk.aizydorczyk.kashubian.entry.out.command.SynonymDto
 import tk.aizydorczyk.kashubian.entry.out.command.TranslationDto
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechType
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
@@ -80,7 +82,7 @@ internal class SeedKashubianEntries(
                     .let { response ->
                         created[seedWord.word] = CreatedEntry(
                                 entryId = response.entryId,
-                                meaningId = response.meaningIds.first())
+                                senseId = response.senseIds.first())
                         seedWord.sound?.let { uploadSeedSound(seedWord.word, it, response.entryId) }
                     }
             logger.info("Seeded entry '${seedWord.word}'")
@@ -171,24 +173,26 @@ data class SeedWord(
             variation = variation,
             base = baseOf?.let { requireCreated(created, it, "base of").entryId },
             meanings = listOf(MeaningDto(
-                    translation = TranslationDto(
-                            polish = polish,
-                            english = english,
-                            german = null,
-                            ukrainian = null),
-                    definition = definition,
-                    origin = origin,
-                    hyperonym = hypernymOf?.let { requireCreated(created, it, "hypernym of").meaningId },
-                    proverbs = proverbs.map { ProverbDto(it.proverb, it.note) },
-                    idioms = idioms.map { IdiomDto(it.idiom, it.note) },
-                    quotes = quotes.map { QuoteDto(it.quote, it.note) },
-                    examples = examples.map { ExampleDto(it.example, it.note) },
-                    synonyms = synonymsOf.map {
-                        SynonymDto(requireCreated(created, it, "synonym of").meaningId, null)
-                    },
-                    antonyms = antonymOf?.let {
-                        listOf(AntonymDto(requireCreated(created, it, "antonym of").meaningId, null))
-                    } ?: emptyList())),
+                    position = 1,
+                    sense = SenseDto(
+                            // the seed vocabulary names one word per language; D8's shape is a row
+                            // per word, so each language the file states becomes one row
+                            translations = listOfNotNull(
+                                    polish?.let { TranslationDto(DictionaryTextLanguage.POLISH, it) },
+                                    english?.let { TranslationDto(DictionaryTextLanguage.ENGLISH, it) }),
+                            definition = definition,
+                            origin = origin,
+                            hyperonym = hypernymOf?.let { requireCreated(created, it, "hypernym of").senseId },
+                            proverbs = proverbs.map { ProverbDto(it.proverb, it.note) },
+                            idioms = idioms.map { IdiomDto(it.idiom, it.note) },
+                            quotes = quotes.map { QuoteDto(it.quote, it.note) },
+                            examples = examples.map { ExampleDto(it.example, it.note) },
+                            synonyms = synonymsOf.map {
+                                SynonymDto(requireCreated(created, it, "synonym of").senseId, null)
+                            },
+                            antonyms = antonymOf?.let {
+                                listOf(AntonymDto(requireCreated(created, it, "antonym of").senseId, null))
+                            } ?: emptyList()))),
             others = relatedTo.map { related ->
                 OtherDto(requireCreated(created, related.word, "related to").entryId, related.note)
             }
@@ -200,7 +204,10 @@ data class SeedWord(
         }
 }
 
-data class CreatedEntry(val entryId: Long, val meaningId: Long)
+/** What a seeded entry produced, for the words that refer to it later in the seed file: its id
+ *  for a "related to" edge, and its sense's id for a hypernym or a synonym — what a relation
+ *  addresses since D8 (the meaning row is only the link). */
+data class CreatedEntry(val entryId: Long, val senseId: Long)
 
 data class SeedExample(val example: String, val note: LocalizedTextDto? = null)
 

@@ -4,11 +4,17 @@
   "partOfSpeechSubType": "CONJUGATION_I",
   "meanings": [
     {
-      "translation": {
-        "polish": "robić"
-      },
-      "definition": {
-        "polish": "robić"
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "robić"
+          }
+        ],
+        "definition": {
+          "polish": "robić"
+        }
       }
     }
   ]

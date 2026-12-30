@@ -1,33 +1,22 @@
 package tk.aizydorczyk.kashubian.persistence.out.entry.command
 
-import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
-
+/**
+ * A meaning is a link (P1), and this is the link as the write path states it (D8): a `position`
+ * in this entry's order, and its sense addressed one of two ways — `senseId` to link a sense
+ * that exists, or `sense` to write one (on a create, or at a position this entry does not link
+ * yet, a new sense; at a position it does link, an edit of the linked sense, shared by every
+ * entry that links it — D7). `KashubianEntryMapper.toDraft` maps the payload's two forms
+ * straight through, and the payload's own `SenseAddressedExactlyOneWay` constraint is what makes
+ * one of the two non-null here, so the store never has to guess which act a link asks for.
+ *
+ * `position` addresses the link on both sides: the store pairs a payload position with the stored
+ * link at that position, which is what keeps a reader's "meaning 2" the row it was shown
+ * (`meaning_entry_id_position_unique_index`), and why a payload's positions must be dense from 1
+ * (`PositionDenseFromOne`). No id is claimed for the link itself: ids are the store's — from its
+ * sequences, or the recorded ones a recovery hands in (`KashubianEntryStore.createEntry`).
+ */
 data class MeaningDraft(
-    val id: Long,
-    val translation: TranslationDraft?,
-    // the one text of the aggregate that may not be absent: `MeaningDto` requires a definition in
-    // at least one language, and `validate_meaning_definition_exists` asks it again at commit
-    val definition: LocalizedText?,
-    val origin: String?,
-    val hyperonym: Long?,
-    val proverbs: List<ProverbDraft>,
-    val idioms: List<IdiomDraft>,
-    val quotes: List<QuoteDraft>,
-    val examples: List<ExampleDraft>,
-    val synonyms: List<SynonymDraft>,
-    val antonyms: List<AntonymDraft>,
-    val kashubianEntry: Long
-)
-
-data class TranslationDraft(
-    val id: Long,
-    val polish: String?,
-    val normalizedPolish: String?,
-    val english: String?,
-    val normalizedEnglish: String?,
-    val german: String?,
-    val normalizedGerman: String?,
-    val ukrainian: String?,
-    val normalizedUkrainian: String?,
-    val meaning: Long
+        val position: Int,
+        val senseId: Long?,
+        val sense: SenseDraft?
 )

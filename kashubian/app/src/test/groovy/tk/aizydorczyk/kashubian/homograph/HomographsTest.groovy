@@ -131,7 +131,7 @@ class HomographsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "a v4 replay restores the recorded numbers, in their recorded order (D5)"() {
+    def "a replay restores the recorded numbers, in their recorded order (D5)"() {
         given: "three articles of one word, and the numbers their writes were assigned"
         def first = createEntry(entryBody(WORD))
         def second = createEntry(entryBody(WORD))
@@ -161,7 +161,8 @@ class HomographsTest extends BaseTest {
         // an empty table would answer 1 here; only the log knows that write took 2. That is the
         // case the migrated groups are: their numbers came from the migration, not from the order
         // of creates, so re-deriving at recovery would quietly renumber the dictionary.
-        recordCreateEvent(5L, 5L, 2, WORD)
+        recordCreateEvent(entryId: 5L, meaningIds: [5L], senseIds: [7L], homographNumber: 2,
+                word: WORD)
 
         when: "the startup recreation runs from the log alone"
         seeder.run(new DefaultApplicationArguments(new String[0]))
@@ -172,11 +173,14 @@ class HomographsTest extends BaseTest {
         row.homographNumber == 2
         and: "and the group stays exactly as large as the log said it was"
         row.homographTotal == 1
+        and: "and its sense came back under the id the log recorded, not a new one (D8)"
+        jdbc.queryForObject("select sense_id from meaning where entry_id = 5", Long) == 7L
     }
 
-    private void recordCreateEvent(Long entryId, Long meaningId, int homographNumber, String word) {
-        def payload = [entryDto: new JsonSlurper().parseText(entryBody(word)),
-                       entryId: entryId, meaningIds: [meaningId], homographNumber: homographNumber,
+    private void recordCreateEvent(Map args) {
+        def payload = [entryDto: new JsonSlurper().parseText(entryBody(args.word)),
+                       entryId: args.entryId, meaningIds: args.meaningIds,
+                       senseIds: args.senseIds, homographNumber: args.homographNumber,
                        auditingInformation: [userName: "seeded",
                                             executionTime: "2026-12-20T00:00:00"]]
         // the version is named, not typed: this fixture is a log this build itself would write,
@@ -233,17 +237,21 @@ class HomographsTest extends BaseTest {
 
     /** A whole aggregate under a chosen word, with a chosen number of meanings — every field
      *  that has no sense number in it is the shared fixture's; no `(n)` suffix is ever typed
-     *  into a word (F12: the numeral comes from data, never from the fixture). */
+     *  into a word (F12: the numeral comes from data, never from the fixture). Each meaning is a
+     *  link at its position with a sense of its own (D8): the definitions differ, which is what
+     *  the specs count on. */
     private String entryBody(String word, int meanings = 1) {
         def body = new JsonSlurper().parseText(asJsonString("json/post_entry_single_all_fields.json"))
         body.word = word
         body.note = null
         def sample = body.meanings[0]
         body.meanings = (1..meanings).collect {
-            def m = new LinkedHashMap(sample)
-            m.definition = ["polish": "znaczenie ${it}"]
-            m.translation = ["polish": "bedeutung ${it}"]
-            return m
+            def link = new LinkedHashMap(sample)
+            link.position = it
+            link.sense = new LinkedHashMap(link.sense) + [
+                    definition  : ["polish": "znaczenie ${it}"],
+                    translations: [[language: "pl", text: "bedeutung ${it}"]]]
+            return link
         }
         return JsonOutput.toJson(body)
     }

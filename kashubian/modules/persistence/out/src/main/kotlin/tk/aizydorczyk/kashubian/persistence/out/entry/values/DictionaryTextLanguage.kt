@@ -1,5 +1,6 @@
 package tk.aizydorczyk.kashubian.persistence.out.entry.values
 
+import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonValue
 
 /**
@@ -27,6 +28,11 @@ enum class DictionaryTextLanguage(val code: String, val graphName: String) {
     fun code(): String = code
 
     companion object {
+        /** And the code is what json asks for one, in both directions (the `@JsonValue` above says
+         *  how it is written; this says how it is read). Nothing read a language from json before
+         *  D8 put one in a `TranslationDto`, and a payload naming a language by its code is the
+         *  only form that matches how the code is stored, indexed and searched. */
+        @JsonCreator
         fun ofCode(code: String): DictionaryTextLanguage =
             entries.firstOrNull { it.code == code }
                     ?: throw IllegalArgumentException(

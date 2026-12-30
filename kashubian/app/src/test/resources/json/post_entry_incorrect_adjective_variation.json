@@ -12,14 +12,17 @@
   },
   "meanings": [
     {
-      "translation": {
-        "polish": "test_polish",
-        "english": null,
-        "german": null,
-        "ukrainian": null
-      },
-      "definition": {
-        "polish": "test_definition"
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish"
+          }
+        ],
+        "definition": {
+          "polish": "test_definition"
+        }
       }
     }
   ]

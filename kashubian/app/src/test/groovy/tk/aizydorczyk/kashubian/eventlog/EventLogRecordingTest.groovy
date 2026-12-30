@@ -149,7 +149,7 @@ class EventLogRecordingTest extends BaseTest {
             transactionSupport.executeInTransaction {
                 def written = entryCreator.create(entryMapper.toDraft(entry), audit)
                 eventPublisher.publishEvent(new CreateEntryEvent(entry, written.entryId,
-                        written.meaningIds, written.homographNumber, audit))
+                        written.meaningIds, written.senseIds, written.homographNumber, audit))
                 throw new IllegalStateException("the write fails after its event was recorded")
             }
         } catch (Exception expected) {
@@ -203,9 +203,11 @@ class EventLogRecordingTest extends BaseTest {
         then: "the event carries exactly what the response answered - recovery reads the log, not the response"
         def event = eventStore.findAllEvents().first()
         event.eventType == "CREATE_ENTRY"
-        event.eventVersion == 4
+        event.eventVersion == 5
         event.payload.get("entryId").asLong() == (response.entryId as long)
         event.payload.get("meaningIds").collect { it.asLong() } == response.meaningIds.collect { it as long }
+        and: "and the senses those links point at, which a replay has to hand back (D8)"
+        event.payload.get("senseIds").collect { it.asLong() } == response.senseIds.collect { it as long }
         and: "and the sense number the store assigned, which no client could have typed (D4/D5)"
         event.payload.get("homographNumber").asInt() == 1
         and: "and the payload still carries the operation itself"
@@ -294,6 +296,29 @@ class EventLogRecordingTest extends BaseTest {
         failure != null
         failure.message.contains("legacy event log")
         failure.message.contains("contract version 3")
+        and: "and the log's data stayed out of the database"
+        entryStore.countAllEntries() == 0L
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/insert_legacy_v4_event.sql"),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "data recreation refuses the log recorded before a meaning was a link to a sense"() {
+        given: "a version 4 log: its meanings are senses and links at once (D8), and no row of it names a sense"
+        def failure = null
+
+        when: "the startup recreation runs"
+        try {
+            seeder.run(new DefaultApplicationArguments(new String[0]))
+        } catch (Exception expected) {
+            failure = expected
+        }
+
+        then: "it is refused by version, not half-mapped: D9 says no version 4 payload is read here"
+        failure != null
+        failure.message.contains("legacy event log")
+        failure.message.contains("contract version 4")
         and: "and the log's data stayed out of the database"
         entryStore.countAllEntries() == 0L
     }

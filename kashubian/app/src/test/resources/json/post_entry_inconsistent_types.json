@@ -4,11 +4,17 @@
   "partOfSpeechSubType": "CONJUGATION_I",
   "meanings": [
     {
-      "translation": {
-        "polish": "test_polish"
-      },
-      "definition": {
-        "polish": "test"
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish"
+          }
+        ],
+        "definition": {
+          "polish": "test"
+        }
       }
     }
   ]

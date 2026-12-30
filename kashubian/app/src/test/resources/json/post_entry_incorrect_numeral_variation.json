@@ -9,11 +9,17 @@
   },
   "meanings": [
     {
-      "translation": {
-        "polish": "test_polish"
-      },
-      "definition": {
-        "polish": "test_definition"
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish"
+          }
+        ],
+        "definition": {
+          "polish": "test_definition"
+        }
       }
     }
   ]

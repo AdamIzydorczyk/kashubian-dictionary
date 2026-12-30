@@ -17,10 +17,20 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * number (`CreateEntryEvent.homographNumber`, D5 of HOMOGRAPH_PLAN.md): recovery restores a
  * create under the number that write was assigned, because re-deriving it would restore the
  * renumbered groups of the P1 migration in the wrong order — those numbers came from the
- * migration, not from the log. Old logs stay on disk; the replay says so loudly, and the data
- * comes from a reseed or a migrated copy of production.
+ * migration, not from the log). Version 5 is the sense: a payload's meanings are *links* now (a
+ * position, and either the id of an existing sense or the content of a new one) and a translation
+ * is a row per target word, so a version 4 payload describes a meaning that is a sense and a link
+ * at once, and a translation carrying four languages in one object — neither reads here, and
+ * neither could be mapped without deciding what a sense is on the reader's behalf. Version 5 also
+ * records the sense ids a create's links point at, for the reason it already records the entry and
+ * meaning ids: a replay restores the senses that write made under those ids instead of handing one
+ * definition a new identity per entry that shares it. The 81 948 version-1 rows production held
+ * were dumped and truncated at the deploy that began recording v5 (D10 of SENSE_PLAN.md): no
+ * mapping from v1 exists — those payloads predate meanings owning their own definitions, let alone
+ * senses. Old logs stay on disk; the replay says so loudly, and the data comes from a reseed or a
+ * migrated copy of production.
  */
-const val EVENT_CONTRACT_VERSION: Int = 4
+const val EVENT_CONTRACT_VERSION: Int = 5
 
 /**
  * An operation on the kashubian-entry aggregate, as the event log records it. The REST adapter

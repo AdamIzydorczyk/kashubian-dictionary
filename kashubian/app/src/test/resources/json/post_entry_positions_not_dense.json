@@ -1,0 +1,19 @@
+{
+  "word": "test_word",
+  "partOfSpeech": "ADVERB",
+  "partOfSpeechSubType": "ADVERB",
+  "meanings": [
+    {
+      "position": 1,
+      "sense": {
+        "definition": { "polish": "test_1" }
+      }
+    },
+    {
+      "position": 3,
+      "sense": {
+        "definition": { "polish": "test_2" }
+      }
+    }
+  ]
+}

@@ -74,12 +74,15 @@ internal class ReplayEntryLog(
                 creator.restore(
                         entryMapper.toDraft(created.entryDto)
                                 .copy(homographNumber = created.homographNumber),
-                        auditingInformation, created.entryId, created.meaningIds)
+                        auditingInformation, created.entryId, created.meaningIds, created.senseIds)
             }
             UpdateEntryEvent.UPDATE_ENTRY -> {
                 val updated = read(record, UpdateEntryEvent::class.java, auditingInformation)
-                updater.update(updated.entryId, entryMapper.toDraft(updated.entryDto),
-                        auditingInformation)
+                // the senses this update left the entry's links pointing at are restored under
+                // those ids: since D8, later payloads address senses by id, and a replay handing
+                // out new ones would attach them to other senses
+                updater.restore(updated.entryId, entryMapper.toDraft(updated.entryDto),
+                        auditingInformation, updated.senseIds)
             }
             DeleteEntryEvent.DELETE_ENTRY ->
                 remover.remove(read(record, DeleteEntryEvent::class.java,

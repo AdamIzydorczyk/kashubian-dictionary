@@ -1,3 +1,20 @@
 package tk.aizydorczyk.kashubian.shared.rest
 
-data class ResponseDto(val entryId: Long, val meaningIds: List<Long>)
+/**
+ * What a write of the kashubian-entry aggregate answers with: the ids it produced.
+ *
+ * `senseIds` is what a client needs since D8 to keep editing what it just wrote: a meaning is a
+ * link, and a shared sense can only be edited, forked or assigned to another entry by its id.
+ *
+ * `sensesWithTheSameDefinition` is D11's `SenseAlreadyExists`: the ids of senses that *already*
+ * say what this create just described, verbatim or once case and spacing are folded. It is not an
+ * error and it does not stop the write — an editor may mean a new sense that reads like an old
+ * one — it is the "did you mean one of these?" the editor shows beside the create-new affordance,
+ * and it is asked before the write so that it never names the senses this write is making.
+ */
+data class ResponseDto(
+    val entryId: Long,
+    val meaningIds: List<Long>,
+    val senseIds: List<Long>,
+    val sensesWithTheSameDefinition: List<Long> = emptyList()
+)

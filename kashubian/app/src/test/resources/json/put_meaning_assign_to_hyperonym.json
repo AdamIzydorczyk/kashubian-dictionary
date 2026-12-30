@@ -12,13 +12,19 @@
   },
   "meanings": [
     {
-      "translation": {
-        "polish": "test_polish"
-      },
-      "definition": {
-        "polish": "Kolczasty krzew, na którym rosną niewielkie, kuliste owoce."
-      },
-      "hyperonym": 1
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish"
+          }
+        ],
+        "definition": {
+          "polish": "Kolczasty krzew, na którym rosną niewielkie, kuliste owoce."
+        },
+        "hyperonym": 1
+      }
     }
   ]
 }

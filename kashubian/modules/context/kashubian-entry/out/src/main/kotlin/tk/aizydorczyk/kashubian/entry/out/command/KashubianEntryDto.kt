@@ -10,14 +10,16 @@ import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.LENGTH_100_E
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.NOT_CONTAINS_AT_LEAST_ONE_MEANING
 import tk.aizydorczyk.kashubian.entry.out.validators.CorrectVariationJsonFormatByPartOfSpeechSubType
 import tk.aizydorczyk.kashubian.entry.out.validators.EntryExists
-import tk.aizydorczyk.kashubian.entry.out.validators.HyperonimIdNotInUpdatedEntryMeaningsHyperonims
-import tk.aizydorczyk.kashubian.entry.out.validators.HyperonimIdsCannotRepeatedInMeanings
+import tk.aizydorczyk.kashubian.entry.out.validators.HyperonymSenseNotSkippingUpdatedEntryChain
+import tk.aizydorczyk.kashubian.entry.out.validators.HyperonymSensesCannotBeRepeatedInMeanings
 import tk.aizydorczyk.kashubian.entry.out.validators.NotInUpdatedEntryBases
 import tk.aizydorczyk.kashubian.entry.out.validators.NotInUpdatedEntryDerivatives
 import tk.aizydorczyk.kashubian.entry.out.validators.NotUpdatedEntry
 import tk.aizydorczyk.kashubian.entry.out.validators.OnCreate
 import tk.aizydorczyk.kashubian.entry.out.validators.OnUpdate
 import tk.aizydorczyk.kashubian.entry.out.validators.PartOfSpeechAndSubTypeConsistent
+import tk.aizydorczyk.kashubian.entry.out.validators.PositionDenseFromOne
+import tk.aizydorczyk.kashubian.entry.out.validators.SameSenseNotLinkedTwiceToEntry
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotEmpty
@@ -51,8 +53,12 @@ data class KashubianEntryDto(
     var base: Long?,
     @field:Valid
     @field:NotEmpty(message = NOT_CONTAINS_AT_LEAST_ONE_MEANING, groups = [OnCreate::class, OnUpdate::class])
-    @field:HyperonimIdNotInUpdatedEntryMeaningsHyperonims(groups = [OnUpdate::class])
-    @field:HyperonimIdsCannotRepeatedInMeanings(groups = [OnCreate::class, OnUpdate::class])
+    // the three rules a *list* of links can break, and no single link can: an order with a hole
+    // in it, one sense linked twice by one entry, one class stated twice (D8)
+    @field:PositionDenseFromOne(groups = [OnCreate::class, OnUpdate::class])
+    @field:SameSenseNotLinkedTwiceToEntry(groups = [OnCreate::class, OnUpdate::class])
+    @field:HyperonymSensesCannotBeRepeatedInMeanings(groups = [OnCreate::class, OnUpdate::class])
+    @field:HyperonymSenseNotSkippingUpdatedEntryChain(groups = [OnUpdate::class])
     val meanings: List<MeaningDto> = emptyList(),
     @field:Valid
     val others: List<OtherDto> = emptyList()

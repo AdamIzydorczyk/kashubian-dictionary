@@ -4,13 +4,19 @@
   "partOfSpeechSubType": "ADVERB",
   "meanings": [
     {
-      "translation": {
-        "polish": "test_polish"
-      },
-      "definition": {
-        "polish": "test"
-      },
-      "hyperonym": 2
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish"
+          }
+        ],
+        "definition": {
+          "polish": "test"
+        },
+        "hyperonym": 2
+      }
     }
   ]
 }

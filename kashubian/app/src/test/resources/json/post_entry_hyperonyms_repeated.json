@@ -4,22 +4,34 @@
   "partOfSpeechSubType": "ADVERB",
   "meanings": [
     {
-      "translation": {
-        "polish": "test_polish_1"
-      },
-      "definition": {
-        "polish": "test 1"
-      },
-      "hyperonym": 1
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish_1"
+          }
+        ],
+        "definition": {
+          "polish": "test 1"
+        },
+        "hyperonym": 1
+      }
     },
     {
-      "translation": {
-        "polish": "test_polish_2"
-      },
-      "definition": {
-        "polish": "test 2"
-      },
-      "hyperonym": 1
+      "position": 2,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "test_polish_2"
+          }
+        ],
+        "definition": {
+          "polish": "test 2"
+        },
+        "hyperonym": 1
+      }
     }
   ]
 }

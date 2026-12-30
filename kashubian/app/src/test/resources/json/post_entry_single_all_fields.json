@@ -26,93 +26,123 @@
   },
   "meanings": [
     {
-      "translation": {
-        "polish": "ąćęłńóśźż",
-        "english": "en_1",
-        "german": " äöüß ",
-        "ukrainian": "БбГгҐґДд"
-      },
-      "definition": {
-        "polish": "definition_1",
-        "english": "definition_1_in_english"
-      },
-      "origin": "origin_1",
-      "proverbs": [
-        {
-          "proverb": "proverb_1",
-          "note": {
-            "polish": "proverb_note_1"
+      "position": 1,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "ąćęłńóśźż"
+          },
+          {
+            "language": "en",
+            "text": "en_1"
+          },
+          {
+            "language": "de",
+            "text": " äöüß "
+          },
+          {
+            "language": "uk",
+            "text": "БбГгҐґДд"
           }
-        }
-      ],
-      "idioms": [
-        {
-          "idiom": "idiom_1",
-          "note": {
-            "polish": "idiom_note_1"
+        ],
+        "definition": {
+          "polish": "definition_1",
+          "english": "definition_1_in_english"
+        },
+        "origin": "origin_1",
+        "proverbs": [
+          {
+            "proverb": "proverb_1",
+            "note": {
+              "polish": "proverb_note_1"
+            }
           }
-        }
-      ],
-      "quotes": [
-        {
-          "quote": "quote_1",
-          "note": {
-            "polish": "quote_note_1"
+        ],
+        "idioms": [
+          {
+            "idiom": "idiom_1",
+            "note": {
+              "polish": "idiom_note_1"
+            }
           }
-        }
-      ],
-      "examples": [
-        {
-          "example": "example_1",
-          "note": {
-            "polish": "example_note_1"
+        ],
+        "quotes": [
+          {
+            "quote": "quote_1",
+            "note": {
+              "polish": "quote_note_1"
+            }
           }
-        }
-      ]
+        ],
+        "examples": [
+          {
+            "example": "example_1",
+            "note": {
+              "polish": "example_note_1"
+            }
+          }
+        ]
+      }
     },
     {
-      "translation": {
-        "polish": "ąćęłńóśźż",
-        "english": "en_1",
-        "german": "äöüß",
-        "ukrainian": "БбГгҐґДд"
-      },
-      "definition": {
-        "polish": "definition_2"
-      },
-      "origin": "origin_2",
-      "proverbs": [
-        {
-          "proverb": "proverb_2",
-          "note": {
-            "polish": "proverb_note_2"
+      "position": 2,
+      "sense": {
+        "translations": [
+          {
+            "language": "pl",
+            "text": "ąćęłńóśźż"
+          },
+          {
+            "language": "en",
+            "text": "en_1"
+          },
+          {
+            "language": "de",
+            "text": "äöüß"
+          },
+          {
+            "language": "uk",
+            "text": "БбГгҐґДд"
           }
-        }
-      ],
-      "idioms": [
-        {
-          "idiom": "idiom_2",
-          "note": {
-            "polish": "idiom_note_2"
+        ],
+        "definition": {
+          "polish": "definition_2"
+        },
+        "origin": "origin_2",
+        "proverbs": [
+          {
+            "proverb": "proverb_2",
+            "note": {
+              "polish": "proverb_note_2"
+            }
           }
-        }
-      ],
-      "quotes": [
-        {
-          "quote": "quote_2",
-          "note": {
-            "polish": "quote_note_2"
+        ],
+        "idioms": [
+          {
+            "idiom": "idiom_2",
+            "note": {
+              "polish": "idiom_note_2"
+            }
           }
-        }
-      ],
-      "examples": [
-        {
-          "example": "example_2",
-          "note": {
-            "polish": "example_note_2"
+        ],
+        "quotes": [
+          {
+            "quote": "quote_2",
+            "note": {
+              "polish": "quote_note_2"
+            }
           }
-        }
-      ]
+        ],
+        "examples": [
+          {
+            "example": "example_2",
+            "note": {
+              "polish": "example_note_2"
+            }
+          }
+        ]
+      }
     }
   ]
 }

@@ -153,10 +153,11 @@ class EventLogReplayTest extends BaseTest {
         jdbc.execute("""
             insert into event (id, event_type, event, invoked_by, invoked_at, event_version)
             values (nextval('event_id_sequence'), 'UPDATE_ENTRY',
-                    '{"entryId": 999, "entryDto": {"word": "an-entry-of-nothing", "priority": false,
-                       "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
-                       "meanings": [{"translation": {"polish": "nic"},
-                                     "definition": {"polish": "nic"}}]}}',
+                    '{"entryId": 999, "senseIds": [12], "entryDto": {"word": "an-entry-of-nothing",
+                       "priority": false, "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
+                       "meanings": [{"position": 1, "sense": {
+                           "translations": [{"language": "pl", "text": "nic"}],
+                           "definition": {"polish": "nic"}}}]}}',
                     'tester', timestamp '2026-01-01 00:00:00', ${EVENT_CONTRACT_VERSION})
         """)
 
@@ -186,9 +187,10 @@ class EventLogReplayTest extends BaseTest {
             values (nextval('event_id_sequence'), 'CREATE_ENTRY',
                     '{"entryDto": {"word": "a-row-from-p2", "priority": false,
                        "partOfSpeech": "NOUN", "partOfSpeechSubType": "NEUTER",
-                       "meanings": [{"translation": {"polish": "słowo"},
-                                     "definition": {"polish": "słowo"}}]},
-                       "entryId": 7, "meaningIds": [7], "homographNumber": 1,
+                       "meanings": [{"position": 1, "sense": {
+                           "translations": [{"language": "pl", "text": "słowo"}],
+                           "definition": {"polish": "słowo"}}}]},
+                       "entryId": 7, "meaningIds": [7], "senseIds": [7], "homographNumber": 1,
                        "auditingInformation": {"userName": "inside-the-payload",
                                               "executionTime": "2025-01-01T00:00:00"}}',
                     'in-the-columns', timestamp '2026-01-01 00:00:00', ${EVENT_CONTRACT_VERSION})

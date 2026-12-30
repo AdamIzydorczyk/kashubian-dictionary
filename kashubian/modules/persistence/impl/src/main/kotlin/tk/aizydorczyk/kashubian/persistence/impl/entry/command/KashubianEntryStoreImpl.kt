@@ -20,8 +20,9 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.command.MeaningDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.OtherDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.ProverbDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.QuoteDraft
+import tk.aizydorczyk.kashubian.persistence.out.entry.command.SenseDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.command.SynonymDraft
-import tk.aizydorczyk.kashubian.persistence.out.entry.command.TranslationDraft
+import tk.aizydorczyk.kashubian.persistence.out.entry.command.TranslationRowDraft
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.EntryIds
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryStore
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage
@@ -66,14 +67,31 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  *
  * Since `V1_0_18__sense.sql` a meaning is two rows: the `sense` (the meaning itself — its
  * definition, origin, hypernym, and everything that hangs off it) and the `meaning` link
- * ("this entry has this sense, at this position"). A draft still describes one meaning, and
- * this store writes the pair: the sense first (its definition rows are owned by it, and the
- * deferred sense-insert invariant asks about them at commit), then the link at the entry's next
- * position. Until D8's write path makes a sense addressable on its own, the store keeps the
- * ids paired — one id from `meaning_id_sequence` serves both rows, exactly as the migration
- * left them — so every id a client or the event log recorded still addresses the same meaning.
- * The store's *updates* never rely on that pairing: a paired row's sense is resolved through
- * its link, which is the only truth once a sense is shared.
+ * ("this entry has this sense, at this position"). Since D8 the draft says the same thing, and
+ * this store writes each half from the half that owns it:
+ *
+ *  * a link naming a sense (`MeaningDraft.senseId`) moves that link's `sense_id` and writes no
+ *    content — D7's fork, and the shape of every assignment this project makes (a synonym
+ *    target, a hypernym, an "other" entry: an id, because the thing already exists);
+ *  * a link describing a sense (`MeaningDraft.sense`) writes that content — into a new sense row
+ *    where the link has none yet, and into the sense the link *already points at* where it does.
+ *    That second reading is D7's shared edit: the definition changes for every entry that links
+ *    the sense, because it is one row, and this store does not silently copy-on-write;
+ *  * the two ids come from their own sequences now. They used to be one id serving both rows,
+ *    which is what let recorded ids keep addressing a meaning through P1; a sense that two entries
+ *    link makes that pairing false, so nothing here relies on it — a sense is reached through its
+ *    link, which is the only truth once a sense is shared.
+ *
+ * A link is addressed by its `position`, on both sides: the payload's positions pair with the
+ * stored links at those positions (`meaning_entry_id_position_unique_index` is what makes that
+ * address well-defined, and `PositionDenseFromOne` is what makes a payload's set of them
+ * complete), so a write never has to move a position a reader was shown, and a link the payload
+ * leaves out is removed — first, before anything else of the write is done, so that a payload
+ * moving a link onto a sense the entry made at another position never passes through a state where
+ * one entry links one sense twice (the index refuses that, and it is a state of the write, not of
+ * the result). A sense loses its row when its last link goes, which is the deferred
+ * `meaning_after_delete_unlink_sense` trigger's rule, asked of the state at commit — not a decision
+ * made here, and not one this transaction's order can affect.
  *
  * A meaning link left without a sense to show needs nothing here: the deferred
  * `meaning_after_delete_unlink_sense` trigger removes the sense when its last link goes, and
@@ -82,7 +100,7 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  *
  * A note or a definition is not a column: it is one `localized_text` row per language, owned by
  * (owner table, owner id, field). [writeLocalizedText] is the only way those rows are written —
- * replace the field's rows for the row you just wrote, the same way [writeTranslation] replaces
+ * replace the field's rows for the row you just wrote, the same way [writeTranslations] replaces
  * a sense's translation. Removing an owner row needs nothing here: the
  * `<table>_delete_localized_text_trigger` triggers of `V1_0_8__localized_text.sql` (and its
  * `sense` successor trigger, added by `V1_0_18`) remove its text, including below a cascade.
@@ -103,23 +121,26 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
 
     override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation): EntryIds =
             insertAggregate(draft, auditingInformation,
-                    nextIdField(KASHUBIAN_ENTRY_ID_SEQUENCE)) { nextIdField(MEANING_ID_SEQUENCE) }
+                    nextIdField(KASHUBIAN_ENTRY_ID_SEQUENCE),
+                    { nextIdField(MEANING_ID_SEQUENCE) },
+                    { nextIdField(SENSE_ID_SEQUENCE) })
 
     override fun createEntry(draft: KashubianEntryDraft, auditingInformation: AuditingInformation,
-        entryId: Long, meaningIds: List<Long>): EntryIds {
-        require(meaningIds.size == draft.meanings.size) {
-            "restoring entry $entryId needs one id per meaning: ${draft.meanings.size} meanings, " +
-                    "got ${meaningIds.size} ids"
+        entryId: Long, meaningIds: List<Long>, senseIds: List<Long>): EntryIds {
+        require(meaningIds.size == draft.meanings.size && senseIds.size == draft.meanings.size) {
+            "restoring entry $entryId needs one id per link: ${draft.meanings.size} links, got " +
+                    "${meaningIds.size} meaning ids and ${senseIds.size} sense ids"
         }
-        return insertAggregate(draft, auditingInformation, DSL.inline(entryId))
-                { index -> DSL.inline(meaningIds[index]) }
+        return insertAggregate(draft, auditingInformation, DSL.inline(entryId),
+                { index -> DSL.inline(meaningIds[index]) },
+                { index -> DSL.inline(senseIds[index]) })
     }
 
     /** One aggregate, one shape of ids: where they come from (the sequences, or a recovery that
      *  knows them) is the only difference between the two creates. */
     private fun insertAggregate(draft: KashubianEntryDraft,
         auditingInformation: AuditingInformation, entryId: Field<Long>,
-        meaningIdAt: (Int) -> Field<Long>): EntryIds {
+        meaningIdAt: (Int) -> Field<Long>, senseIdAt: (Int) -> Field<Long>): EntryIds {
         // the sense number is taken here, beside the ids (HOMOGRAPH_PLAN.md D4): it is a fact
         // about the rows that exist, not a transformation of text. A draft that names none —
         // every REST create — gets the next free one for its word; a recovery hands the recorded
@@ -139,15 +160,34 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
 
         draft.others.forEach { insertOther(createdEntryId, it) }
 
-        val createdMeaningIds = draft.meanings.mapIndexed { index, meaningDraft ->
-            insertMeaning(createdEntryId, meaningDraft, meaningIdAt(index))
-                    .also { insertChildren(it, meaningDraft) }
+        val writtenLinks = draft.meanings.mapIndexed { index, link ->
+            // the sense first, always: its definition rows belong to it and the deferred
+            // `validate_sense_definition_exists` asks about them at commit, and the link's foreign
+            // key wants the sense to exist before it points at it
+            val senseId = writeSense(link, senseIdAt(index))
+            insertLink(createdEntryId, link.position, meaningIdAt(index), senseId) to senseId
         }
-        return EntryIds(createdEntryId, createdMeaningIds, homographNumber)
+        return EntryIds(createdEntryId, writtenLinks.map { it.first },
+                writtenLinks.map { it.second }, homographNumber)
     }
 
     override fun updateEntry(entryId: Long, draft: KashubianEntryDraft,
-        auditingInformation: AuditingInformation): EntryIds {
+        auditingInformation: AuditingInformation): EntryIds =
+            updateEntry(entryId, draft, auditingInformation) { nextIdField(SENSE_ID_SEQUENCE) }
+
+    override fun updateEntry(entryId: Long, draft: KashubianEntryDraft,
+        auditingInformation: AuditingInformation, senseIds: List<Long>): EntryIds {
+        require(senseIds.size == draft.meanings.size) {
+            "restoring the update of entry $entryId needs one sense id per link: " +
+                    "${draft.meanings.size} links, got ${senseIds.size} ids"
+        }
+        return updateEntry(entryId, draft, auditingInformation) { index -> DSL.inline(senseIds[index]) }
+    }
+
+    /** One update, one shape of ids: where the id of a sense being made comes from (the sequence,
+     *  or a recovery that knows it) is the only difference. */
+    private fun updateEntry(entryId: Long, draft: KashubianEntryDraft,
+        auditingInformation: AuditingInformation, senseIdAt: (Int) -> Field<Long>): EntryIds {
         // an entry's sense number is stable while its word is: it is the label the reader of that
         // article sees, and only a rename moves it — into the next free number of the word it
         // moved to (D6: nothing links by the number, so that is safe, and it is why D4 is safe)
@@ -169,27 +209,41 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
                 update = { id, d -> updateOther(id, d) },
                 delete = { ids -> dsl.deleteFrom(OTHER).where(OTHER.ID.`in`(ids)).execute() })
 
-        val storedMeaningIds = dsl.childIds(MEANING, MEANING.ID, MEANING.ENTRY_ID, entryId)
-        val newMeanings = draft.meanings
-        val resultIds = ArrayList<Long>()
+        val storedLinks = storedMeaningLinks(entryId)
 
-        // same positional pairing as the original reconciliation: min(size) pairs update,
-        // the surplus of one side is deleted or inserted
-        newMeanings.zip(storedMeaningIds).forEach { (meaningDraft, meaningId) ->
-            reconcileMeaningContents(updateMeaning(meaningId, meaningDraft), meaningDraft)
-            resultIds += meaningId
+        // a payload's position pairs with the stored link *at that position*: that is the address
+        // the client was given and the one the unique index on (entry_id, position) makes
+        // unambiguous, so a write never moves a position a reader counted. A position with no
+        // stored link makes one; a stored link the payload leaves out is removed.
+        //
+        // Dropped links go *first*, before anything is written. That order is what lets an entry
+        // re-author the sense at a position it holds: the save that moves a link onto a sense the
+        // entry made at another position would otherwise pass through a state where one entry
+        // links one sense twice, which `meaning_entry_id_sense_id_unique_index` refuses. Nothing
+        // else depends on the order: a sense left without its last link is removed by the
+        // `meaning_after_delete_unlink_sense` trigger at commit, when the final state is the one
+        // that is asked about, not by any step of this transaction (and the same is true of
+        // `validate_sense_definition_exists`).
+        val askedPositions = draft.meanings.map { it.position }.toSet()
+        val droppedLinkIds = storedLinks.filter { it.position !in askedPositions }.map { it.meaningId }
+        if (droppedLinkIds.isNotEmpty()) {
+            dsl.deleteFrom(MEANING).where(MEANING.ID.`in`(droppedLinkIds)).execute()
+            // the schema cascades to the link's own rows, and the trigger unlinks a sense left
+            // with no link at commit, taking the sense's texts with it
         }
-        if (storedMeaningIds.size > newMeanings.size) {
-            dsl.deleteFrom(MEANING)
-                    .where(MEANING.ID.`in`(storedMeaningIds.subList(newMeanings.size, storedMeaningIds.size)))
-                    .execute() // the schema cascades to the meaning's child rows, and their text
-        } else {
-            newMeanings.drop(storedMeaningIds.size).forEach { meaningDraft ->
-                resultIds += insertMeaning(entryId, meaningDraft, nextIdField(MEANING_ID_SEQUENCE))
-                        .also { insertChildren(it, meaningDraft) }
+
+        val storedByPosition = storedLinks.filter { it.position in askedPositions }.associateBy { it.position }
+        val writtenLinks = draft.meanings.mapIndexed { index, link ->
+            val stored = storedByPosition[link.position]
+            if (stored == null) {
+                val senseId = writeSense(link, senseIdAt(index))
+                insertLink(entryId, link.position, nextIdField(MEANING_ID_SEQUENCE), senseId) to senseId
+            } else {
+                writeLinkedSense(stored, link)
             }
         }
-        return EntryIds(entryId, resultIds, homographNumber)
+        return EntryIds(entryId, writtenLinks.map { it.first },
+                writtenLinks.map { it.second }, homographNumber)
     }
 
     override fun deleteEntryById(entryId: Long) {
@@ -203,11 +257,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
     override fun moveIdSequencesPastStoredIds() {
         // every id this store takes from a sequence: a recovery wrote those ids as data, so the
         // sequences have to be told where the data ends before anything writes again. The sound
-        // file's id is its entry's, so its sequence is not in use here. The sense's ids are, until
-        // D8 pairs them differently, the links' ids from `meaning_id_sequence` — its own sequence is
-        // still moved past the recovered data, so the first unpaired write cannot collide with a
-        // restored id. The translation's ids are its own rows' now (`V1_0_20__translation_rows.sql`
-        // gave a sense one row per target word), so its sequence belongs in this list.
+        // file's id is its entry's, so its sequence is not in use here. A sense and the link to
+        // it take their ids from their own sequences (D8 ends the one-id pairing), so both of
+        // those sequences are moved past the data. The translation's ids are its own rows' now
+        // (`V1_0_20__translation_rows.sql` gave a sense one row per target word), so its
+        // sequence belongs in this list too.
         dsl.moveSequencePastStoredIds(KASHUBIAN_ENTRY_ID_SEQUENCE, KASHUBIAN_ENTRY, KASHUBIAN_ENTRY.ID)
         dsl.moveSequencePastStoredIds(MEANING_ID_SEQUENCE, MEANING, MEANING.ID)
         dsl.moveSequencePastStoredIds(SENSE_ID_SEQUENCE, SENSE, SENSE.ID)
@@ -223,57 +277,137 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
     }
 
     /**
-     * One meaning, written as its two rows: the sense first (its `id` comes from the same id
-     * field the link will carry — the pair the schema and every recorded id still assume),
-     * then the link to the entry at that entry's next position. Returns the pair's id: the
-     * meaning id the aggregate answers with.
+     * The links this entry has, with the sense each points at and the position each was given:
+     * all a payload's meanings are matched against.
      */
-    private fun insertMeaning(entryId: Long, draft: MeaningDraft, id: Field<Long>): Long {
-        val pairedId = insertSense(draft, id)
-        val position = dsl.select(DSL.max(MEANING.POSITION))
-                .from(MEANING)
-                .where(MEANING.ENTRY_ID.eq(entryId))
-                .fetchOne(0, Int::class.java) ?: 0
-        dsl.insertInto(MEANING)
-                .set(MEANING.ID, pairedId)
-                .set(MEANING.ENTRY_ID, entryId)
-                .set(MEANING.SENSE_ID, pairedId)
-                .set(MEANING.POSITION, (position + 1).toShort())
-                .execute()
-        return pairedId
-    }
-
-    private fun insertSense(draft: MeaningDraft, id: Field<Long>): Long =
-            dsl.insertInto(SENSE)
-                    .set(SENSE.ID, id)
-                    .set(SENSE.ORIGIN, draft.origin)
-                    .set(SENSE.HYPERONYM_ID, draft.hyperonym)
-                    .returning(SENSE.ID)
-                    .fetchOne()!!.getId()
-                    .also { writeLocalizedText(LocalizedTextOwner.SENSE, it, LocalizedTextField.DEFINITION, draft.definition) }
+    private fun storedMeaningLinks(entryId: Long): List<StoredLink> =
+            dsl.select(MEANING.ID, MEANING.SENSE_ID, MEANING.POSITION)
+                    .from(MEANING)
+                    .where(MEANING.ENTRY_ID.eq(entryId))
+                    .orderBy(MEANING.POSITION)
+                    .fetch { row -> StoredLink(row.value1(), row.value2(), row.value3().toInt()) }
 
     /**
-     * The meaning this link addresses, at its stored position: the sense it points at is updated
-     * through the link — never through the pair's id equality, which is an implementation
-     * detail of this pass and stops holding the moment a sense is shared (D1).
+     * The sense a link asks for, for a link the entry does not have yet: a link describing a
+     * sense makes one under the id handed here; a link naming a sense returns that id and writes
+     * no content. A link doing neither is a payload the contract's own
+     * `SenseAddressedExactlyOneWay` refuses — named here too because a silent id of `0` would
+     * link the entry to whatever row happens to own that id.
      */
-    private fun updateMeaning(meaningId: Long, draft: MeaningDraft): Long {
-        val senseId = senseIdOf(meaningId)
-        dsl.update(SENSE)
-                .set(SENSE.ORIGIN, draft.origin)
-                .set(SENSE.HYPERONYM_ID, draft.hyperonym)
-                .where(SENSE.ID.eq(senseId))
-                .execute()
-        writeLocalizedText(LocalizedTextOwner.SENSE, senseId,
-                LocalizedTextField.DEFINITION, draft.definition)
+    private fun writeSense(link: MeaningDraft, newSenseId: Field<Long>): Long {
+        val content = link.sense
+                ?: return link.senseId ?: error("the meaning at position ${link.position} neither " +
+                        "names a sense nor describes one")
+        return insertSense(newSenseId).also { writeSenseContent(it, content) }
+    }
+
+    /**
+     * A position this entry already links, written against the link stored there — the two acts D7
+     * distinguishes, told apart by which half of the payload is filled:
+     *
+     *  * naming a sense moves this entry's link to it and leaves the sense it was pointing at to
+     *    the entries that still point at it (the fork); naming the one it already links writes
+     *    nothing, which is what a save that changed nothing means;
+     *  * describing a sense writes that content into the sense this link points at, for every
+     *    entry that points at it — it is one row, and this store does not quietly copy-on-write.
+     *    An editor wanting a sense of their own forks first.
+     *
+     * The sense is reached through the stored link, never through an id the two rows once shared:
+     * that equality stops holding the moment a sense is shared (D1).
+     */
+    private fun writeLinkedSense(stored: StoredLink, link: MeaningDraft): Pair<Long, Long> {
+        val content = link.sense
+                ?: return stored.meaningId to movedLink(stored, link.senseId ?: stored.senseId)
+        writeSenseContent(stored.senseId, content)
+        return stored.meaningId to stored.senseId
+    }
+
+    /** D7's fork: this entry's link points at another sense now; the one it left keeps its other
+     *  links. Naming the sense already linked is the no-op a save with no change means. */
+    private fun movedLink(stored: StoredLink, senseId: Long): Long {
+        if (senseId != stored.senseId) {
+            dsl.update(MEANING)
+                    .set(MEANING.SENSE_ID, senseId)
+                    .where(MEANING.ID.eq(stored.meaningId))
+                    .execute()
+        }
         return senseId
     }
 
-    private fun senseIdOf(meaningId: Long): Long =
-            dsl.select(MEANING.SENSE_ID)
-                    .from(MEANING)
-                    .where(MEANING.ID.eq(meaningId))
-                    .fetchOne(0, Long::class.java)!!
+    /** The row of a sense that is being made: its id and nothing else. Its text, its translations
+     *  and everything below them belong to [writeSenseContent], which is the same path an update
+     *  takes — the two differ in where the id comes from, not in what is written. (The definition
+     *  is not missing here: the schema asks for it at commit, deferred, and that path writes it.) */
+    private fun insertSense(id: Field<Long>): Long =
+            dsl.insertInto(SENSE)
+                    .set(SENSE.ID, id)
+                    .returning(SENSE.ID)
+                    .fetchOne()!!.getId()
+
+    /**
+     * What a described sense holds, written under a sense that exists: its columns, its
+     * definition, its translation rows, and the examples, idioms, quotes, proverbs and synonym
+     * and antonym edges below it. Child lists are reconciled against what is stored under this
+     * sense — which for a sense just made is nothing, so every draft row inserts: creating and
+     * editing a sense are one path, as they should be now the sense, not the link, owns them.
+     *
+     * Replacing the definition and the translations whole is the point: a language an editor
+     * cleared loses its rows, and an empty translation list means the sense translates nothing —
+     * which is why "do not touch this sense" is a link naming one, not a description with empty
+     * fields.
+     */
+    private fun writeSenseContent(senseId: Long, content: SenseDraft) {
+        dsl.update(SENSE)
+                .set(SENSE.ORIGIN, content.origin)
+                .set(SENSE.HYPERONYM_ID, content.hyperonym)
+                .where(SENSE.ID.eq(senseId))
+                .execute()
+        writeLocalizedText(LocalizedTextOwner.SENSE, senseId,
+                LocalizedTextField.DEFINITION, content.definition)
+        writeTranslations(senseId, content.translations)
+        reconcile(content.quotes,
+                oldIds = { dsl.childIds(QUOTE, QUOTE.ID, QUOTE.SENSE_ID, senseId) },
+                insert = { insertQuote(senseId, it) },
+                update = { id, d -> updateQuote(id, d) },
+                delete = { ids -> dsl.deleteFrom(QUOTE).where(QUOTE.ID.`in`(ids)).execute() })
+        reconcile(content.antonyms,
+                oldIds = { dsl.childIds(ANTONYM, ANTONYM.ID, ANTONYM.SENSE_ID, senseId) },
+                insert = { insertAntonym(senseId, it) },
+                update = { id, d -> updateAntonym(id, d) },
+                delete = { ids -> dsl.deleteFrom(ANTONYM).where(ANTONYM.ID.`in`(ids)).execute() })
+        reconcile(content.synonyms,
+                oldIds = { dsl.childIds(SYNONYM, SYNONYM.ID, SYNONYM.SENSE_ID, senseId) },
+                insert = { insertSynonym(senseId, it) },
+                update = { id, d -> updateSynonym(id, d) },
+                delete = { ids -> dsl.deleteFrom(SYNONYM).where(SYNONYM.ID.`in`(ids)).execute() })
+        reconcile(content.examples,
+                oldIds = { dsl.childIds(EXAMPLE, EXAMPLE.ID, EXAMPLE.SENSE_ID, senseId) },
+                insert = { insertExample(senseId, it) },
+                update = { id, d -> updateExample(id, d) },
+                delete = { ids -> dsl.deleteFrom(EXAMPLE).where(EXAMPLE.ID.`in`(ids)).execute() })
+        reconcile(content.proverbs,
+                oldIds = { dsl.childIds(PROVERB, PROVERB.ID, PROVERB.SENSE_ID, senseId) },
+                insert = { insertProverb(senseId, it) },
+                update = { id, d -> updateProverb(id, d) },
+                delete = { ids -> dsl.deleteFrom(PROVERB).where(PROVERB.ID.`in`(ids)).execute() })
+        reconcile(content.idioms,
+                oldIds = { dsl.childIds(IDIOM, IDIOM.ID, IDIOM.SENSE_ID, senseId) },
+                insert = { insertIdiom(senseId, it) },
+                update = { id, d -> updateIdiom(id, d) },
+                delete = { ids -> dsl.deleteFrom(IDIOM).where(IDIOM.ID.`in`(ids)).execute() })
+    }
+
+    /** The link row: this entry has this sense, at the position the payload gave it (the unique
+     *  index on (entry_id, position) is what makes that address mean one thing, and
+     *  `PositionDenseFromOne` is what makes a payload's positions a complete order). */
+    private fun insertLink(entryId: Long, position: Int, id: Field<Long>, senseId: Long): Long =
+            dsl.insertInto(MEANING)
+                    .set(MEANING.ID, id)
+                    .set(MEANING.ENTRY_ID, entryId)
+                    .set(MEANING.SENSE_ID, senseId)
+                    .set(MEANING.POSITION, position.toShort())
+                    .returning(MEANING.ID)
+                    .fetchOne()!!.getId()
 
     private fun org.jooq.InsertSetMoreStep<KashubianEntryRecord>.setEntryFields(
         draft: KashubianEntryDraft, homographNumber: Int) = set(
@@ -322,50 +456,6 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         return (highest ?: 0) + 1
     }
 
-    private fun reconcileMeaningContents(senseId: Long, draft: MeaningDraft) {
-        reconcile(draft.quotes,
-                oldIds = { dsl.childIds(QUOTE, QUOTE.ID, QUOTE.SENSE_ID, senseId) },
-                insert = { insertQuote(senseId, it) },
-                update = { id, d -> updateQuote(id, d) },
-                delete = { ids -> dsl.deleteFrom(QUOTE).where(QUOTE.ID.`in`(ids)).execute() })
-        reconcile(draft.antonyms,
-                oldIds = { dsl.childIds(ANTONYM, ANTONYM.ID, ANTONYM.SENSE_ID, senseId) },
-                insert = { insertAntonym(senseId, it) },
-                update = { id, d -> updateAntonym(id, d) },
-                delete = { ids -> dsl.deleteFrom(ANTONYM).where(ANTONYM.ID.`in`(ids)).execute() })
-        reconcile(draft.synonyms,
-                oldIds = { dsl.childIds(SYNONYM, SYNONYM.ID, SYNONYM.SENSE_ID, senseId) },
-                insert = { insertSynonym(senseId, it) },
-                update = { id, d -> updateSynonym(id, d) },
-                delete = { ids -> dsl.deleteFrom(SYNONYM).where(SYNONYM.ID.`in`(ids)).execute() })
-        reconcile(draft.examples,
-                oldIds = { dsl.childIds(EXAMPLE, EXAMPLE.ID, EXAMPLE.SENSE_ID, senseId) },
-                insert = { insertExample(senseId, it) },
-                update = { id, d -> updateExample(id, d) },
-                delete = { ids -> dsl.deleteFrom(EXAMPLE).where(EXAMPLE.ID.`in`(ids)).execute() })
-        reconcile(draft.proverbs,
-                oldIds = { dsl.childIds(PROVERB, PROVERB.ID, PROVERB.SENSE_ID, senseId) },
-                insert = { insertProverb(senseId, it) },
-                update = { id, d -> updateProverb(id, d) },
-                delete = { ids -> dsl.deleteFrom(PROVERB).where(PROVERB.ID.`in`(ids)).execute() })
-        reconcile(draft.idioms,
-                oldIds = { dsl.childIds(IDIOM, IDIOM.ID, IDIOM.SENSE_ID, senseId) },
-                insert = { insertIdiom(senseId, it) },
-                update = { id, d -> updateIdiom(id, d) },
-                delete = { ids -> dsl.deleteFrom(IDIOM).where(IDIOM.ID.`in`(ids)).execute() })
-        writeTranslation(senseId, draft.translation)
-    }
-
-    private fun insertChildren(senseId: Long, draft: MeaningDraft) {
-        draft.proverbs.forEach { insertProverb(senseId, it) }
-        draft.idioms.forEach { insertIdiom(senseId, it) }
-        draft.quotes.forEach { insertQuote(senseId, it) }
-        draft.examples.forEach { insertExample(senseId, it) }
-        draft.synonyms.forEach { insertSynonym(senseId, it) }
-        draft.antonyms.forEach { insertAntonym(senseId, it) }
-        writeTranslation(senseId, draft.translation)
-    }
-
     /**
      * Reconciliation of one child list, the exact meaning of the original
      * `merge/persist/remove` algorithm: stored ids ascending, positionally zipped with the
@@ -391,35 +481,35 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
 
     /**
      * The sense's translations, one row per target word in one language
-     * (`V1_0_20__translation_rows.sql`): what the draft names per language becomes a row carrying
-     * the search key the read model matches a reader's term against. A language the draft leaves
-     * blank leaves no row at all — the same absence an empty column used to read as.
+     * (`V1_0_20__translation_rows.sql`): what the draft names becomes a row carrying the search
+     * key the read model matches a reader's term against. A word that is blank produces no row,
+     * and a sense whose list is empty has no rows at all — the same absence an empty column used
+     * to read as, and what makes "this sense translates nothing" expressible.
      *
-     * The ids come from `translation_id_sequence`. They used to be the sense's id, which is the one
-     * thing the row-per-word shape cannot keep; the graph still answers `translation.id` with the
-     * sense's id, reading it through the rows.
+     * The rows are written in the order the draft lists them, and their ids come from
+     * `translation_id_sequence` in that order, which is what the read model's `string_agg(...
+     * order by id)` reads back: a reader sees the words in the order the author typed them, the
+     * same order the migration kept when it split a packed cell. A word this sense already states
+     * in this language is written once — the rule the migration applied to the 12 repeats it
+     * found in the corpus, and `translation_sense_id_language_text_unique` is the guard.
+     *
+     * The ids used to be the sense's id, which is the one thing the row-per-word shape cannot
+     * keep; the graph still answers `translation.id` with the sense's id, reading it through the
+     * rows.
      */
-    private fun writeTranslation(senseId: Long, draft: TranslationDraft?) {
+    private fun writeTranslations(senseId: Long, rows: List<TranslationRowDraft>) {
         dsl.deleteFrom(TRANSLATION).where(TRANSLATION.SENSE_ID.eq(senseId)).execute()
-        draft?.let { t ->
-            mapOf(
-                    DictionaryTextLanguage.POLISH to (t.polish to t.normalizedPolish),
-                    DictionaryTextLanguage.ENGLISH to (t.english to t.normalizedEnglish),
-                    DictionaryTextLanguage.GERMAN to (t.german to t.normalizedGerman),
-                    DictionaryTextLanguage.UKRAINIAN to (t.ukrainian to t.normalizedUkrainian)
-            ).forEach { (language, textAndKey) ->
-                val (text, normalizedText) = textAndKey
-                if (!text.isNullOrEmpty()) {
+        rows.filter { it.text.isNotBlank() }
+                .distinctBy { it.language to it.text }
+                .forEach { row ->
                     dsl.insertInto(TRANSLATION)
                             .set(TRANSLATION.ID, nextIdField(TRANSLATION_ID_SEQUENCE))
                             .set(TRANSLATION.SENSE_ID, senseId)
-                            .set(TRANSLATION.LANGUAGE, language.code)
-                            .set(TRANSLATION.TEXT, text)
-                            .set(TRANSLATION.NORMALIZED_TEXT, normalizedText)
+                            .set(TRANSLATION.LANGUAGE, row.language.code)
+                            .set(TRANSLATION.TEXT, row.text)
+                            .set(TRANSLATION.NORMALIZED_TEXT, row.normalizedText)
                             .execute()
                 }
-            }
-        }
     }
 
     /**
@@ -586,3 +676,10 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         writeLocalizedText(LocalizedTextOwner.ANTONYM, id, LocalizedTextField.NOTE, draft.note)
     }
 }
+
+/**
+ * One meaning link as it is stored: its row id, the sense it points at, the position it was
+ * given. Everything a payload's meaning is matched against — and notably *not* a sense id shared
+ * with the link's row, the equality that stops holding the moment a sense is shared (D1).
+ */
+private data class StoredLink(val meaningId: Long, val senseId: Long, val position: Int)

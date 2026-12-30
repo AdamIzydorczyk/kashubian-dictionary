@@ -192,12 +192,22 @@ class TranslationRowsTest extends BaseTest {
                 .andExpect(status().isCreated())
     }
 
-    /** The entry the specs create: only its translations are of interest here. */
+    /** The entry the specs create: only its translations are of interest here. A link at position
+     *  1 with a sense of its own (D8) — and a translation is a row per target word, which is what
+     *  the spec's language map becomes: `language` a value, not a key of one object. */
     private String entryBody(Map translations) {
         def body = new JsonSlurper().parseText(asJsonString(ENTRY_BODY))
-        body.meanings = [body.meanings[0] + [translation: translations]]
+        def sense = new LinkedHashMap(body.meanings[0].sense)
+        sense.translations = translations.collect { language, text ->
+            [language: LANGUAGE_CODES[language], text: text]
+        }
+        body.meanings = [[position: 1, sense: sense]]
         return JsonOutput.toJson(body)
     }
+
+    /** The spec names a language as the contract's field does; a row names it by its code. */
+    private static final Map<String, String> LANGUAGE_CODES =
+            [polish: "pl", english: "en", german: "de", ukrainian: "uk"]
 
     /**
      * A criteria map as a GraphQL input literal, the way WordFormsTest writes them: the language

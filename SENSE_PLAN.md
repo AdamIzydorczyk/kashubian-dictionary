@@ -366,6 +366,100 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   * `KashubianEntryStoreImpl` / `KashubianEntryQuestionsImpl`: sense-aware writes (reuse-or-create,
     fork per D7), sequence handling; `ReplayEntryLog` v5.
   * `CreateEntryEvent`/`UpdateEntryEvent` v5 payloads; at deploy, the D10 dump+truncate of `event`.
+  * *Correction as applied* (what this phase found different from the plan, measured):
+    * **the assign-or-create shape is the pattern this project already uses, which is what settled
+      the DTO question.** Audited before writing: every assignable thing is assigned by one
+      `<thing>Id` field on the referrer, guarded by a `<Thing>Exists` validator and a self-guard
+      (`OtherDto.entryId` + `EntryExists` + `NotUpdatedEntry`; `SynonymDto.meaningId` +
+      `MeaningExists` + `NotMeaningOfUpdatedEntry`; `MeaningDto.hyperonym` + `MeaningExists`), and
+      every created thing is a nested content object carrying no id of its own. D8's `MeaningDto`
+      is that pattern, with the either/or on the **link** (`senseId` XOR inline `sense`, never
+      inside the content). A `SenseDto` naming itself was rejected for the reason D8 states and one
+      more: such a field could not tell "do not touch this sense" from "clear its translation
+      list", and no payload could ever fill it.
+    * **the drafts stopped carrying ids and parents nothing read.** The mapper wrote **9 `id`
+      fields and 8 parent pointers** (a `meaning:` on seven child drafts, `kashubianEntry:` on the
+      meaning) into **9 draft classes**, and the store re-derived the real ids from its own
+      sequences — `MeaningDraft(id = 0)`, `TranslationDraft(id = 0)`, `SynonymDraft.id`, a child
+      draft's `meaning:` parent: written, never read. They are gone, so a draft states only what a
+      payload states, and the two new ones (`SenseDraft`, `TranslationRowDraft`) have no id field
+      to get wrong. `EntryIds` grew `senseIds` alongside `meaningIds` — the ids a v5 payload
+      records.
+    * **a payload position pairs with the stored link at that position, and dropped links are
+      deleted before anything is written.** No link row's position is ever rewritten, so there is
+      no unique-index collision to dance around; a payload position with no stored link inserts
+      one, a stored link the payload omits is deleted. The delete-first order is not cosmetic:
+      writing first put a *detach* through a state where one entry links one sense twice, and
+      `meaning_entry_id_sense_id_unique_index` refused it — the spec "detaching a shared sense is
+      two saves" failed with `duplicate key value violates unique constraint
+      "meaning_entry_id_sense_id_unique_index"` before the reorder. Nothing else depends on it: the
+      two constraints that could see an intermediate state (`meaning_after_delete_unlink_sense`,
+      `validate_sense_definition_exists`) are `initially deferred` and ask about the state at
+      commit.
+    * **D7's detach is two saves of D8's two forms, and no third form was invented.** A save can
+      keep/edit the sense at a position (describe it) or point the link at another sense that
+      exists (name it); "a brand-new sense here, and the old one keeps its other entries" needs
+      both, so it is the pair: describe the copy at an extra position, then move the original link
+      onto it and drop that position. `SenseLinkingTest` pins that sequence and its result (the
+      other entry still means the old sense, nothing is orphaned). Rejected: a `newSense: true`
+      modifier on the inline form (a flag deciding what the payload's shape already says) and
+      allowing `senseId` + `sense` together — D8's ambiguity, in the other direction.
+    * **senses and links take their ids from their own sequences.** The v2 pairing ("one id serves
+      the entry, the link and the sense") is dropped: `sense_id_sequence` and
+      `meaning_id_sequence` each feed their own rows, and `KashubianEntryHierarchyStore` had to
+      stop wrapping every id in `(select sense_id from meaning where id = ?)` — that wrapper was
+      right for neither pair of `find_*` functions on its own and answered only while the pairing
+      held. Four fixtures (`insert_entry`, `insert_entry_all_fields`, `insert_2_entries`,
+      `insert_5_entries_with_assigned_bases_and_derivatives`) wrote sense rows from
+      `meaning_id_sequence` and were re-keyed; the first failure said it plainly: `duplicate key
+      value violates unique constraint "pk_sense", Detail: Key (id)=(1) already exists`.
+    * **the two hierarchy-cycle guards are re-expressed against senses, not deleted** (what D8
+      asks for): `HyperonymSenseNotInUpdatedEntrySensesHyponyms` and
+      `HyperonymSenseNotSkippingUpdatedEntryChain`, with the port sense-keyed
+      (`findSenseIdsOfEntry`/`findHyponymSenses`/`findHyperonymSenses`) and
+      `MeaningHierarchyElement` become `SenseHierarchyElement`. Both old guards compared a
+      hierarchy id with an *entry or meaning* id, equal only under the pairing; the new ones
+      compare sense with sense and entry with entry for what each rule is actually about. The json
+      attribute the SQL types carry is still `meaning_id` — `find_hyperonyms`/`find_hyponyms` and
+      their two guards are the whole readership, and renaming a composite type's attribute is a
+      migration no client asks for.
+    * **`DictionaryTextLanguage` gained a `@JsonCreator` for its codes.** Nothing read a language
+      *from* json before a `TranslationDto` carried one, and a payload naming a language by its
+      code is the only form that matches how P3 stores, indexes and searches it.
+    * **the write answers now carry what a client needs to keep editing**: `ResponseDto(entryId,
+      meaningIds, senseIds, sensesWithTheSameDefinition)`. D11's warning is asked **before** the
+      write, so it can never name a sense this create is making — a spec pins exactly that (one
+      entry whose two meanings state the same definition is offered nothing; the next entry that
+      states it is offered both ids). `SenseAlreadyExistsWarningTest` pins the rest of D11's
+      boundary: never for a link naming a sense, verbatim and case/whitespace-equal Polish text
+      both match (the D2 tier-2 key), accents are not folded, a definition in another language has
+      no key, and an update is never asked. `SenseLinkingTest` pins the store: linking a sense
+      adds no sense row, describing one never reuses one, the shared edit and the fork, position
+      pairing, and a sense going with its last link.
+    * **the event contract is v5 and v1–v4 are refused by name.** `insert_legacy_v4_event.sql` and
+      its spec pin the new refusal (a legacy log of contract version 4), and the create's v5
+      payload is asserted field by field against the response that create answered (`senseIds`
+      included), because recovery reads the log, not the response.
+    * **D10 is a deploy step, not a migration**: `scripts/event-log-reset.sh` reports the version
+      histogram, and with `--apply` dumps `public.event` to `/home/aiagent/backups/`, refuses to
+      truncate unless the dump holds the row count it counted (and prints the dump's sha256), then
+      truncates and sets `event_id_sequence` back to 1, unanswered, and verifies both. The
+      sequence is named, not owned by the column — `V1_0_5__event.sql` creates it beside the table
+      and the store asks it for ids by name, so the script names it too
+      (`pg_get_serial_sequence` would answer null and the reset would fail loudly). Verified, not
+      assumed: against the corpus copy it reports **81 948 rows, every one version 1, dated
+      2022-10-28 … 2026-12-28** — §0's number reproduced, and nothing written; end to end against
+      a scratch database holding three v1 rows, the dump verified at 3 rows, the table emptied and
+      the sequence answering 1, and the archived dump restored back into an empty table with the
+      same three rows and the same date span. The dev database's log is empty, and the script says
+      so and changes nothing.
+    * **the measured result of the phase.** The gate is green: **500 PASSED / 0 FAILED** (90 spec
+      methods — **18 of them new here** — plus the 410 cases
+      `NormalizedTextMatchesTheSearchRule` generates), `bootJar` and `checkContractBoundary`
+      included. The write path, the event log and the contract all speak v5 in the same commit, as
+      D9 asks: `TranslationDraft`, the five retired validator classes, and `MeaningDto.translation`
+      / `MeaningDto.definition` remain only as the names the new guards' KDoc says they re-express
+      — in code, nothing outside the read model P5 replaces still reads a meaning as a sense.
 * **P5 — read model.** `kashubian_entry.graphqls`: `Sense`, `MeaningLink`, per-language
   `Translation`; `findAllSenses` + criteria; `findEntriesByTranslation` (this is the reverse
   dictionary query, now backed by P3's index); `find_word_of_the_day` reads through links.
