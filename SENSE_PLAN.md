@@ -143,6 +143,16 @@ Three facts drive the plan. **The duplicates are the same senses, not similar te
   half of the plan: P1–P2 remove the 3 353 copies that exist, D11 is what stops the corpus
   re-growing them — every future author is shown the existing sense at the exact moment they would
   otherwise have typed it again.
+  * *Corrected as applied* (owner's interface call, 2026-12-30): “the default act is to link” put
+    the decision in what a search happens to find, and the owner — the editor — said the
+    interface should ask the person first (“i should have decide first that i want to search or
+    add new, seems strange that i first must save to edit new meaning”). A new meaning card now
+    opens by asking which act it is — “Choose an existing meaning” or “Write a new meaning” —
+    before any text or search; the search branch is unchanged (its earned “create” stays),
+    writing opens the form directly. What does **not** move is where the prevention lives: the
+    save still answers a verbatim duplicate with “did you mean” (asked and confirmed kept by the
+    owner — the intent is the editor's, the duplicate is the dictionary's to point at).
+    §3 P11 is the change; nothing in D11's prevention was relaxed.
 
 ## 3. Phases
 
@@ -909,6 +919,25 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
     * Gate as run: `./gradlew clean build bootJar checkContractBoundary` green, full suite
       512/512 (no new methods — the loudness block is the spec here, as it was for P2 and P3),
       3m 40s; the jar it produced (`784454fc…`) is the byte-identical one rehearsed end to end.
+
+* **P11 — the card asks the editor first (FE only, `dictionary-fe 72c05ad`; unscheduled, the
+  owner's interface call against D11 as applied).**
+    * What: a new meaning card opens in an `asking` state naming both acts — “Choose an existing
+      meaning” (the unchanged D11 picker, its earned create-when-nothing-found intact) or “Write
+      a new meaning” (the description form, directly, no search issued). An unanswered card is an
+      unchosen card: the save refuses it by name, as before. The save-time “did you mean” stays
+      on the explicit-write path too — asked, the owner chose to keep the safety net.
+    * Why: with D11's default, the interface decided the act from what a search found, and “first
+      must save to edit new meaning” read to the owner as strange; the intent is known before
+      typing, so the interface should ask before typing (D11 carries the correction).
+    * Measured: 3 keys in all five `dict.*.ts` (csb flagged like the rest of the editor's);
+      `ng test` **237/237** in 21 files (was 235; +2 — the intent is asked before anything,
+      writing issues no `PickSenses` and still meets the prompt), `tsc -p tsconfig.app.json
+      --noEmit` clean, build green with budgets met (no new CSS — the intent row reuses the
+      existing action and quiet-text classes). Republished to adam-server the same day:
+      `main-GCG2YXKR.js` → `main-TBRFDIKG.js` (`.prev` kept); Chromium over the public host
+      signed in, saw the intent asked on entry 18442's edit, opened the definition form (12
+      inputs) on “Write a new meaning” with **0** `PickSenses` requests, and wrote nothing.
 
 ## 4. Gates and acceptance
 
