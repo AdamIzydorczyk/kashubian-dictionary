@@ -80,8 +80,20 @@ Those are the numbers **after** P3.5 ran (2026-12-30 10:40, `V1_0_27` applied by
 startup): before it, the queue held 48 382 rows / 36 918 distinct strings, 104 of them split
 halves. `V1_0_27` deleted 52 closing halves, rewrote 52 opening halves into complete glosses and
 restated one gloss that had lost its negation, so the queue re-dumped from the same query has no
-fragment rows in it. Current file: `tools/mt/queue-en.csv`, sha256
-`ba3c4b7131e03ff13842faa1dd0261cbdf584fcf31f2498b89a68fd2fd7f6714`.
+fragment rows in it. That build (`ba3c4b71…`) is kept as `queue-en.pre-batch001.csv`.
+
+**After P7 applied batch-001** (2026-12-30 11:10, `kas-app` 0.0.3):
+
+```
+senses in the queue                       43 244   (−118 — the senses batch-001 answered)
+gloss rows in the queue                   48 018   (−312: batch-001's 119 asked pairs, minus 193
+                                                    more rows those same senses stated — a sense
+                                                    answered once leaves the queue entirely)
+distinct glosses in the queue             36 758   (−112: strings only answered senses stated)
+```
+
+Current file: `tools/mt/queue-en.csv`, sha256
+`e479e289567840fe163ace63100e5fe9c58e41110faf4a3332e659b1349d5456`.
 
 **Corrected the same day, and the correction is the point.** The first version of this queue used
 plan §7's query as written, which grouped by sense and took `min(t.text)`: **one row per sense**,
