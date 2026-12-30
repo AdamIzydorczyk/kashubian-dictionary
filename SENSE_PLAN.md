@@ -948,6 +948,28 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
     foresaw delete only what they first count — `V1_0_25` reports `0 found, 0 deleted` on every
     copy of the corpus, so on the deployed schema it states a rule and changes no rows, while
     `V1_0_26` counts the 22 groups its own chain made visible and merges exactly those.
+  * *Rollout as executed* (2026-12-30, adam-server). Backups first: `pg_dump -Fc` of the live
+    `kas` (1.0.17, 35 147 entries / 44 759 meanings / 81 948 event rows) to
+    `/home/aiagent/backups/2026-12-30-080412-kas-before-1.0.25/` with the compose, Dockerfile,
+    old jar and old FE tar beside it (`SHA256SUMS` in that dir); the dump was mirrored to the
+    workstation (`kas-adam-2026-12-30-before-1.0.25.dump`, sha `8c5477ff…`). Rehearsal on that
+    copy on **Postgres 14.5 — production's major**: the nine ran at one app boot, 2m 01s, every
+    loud block as written, and §4's measures came out as §3 P2/P3/P10 state them — which is where
+    the 22-groups finding of P10 surfaced and was decided. Deploy: `kas-app` stopped; jar
+    `784454fc…` (the gate's, sha-checked in place); the image rebuilt; the nine applied at boot
+    07:32–07:34 UTC ("Successfully applied 9 migrations … now at version v1.0.26", 2m 03s); then
+    D10 — `scripts/event-log-reset.sh --apply` archived all 81 948 v1 event rows (sha `ef5b8ead…`,
+    `/home/aiagent/backups/event-before-v5-2026-12-30T08:34:32.sql`) and truncated the table,
+    *after* the migrations because V1_0_20 reads the event log to fill 6 definitions and 7
+    translations the corpus left empty. Re-measured on the live schema, identical to the
+    rehearsal: 43 557 senses, 0 identity groups, 0 comma-packed cells, positions dense, 0 orphans.
+    FE: `ng build --base-href /kashubian/` (737 kB initial raw, 172 kB transferred, entry-edit
+    lazy 90.9 kB) swapped into `/var/www/kashubian-fe/kashubian` — `main-K5WIRT5M.js` →
+    `main-GCG2YXKR.js`, the replaced tree kept as `kashubian.prev`; the swap was not cosmetic:
+    the old bundle queries `meanings { definition }`, which v5 no longer has. Verified in
+    Chromium against the public site: entry `czë` renders its numbered senses, the reverse
+    dictionary on *pałka* returns the whole word group (every row of it, homographs labelled),
+    word-of-the-day answers, and the browser logged zero GraphQL or console errors.
 
 ## 5. Risks
 
