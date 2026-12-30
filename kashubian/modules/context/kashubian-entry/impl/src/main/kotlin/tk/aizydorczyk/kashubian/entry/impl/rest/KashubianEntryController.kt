@@ -23,24 +23,34 @@ import org.springframework.web.bind.annotation.RequestPart
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
+import tk.aizydorczyk.kashubian.entry.out.events.AddSenseTranslationEvent
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteSoundFileEvent
+import tk.aizydorczyk.kashubian.entry.out.events.RemoveSenseTranslationEvent
 import tk.aizydorczyk.kashubian.entry.out.events.UpdateEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.UploadSoundFileEvent
 import tk.aizydorczyk.kashubian.entry.out.command.KashubianEntryDto
+import tk.aizydorczyk.kashubian.entry.out.command.TranslationDto
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage
 import tk.aizydorczyk.kashubian.shared.rest.ResponseDto
+import tk.aizydorczyk.kashubian.entry.out.command.SenseTranslationDto
 import tk.aizydorczyk.kashubian.entry.impl.mapping.KashubianEntryMapper
 import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.ENTRY_ID_PATH
 import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.FILE_PATH
 import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.KASHUBIAN_ENTRY_PATH
+import tk.aizydorczyk.kashubian.shared.AnnotationConstants.Companion.SENSE_TRANSLATION_PATH
 import tk.aizydorczyk.kashubian.entry.out.validators.AudioType
 import tk.aizydorczyk.kashubian.entry.out.validators.EntryExists
 import tk.aizydorczyk.kashubian.entry.out.validators.FileExists
 import tk.aizydorczyk.kashubian.entry.out.validators.OnCreate
 import tk.aizydorczyk.kashubian.entry.out.validators.OnUpdate
+import tk.aizydorczyk.kashubian.entry.out.validators.SenseExists
 import tk.aizydorczyk.kashubian.shared.AuditingInformation
 import tk.aizydorczyk.kashubian.infrastructure.TransactionSupport
+import org.springframework.http.HttpStatus.BAD_REQUEST
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.server.ResponseStatusException
 import java.util.Base64.getEncoder
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryCreator
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryUpdater
@@ -48,6 +58,7 @@ import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntryRemover
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileUploader
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileDownloader
 import tk.aizydorczyk.kashubian.entry.impl.command.KashubianEntrySoundFileRemover
+import tk.aizydorczyk.kashubian.entry.impl.command.SenseTranslationWriter
 import tk.aizydorczyk.kashubian.entry.impl.command.SenseAlreadyExists
 
 
@@ -64,6 +75,7 @@ internal class KashubianEntryController(
     val downloader: KashubianEntrySoundFileDownloader,
     val fileRemover: KashubianEntrySoundFileRemover,
     val senseAlreadyExists: SenseAlreadyExists,
+    val senseTranslationWriter: SenseTranslationWriter,
     val eventPublisher: ApplicationEventPublisher,
     val transactionSupport: TransactionSupport) {
 
@@ -170,6 +182,60 @@ internal class KashubianEntryController(
         return transactionSupport.executeInTransaction {
             fileRemover.remove(entryId)
             eventPublisher.publishEvent(DeleteSoundFileEvent(entryId, auditingInformation))
+        }
+    }
+
+    /**
+     * One target word of one sense (TRANSLATION_PLAN.md P7). The entry contract writes an article
+     * as a whole, because that is what an editor means; a translation answer is one row of one
+     * sense, and writing it as an entry would put that article's paradigms, examples and notes at
+     * the mercy of whatever the sender failed to carry back. The sense's id is the address, the
+     * key is the unique index `V1_0_20` built, the search key is derived by the application's own
+     * rule, and the write is recorded like every other one — with the entries that point at the
+     * sense, because a sense is shared (D7) and an answer written on it belongs to all of them.
+     *
+     * Asking twice for a word the sense already states is not an error: `made` says no row was
+     * made, and the log gets nothing, which is what lets a batch be applied again after an
+     * interrupted run.
+     */
+    @PutMapping(SENSE_TRANSLATION_PATH)
+    fun addTranslation(@SenseExists @PathVariable senseId: Long,
+        @Validated(OnCreate::class) @RequestBody translationDto: TranslationDto,
+        auditingInformation: AuditingInformation): SenseTranslationDto {
+        logger.info("Sense id: $senseId answering in ${translationDto.language}: ${translationDto.text}")
+        return transactionSupport.executeInTransaction {
+            val written = senseTranslationWriter.add(senseId, translationDto.language!!,
+                    translationDto.text)
+            if (written.made) {
+                eventPublisher.publishEvent(AddSenseTranslationEvent(senseId, written.entryIds,
+                        written.language, written.text, auditingInformation))
+            }
+            SenseTranslationDto(written.senseId, written.entryIds, written.language, written.text,
+                    written.made, written.words)
+        }
+    }
+
+    /** Taking one target word away again — the pair of the write above, so an answer that was
+     *  promoted and then found wrong is undone through the contract rather than by editing the
+     *  database. The word is asked for by the code the language is stored under and the exact text,
+     *  which is the key the row has. */
+    @DeleteMapping(SENSE_TRANSLATION_PATH)
+    @ResponseStatus(NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
+    fun removeTranslation(@SenseExists @PathVariable senseId: Long,
+        @RequestParam("language") languageCode: String, @RequestParam("text") text: String,
+        auditingInformation: AuditingInformation) {
+        val language = DictionaryTextLanguage.entries.firstOrNull { it.code == languageCode }
+            ?: throw ResponseStatusException(BAD_REQUEST,
+                    "'$languageCode' is no language a dictionary text can be written in " +
+                            "(known: ${DictionaryTextLanguage.entries.map { it.code }})")
+        logger.info("Sense id: $senseId stopping the answer in ${language.code}: $text")
+        return transactionSupport.executeInTransaction {
+            val removed = senseTranslationWriter.remove(senseId, language, text)
+            if (removed.made) {
+                eventPublisher.publishEvent(RemoveSenseTranslationEvent(senseId, removed.entryIds,
+                        language, removed.text, auditingInformation))
+            }
         }
     }
 }

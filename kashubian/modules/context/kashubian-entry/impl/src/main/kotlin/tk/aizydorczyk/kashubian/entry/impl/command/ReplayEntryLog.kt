@@ -5,10 +5,12 @@ import tools.jackson.databind.node.ObjectNode
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import tk.aizydorczyk.kashubian.entry.impl.mapping.KashubianEntryMapper
+import tk.aizydorczyk.kashubian.entry.out.events.AddSenseTranslationEvent
 import tk.aizydorczyk.kashubian.entry.out.events.CreateEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.DeleteSoundFileEvent
 import tk.aizydorczyk.kashubian.entry.out.events.EVENT_CONTRACT_VERSION
+import tk.aizydorczyk.kashubian.entry.out.events.RemoveSenseTranslationEvent
 import tk.aizydorczyk.kashubian.entry.out.events.UpdateEntryEvent
 import tk.aizydorczyk.kashubian.entry.out.events.UploadSoundFileEvent
 import tk.aizydorczyk.kashubian.persistence.out.entry.store.KashubianEntryEventStore
@@ -44,6 +46,7 @@ internal class ReplayEntryLog(
     private val remover: KashubianEntryRemover,
     private val uploader: KashubianEntrySoundFileUploader,
     private val fileRemover: KashubianEntrySoundFileRemover,
+    private val translationWriter: SenseTranslationWriter,
     private val objectMapper: ObjectMapper) {
 
     val logger: Logger = LoggerFactory.getLogger(javaClass.simpleName)
@@ -94,6 +97,16 @@ internal class ReplayEntryLog(
                 val uploaded = read(record, UploadSoundFileEvent::class.java, auditingInformation)
                 uploader.upload(uploaded.entryId, uploaded.originalFilename, uploaded.contentType,
                         getDecoder().decode(uploaded.encodedFile), auditingInformation)
+            }
+            AddSenseTranslationEvent.ADD_SENSE_TRANSLATION -> {
+                val added = read(record, AddSenseTranslationEvent::class.java, auditingInformation)
+                // the row is written again, not the entry: the sense this word belongs to was made
+                // by an earlier record in this same log, which is why replaying in order is enough
+                translationWriter.add(added.senseId, added.language, added.text)
+            }
+            RemoveSenseTranslationEvent.REMOVE_SENSE_TRANSLATION -> {
+                val removed = read(record, RemoveSenseTranslationEvent::class.java, auditingInformation)
+                translationWriter.remove(removed.senseId, removed.language, removed.text)
             }
             else -> throw IllegalStateException(
                     "the event log cannot be replayed: '${record.eventType}' is no operation this " +

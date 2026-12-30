@@ -203,7 +203,7 @@ class EventLogRecordingTest extends BaseTest {
         then: "the event carries exactly what the response answered - recovery reads the log, not the response"
         def event = eventStore.findAllEvents().first()
         event.eventType == "CREATE_ENTRY"
-        event.eventVersion == 5
+        event.eventVersion == 6
         event.payload.get("entryId").asLong() == (response.entryId as long)
         event.payload.get("meaningIds").collect { it.asLong() } == response.meaningIds.collect { it as long }
         and: "and the senses those links point at, which a replay has to hand back (D8)"

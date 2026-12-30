@@ -226,6 +226,19 @@ class EventLogReplayTest extends BaseTest {
                         .replace('"polish": "test"', '"polish": "test, updated"')))
                 .andExpect(status().isOk())
 
+        // the row-level operations (D8.1) recorded against the sense itself: recovery has to
+        // reproduce the word that remains and the trace of the one the log says was undone
+        def senseOfFirst = first.senseIds[0]
+        mockMvc.perform(prepareRequest(put("$KASHUBIAN_ENTRY_PATH/sense/$senseOfFirst/translation"),
+                '{"language":"en","text":"the-recorded-word"}'))
+                .andExpect(status().isOk())
+        mockMvc.perform(prepareRequest(put("$KASHUBIAN_ENTRY_PATH/sense/$senseOfFirst/translation"),
+                '{"language":"en","text":"the-undone-word"}'))
+                .andExpect(status().isOk())
+        mockMvc.perform(delete("$KASHUBIAN_ENTRY_PATH/sense/$senseOfFirst/translation" +
+                "?language=en&text=the-undone-word").header("Authorization", authToken))
+                .andExpect(status().isNoContent())
+
         def removed = createEntry(entryBody("an-entry-deleted-again"))
         mockMvc.perform(delete("$KASHUBIAN_ENTRY_PATH/${removed.entryId}")
                 .header("Authorization", authToken))
@@ -267,7 +280,8 @@ class EventLogReplayTest extends BaseTest {
         def created = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), body))
         created.andExpect(status().isCreated())
         def ids = new JsonSlurper().parseText(created.andReturn().response.contentAsString)
-        return [entryId: ids.entryId as Long, meaningIds: ids.meaningIds.collect { it as Long }]
+        return [entryId: ids.entryId as Long, meaningIds: ids.meaningIds.collect { it as Long },
+                senseIds: ids.senseIds.collect { it as Long }]
     }
 
     private void uploadSoundFile(Long entryId, String fileName, byte[] bytes) {

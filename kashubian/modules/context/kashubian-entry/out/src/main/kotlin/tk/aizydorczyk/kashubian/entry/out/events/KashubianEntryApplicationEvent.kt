@@ -29,8 +29,19 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  * mapping from v1 exists — those payloads predate meanings owning their own definitions, let alone
  * senses. Old logs stay on disk; the replay says so loudly, and the data comes from a reseed or a
  * migrated copy of production.
+ *
+ * Version 6 is the row-level operation: one target word written on, or taken off, one sense
+ * (`AddSenseTranslationEvent`, `RemoveSenseTranslationEvent`). It exists because an answer to "what
+ * English word stands for this gloss of this sense" *is* a row, not an article: PUTting an article
+ * to add one word puts that article's paradigms, examples and notes at the mercy of whatever the
+ * sender failed to carry back — measured on one 39-row translation batch, 115 entries, 639 word
+ * forms and 332 examples re-sent to say 39 words. The entry payloads are unchanged: a create and an
+ * update still carry the whole entry, and one log holds both kinds, which is what the dictionary's
+ * editor and its translation pipeline write against the same database. A v5 log has no such rows to
+ * read, and the new event types are what a v5 replay would stop on, so the version moves with them;
+ * the rows of the previous contract are archived and the log continues (D10's recipe, repeated).
  */
-const val EVENT_CONTRACT_VERSION: Int = 5
+const val EVENT_CONTRACT_VERSION: Int = 6
 
 /**
  * An operation on the kashubian-entry aggregate, as the event log records it. The REST adapter
