@@ -27,6 +27,14 @@ The answer written into `target`:
   context columns only);
 * **the same string gets the same answer everywhere** (D2) — if a source string repeats
   inside a batch or across batches, the answer repeats byte-for-byte;
+* an answer carries the **register the sense has**: check the style label a learner's
+  dictionary puts on the candidate before choosing it — an unmarked Kashubian word gets
+  an unmarked equivalent, and a `formal` / `old-fashioned` / `disapproving` one only
+  when the sense itself is marked that way. Learned at P6 batch-001 row 22: *kùtorzëc
+  sã* (“traktować coś lekceważąco albo jak zabawę”) must not become “trifle with”
+  (Cambridge: *formal or old-fashioned*) or “toy with” (*old-fashioned* in that sense);
+  “play with” (Cambridge AmE: “use something in a way that is not serious or careful”)
+  is the unmarked equivalent covering both halves of the definition.
 * preferred by D5: a word the dictionary or a cited source already uses, where one exists;
   where there is no safe equivalent (a species name, a culture-bound term), the cell says
   **`NEEDS REVIEW`** and nothing else — that is a valid output, inventing is not;
