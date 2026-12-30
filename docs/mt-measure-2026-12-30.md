@@ -69,26 +69,33 @@ English one:
 
 ```
 senses in the queue                       43 362   (43 363 with a pl gloss minus the one with an en answer)
-gloss rows in the queue                   48 382   (one row per (sense, gloss) — this is the job)
-distinct glosses in the queue             36 918   (≈ 923 batches of 40 at P3)
+gloss rows in the queue                   48 330   (one row per (sense, gloss) — this is the job)
+distinct glosses in the queue             36 870   (≈ 922 batches of 40 at P3; D2 dedups the 7 551
+                                                    strings several senses state alike)
 max gloss rows per sense                       6   (the "most connected first" key of plan §7)
 senses stating more than one gloss         4 236
 ```
+
+Those are the numbers **after** P3.5 ran (2026-12-30 10:40, `V1_0_27` applied by the app at
+startup): before it, the queue held 48 382 rows / 36 918 distinct strings, 104 of them split
+halves. `V1_0_27` deleted 52 closing halves, rewrote 52 opening halves into complete glosses and
+restated one gloss that had lost its negation, so the queue re-dumped from the same query has no
+fragment rows in it. Current file: `tools/mt/queue-en.csv`, sha256
+`ba3c4b7131e03ff13842faa1dd0261cbdf584fcf31f2498b89a68fd2fd7f6714`.
 
 **Corrected the same day, and the correction is the point.** The first version of this queue used
 plan §7's query as written, which grouped by sense and took `min(t.text)`: **one row per sense**,
 43 362 rows, 34 376 distinct strings. Measured against the table, that drops 5 020 answers — a
 sense answering five Polish glosses (`nieprosti`: `nie taki`, `niewłaściwy`, `podejrzany`, `zły`,
 `jak być powinien`) would have had one of them translated and four left blank. §7 now queues one
-row per (sense, gloss), and `tools/mt/queue-en.csv` is that query's output: 48 382 rows, sha256
-`a9a81866…6c02`. The superseded file is kept as `queue-en.run1-one-gloss-per-sense.csv`.
+row per (sense, gloss); the superseded one-gloss-per-sense build is kept as
+`queue-en.run1-one-gloss-per-sense.csv`.
 
-Two things the queue carries for P3:
+What P3 must still skip: nothing — the fragments are gone. Verified after the migration: 0 rows
+with an unbalanced parenthesis in the queue, the 52 repaired glosses present
+(`stokrotka (pospolita, łąkowa)`, `spiczasty (-a, -e)`, `nie jak być powinien`).
 
-- **104 rows are the split halves of P3.5** (unbalanced parentheses, the 52 senses of
-  `tools/mt/source-repair-001.md`). Until `V1_0_27` has run, batches skip them; after it runs,
-  the queue is re-dumped, because those 104 strings stop existing and 52 new ones appear.
-- P7's apply makes a re-run idempotent through
+P7's apply makes a re-run idempotent through
 the unique index on `(sense_id, language, text)`.
 
 ## 4. what P3/P4 must carry besides the gloss
