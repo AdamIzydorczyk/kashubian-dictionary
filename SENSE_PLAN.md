@@ -868,6 +868,48 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       copies of the same quiet text into one, three copies of the same framed box into one, then the
       prompt's own box kept to four rules — and the budget is met.
 
+* **P10 — a second pass over the shape the chain made itself (migration
+  `V1_0_26__what_the_split_made_visible.sql`, unscheduled; added because §4's own measure, re-run
+  on the rehearsal copy, answered non-zero).**
+    * The finding, measured on the restored copy of the production dump after V1_0_18..V1_0_25:
+      `V1_0_20` changed what "states the same translation" *is* — one cell text became a set of
+      word rows — and P2's merge keyed on the cell. Senses stating identical definitions, POS and
+      word **sets**: **13 groups / 26 senses byte-identical; 22 / 44 with the definition folded
+      the way P9's editor prompt folds it** (lower case, whitespace collapsed). The clearest one
+      is one entry (`mòtór`) holding two word-for-word identical senses (21998, 40848). The pairs
+      V1_0_19 could see only as different cells are orderings of one word set (`òkrãcëc, òwinąc`
+      vs `òwinąc, òkrãcëc`). The input list is `../db/sense-merge-by-word-set.csv` (44 rows,
+      pre-state, one line per sense).
+    * The owner was asked (three readings of §4's "zero groups" line: merge by word set / record
+      the deviation / byte-exact only) and chose the merge (2026-12-30) — D2's rule, keyed the way
+      the rows store identity, so §4's measure answers 0 rather than 22.
+    * The file reuses V1_0_19's mechanism whole — earliest id keeps, every relation re-points,
+      what one sense makes impossible is dropped, positions renumber dense, the loudness block
+      aborts rather than half-merge — with the key redefined to the current shape: one
+      non-blank `pl` definition row (folded), one part of speech across the entries linking it,
+      and the same set of `(language, normalized word)` rows. The 192 senses that state no
+      translation are outside that key; the file says so and touches none. One ordering lesson:
+      V1_0_19 *left its constraints standing* (no edge with one sense at both ends, a unique
+      index on the pair), and those fire per statement — the first draft re-pointed edges and
+      died on the check; the file now computes each edge's effective endpoints first, deletes
+      what the merge makes impossible, and only then moves what is left.
+    * One preservation check V1_0_19 could not have had: every `(entry, language, normalized
+      word)` fact the corpus held still stands through a link — under a word-set key the
+      spelling is the one thing that is not a second fact, and groups whose spellings differed
+      would be reported (0 groups here: every one of the 22 wrote the same words verbatim).
+    * Measured at rehearsal (Postgres 14.5 — production's major — restored from the sha256-verified
+      dump, jar at boot): **22 groups, 22 copies removed, 43 579 → 43 557 senses**; 1 link that
+      said the same thing twice; 1 quote row the merge brought together; 12 synonym self-links
+      and 5 repeated synonym edges; 36 translation rows of merged senses; 0 etymology conflicts,
+      0 spelling conflicts. §4's measures after it: zero groups sharing (definition, POS, word
+      set), comma-packed and blank translation cells 0, every `normalized_text` present,
+      positions dense, 0 entries without a meaning, 0 linking one sense twice, 0 senses without a
+      meaning, and the criteria probes still index-scan (`normalized_text` prefix: index-only,
+      0.09 ms). The full nine ran from the dump in 2m 01s and the app booted over them.
+    * Gate as run: `./gradlew clean build bootJar checkContractBoundary` green, full suite
+      512/512 (no new methods — the loudness block is the spec here, as it was for P2 and P3),
+      3m 40s; the jar it produced (`784454fc…`) is the byte-identical one rehearsed end to end.
+
 ## 4. Gates and acceptance
 
 * Backend gate per phase (house rule, §3 preamble). Migration assertions per phase (loudness).
@@ -879,6 +921,15 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   re-running §0's measures: distinct definition texts == sense count; zero groups of two senses
   sharing (definition, translation, POS); `translation` has zero comma-packed cells and a matched
   index for every criteria query the API can generate.
+  * *Correction as applied* — the first clause was never what the plan means, and §0 already said
+    why: 759 groups share a definition text with *different* translations, and "identical text is
+    not proof of identity" keeps them apart. What is zero is the identity claim, and under
+    `V1_0_20`'s shape it reads: zero groups of senses stating one definition (folded as the
+    editor's prompt folds it), one POS, and one set of translated words. Measured on the restored
+    copy after all nine migrations: senses 43 557, distinct definition texts 41 312 (2 245 rows
+    share a text *by design*, none states another sense's whole meaning), **identity groups 0**
+    (22 until P10 answered the finding), comma-packed cells 0, blank cells 0, every criteria
+    probe index-matched. §3 P10 has the merge itself.
 * D11 checks: the picker query answers within one round trip over the full corpus — `findAllSenses`
   by definition prefix and by translation both hit P1/P3 indexes (measured with `EXPLAIN` in the
   gate, the V1_0_11 method); creating a verbatim-duplicate sense through the editor is impossible
@@ -888,14 +939,15 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   start `kas-app`) → re-measure §0 → frontend bundle per the README recipe. Everything replaced is
   under `/home/aiagent/backups/` first.
   * *Correction as applied* — this is a count, not the method, and §4 is the only place the phases
-    left a stale number behind. “The three migrations” became **eight**: `V1_0_18__sense.sql`,
+    left a stale number behind. “The three migrations” became **nine**: `V1_0_18__sense.sql`,
     `V1_0_19__sense_merge.sql`, `V1_0_20__translation_rows.sql` as planned, then
     `V1_0_21__word_of_the_day_position.sql` and `V1_0_22__meaning_permutation_deferred.sql` (both
-    recorded under P4/P5 as files the plan did not list), `V1_0_23` and `V1_0_24` (P8), and
-    `V1_0_25` (P9). Flyway applies them in that order at boot, which is the step above already
-    saying; every one of the eight is loud-asserting, and the two the plan never listed at all
-    delete what they first count — `V1_0_25` reports `0 found, 0 deleted` on every copy of the
-    corpus, so on the deployed schema it states a rule and changes no rows.
+    recorded under P4/P5 as files the plan did not list), `V1_0_23` and `V1_0_24` (P8),
+    `V1_0_25` (P9), and `V1_0_26` (P10). Flyway applies them in that order at boot, which is the
+    step above already saying; every one of the nine is loud-asserting, and the files no phase
+    foresaw delete only what they first count — `V1_0_25` reports `0 found, 0 deleted` on every
+    copy of the corpus, so on the deployed schema it states a rule and changes no rows, while
+    `V1_0_26` counts the 22 groups its own chain made visible and merges exactly those.
 
 ## 5. Risks
 
@@ -903,7 +955,7 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   for everything below it, and D7's fork making un-merging an editorial action, not a migration.
 * **Editing a shared sense surprises an editor** — the badge + the explicit fork button are the
   mitigation; without D7's UI this decision would be unsafe.
-* **The migrations touch the corpus every screen reads** (three planned, eight by the end of P9 —
+* **The migrations touch the corpus every screen reads** (three planned, nine by the end of P10 —
   see §4) — the deploy runs them only against a verified restore, and every one is loud-asserting;
   a failed assertion aborts before the app starts.
 * **The event log reset loses replayability of pre-2026-12 edits** — already true today (all rows
