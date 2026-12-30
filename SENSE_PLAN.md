@@ -577,6 +577,57 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   * The `spódkã` case (1 identical-definition homograph pair, 16 same-POS same-word groups) stays
     visible to the editor as merge candidates — the tooling to fix them is the picker above, not
     another migration.
+  * *Correction as applied* (what this phase found different from those paragraphs, `818a45e`):
+    * **The definition search is asked in Polish, not in the interface language.** Measured while
+      building it (`kas_p3`): 43 579 `localized_text` rows of `sense`/`definition`, every one with
+      `language='pl'`, and no sense with a definition in any other language. A picker asking in the
+      reader's language would answer “nothing in the dictionary says this” about a dictionary that
+      says everything in Polish. `DEFINITION_LANGUAGE` (`localized-text.ts`) states that once;
+      `FIRST_CHOICE` stays what it always was — the language a reader is *shown*. The backend's
+      `SenseAlreadyExists` keys on the same Polish text, so the search and the warning agree.
+    * **D11's “did you mean” is not rendered, because this editor is never told.** It is asked only
+      by `KashubianEntryController.create`, and the SPA's only entry write is
+      `PUT /kashubian-entry/{id}` — there is no create path to warn about.
+      `ResponseDto.sensesWithTheSameDefinition` is modelled and unread. The picker's nothing-found
+      state is where creating is offered, and it appears only when the search really came back
+      empty; every sense the search *did* find is offered as a link instead.
+    * A relation chip deep-links **when the read names an article for that sense**
+      (`SenseSimplified.kashubianEntry`, D7). A sense chosen from a type-ahead names none — a
+      meaning is not a page — so its chip is plain text until the next read; `entriesMeaningSense`
+      (P6's read) is how the editor would name them. The plan's “chips deep-linking to the target”
+      is a property of what was read, not of the picker.
+    * Bidirectionality is said, not drawn. The editor shows the edges of the sense this entry links
+      and states that the edge on the other side belongs to that meaning and is written there (D1:
+      edges are per sense). The plan's “show bidirectionality” cannot mean an arrow the contract
+      does not have.
+    * `position` is edited with ± buttons (the plan allowed drag or ±). The card heading is the
+      reader's number and stays 1., 2., 3.; what a move changes is which meaning stands at each of
+      them, and the payload numbers the cards where they now stand (D1).
+    * Merge candidates are a switch on the sense picker — “only the meanings this word already
+      has” — sending `kashubianEntry.word EQ` beside the part-of-speech pre-filter. One GraphQL
+      object cannot repeat that key, so the two filters share one `kashubianEntry` object; a sense
+      has neither a part of speech nor a word of its own (D1), which the schema's comment says too.
+    * The translation row's type-ahead is a list beside the row, not a Material panel. Measured
+      with a scratch spec: an input carrying both `formControlName` and `[matAutocomplete]` has its
+      value accessor taken over by `MatAutocompleteTrigger`, and the row's stored word never reaches
+      the field — the control held `{"language":"pl","text":"księżyc"}` while the input showed
+      nothing. A panel would have hidden the values of the very rows this phase exists to fix.
+    * **Not built: the `variant.spelling` list editor, because D5 was never scheduled into a
+      phase.** Measured (`kas_p3`): 0 of 533 `form_slot` rows match `variant%` — no slot, no
+      paradigm row, no GraphQL path for a spelling variant — while `word_form` holds 35 147 rows of
+      inflection; and the 46 `other` rows of §0 whose target normalizes identically are still there
+      (46, counted over `kashubian_entry.normalized_word`). A row editor would have nothing to
+      write. The picker's entry-word mode (`normalizedWord BY_NORMALIZED`) is built and used for
+      `see also`; the variant half needs an unplanned backend phase of its own — generate the slot
+      family the way V1_0_14 generates the inflection vocabulary, move those rows, and only then
+      does the editor have a list to edit.
+    * 32 keys were added to all five dictionaries; the csb wording (the picker, the shared-sense
+      warning, the fork) is flagged for native review, as P6's was.
+    * Gate as run in `dictionary-fe`: `ng test` 216/216 green (20 files — the page's specs were
+      rewritten to the P4 payload rather than doubled, and the picker, the translation rows and the
+      picker reads got specs of their own), `tsc -p tsconfig.app.json --noEmit` clean,
+      `npm run build` green. Playwright e2e is still deferred: no dev server here, and its
+      admin-edit leg is the one this phase made possible.
 
 ## 4. Gates and acceptance
 
