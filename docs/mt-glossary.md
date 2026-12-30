@@ -44,8 +44,15 @@ The answer written into `target`:
   “play with” (Cambridge AmE: “use something in a way that is not serious or careful”)
   is the unmarked equivalent covering both halves of the definition.
 * preferred by D5: a word the dictionary or a cited source already uses, where one exists;
-  where there is no safe equivalent (a species name, a culture-bound term), the cell says
-  **`NEEDS REVIEW`** and nothing else — that is a valid output, inventing is not;
+  for **de** and **uk** the answer is taken from a named dictionary, not from the model's
+  own German/Ukrainian: uk from the *Великий тлумачний словник сучасної української мови*
+  (VTSH, 2005 — archive.org `velykyislovnyk`, full text greppable) and the Academy's
+  11-volume *СУМ*, de from DWDS (*Digitales Wörterbuch der deutschen Sprache*) and PONS;
+  the pattern is the dictionary's own — `дусіц`→СТИСКАТИ senses, `зляпати` =
+  „Зробити що-небудь наспіх, недбало” for `licho namalować`, `курочка водяна` for
+  `kokoszka` (the species name the dictionary states, not the folk `крик`).
+  Where there is no safe equivalent the cell says **`NEEDS REVIEW`** and nothing else —
+  that is a valid output, inventing is not;
 * never an explanation, never a question, never “I can't translate that” (§5.2);
 * a gloss that is a **full sentence** goes to `NEEDS REVIEW` (D6: a sentence gloss is a
   definition in disguise, P8 territory);
@@ -123,13 +130,13 @@ model would not trust the cell and asks the owner to fill it.
 | ostać się | ùbëc / verb / „pozostać pewien czas; dotrwać do…” | remain, last | bleiben, überdauern | залишатися, дочекатися |
 | opalić się | òpalëc sã / verb / „za pomocą ognia … piecze się” | get scorched, get sunburned | sich versengen | обпалитися |
 | poznać | ùznac / verb / „dojść do wniosku; wziąć za kogoś” | recognize (as), acknowledge | erkennen (als), anerkennen | визнати (за), розпізнати |
-| dusić | mãglac / verb / „ściskać dłonią, nerwowo” | squeeze, clasp | drücken, festhalten | стискати, м’якшити — NEEDS REVIEW |
+| dusić | mãglac / verb / „ściskać dłonią, nerwowo” | squeeze, clasp | umklammern, krampfhaft umklammern | стискати, стиснути |
 | narzekać | chlëchac / verb / „płakać, wydając krótkie dźwięki; łkać” | sob | schluchzen | ридати, всхлипувати |
 | chodzić | chòdzëc / verb / „przenosić się z miejsca na miejsce; uczęszczać” | walk; go (regularly) | gehen; (regelmäßig) gehen | ходити |
 | dawniej | wicczi / adverb / „poprzednio, przedtem, kiedyś” | formerly, once | einst, früher | колись, раніше |
 | dobry wilk | wilczôszk / noun / „zdrobnienie od wilk” | wolf cub, little wolf | Wölfchen, kleiner Wolf | вовчик, вовченя |
-| licho namalować | *ùpéplac / verb / „robić coś źle, niedbale” | botch, bungle | verpfuschen, verhunzen | наляпати, зробити тяганину — NEEDS REVIEW |
-| nieczność | niebëlnictwò / noun / „niegodziwość w postępowaniu” | dishonesty, iniquity | Unredlichkeit, Boshaftigkeit — NEEDS REVIEW | нечесність |
+| licho namalować | *ùpéplac / verb / „robić coś źle, niedbale” | botch, bungle | verpfuschen, verhunzen | зляпати |
+| nieczność | niebëlnictwò / noun / „niegodziwość w postępowaniu” | dishonesty, iniquity | Unredlichkeit | нечесність |
 | chimeryczny | nôremny / adjective / „właściwy dla upartości” | stubborn, headstrong | stur, eigenwillig | впертий, упертий |
 | gruby | pãkati / adjective / „rozszerzający się znacznie w jednym miejscu” | thick, bulging | dick, verdickt | товстий, опуклий |
 | kawał | përzëna / noun / „niewielka część masy lub całości” | piece, bit | Stück, Stückchen | шматок, шматочик |
@@ -139,7 +146,7 @@ model would not trust the cell and asks the owner to fill it.
 | kukiełka | pùpa / noun / „figurka poruszana przez aktora” | puppet, marionette | Marionette, Puppe | маріонетка, лялька |
 | figlarz | stós / noun / „ktoś, kto płata figle; też upiór” | prankster, trickster | Possenreißer, Spaßvogel | жартівник |
 | bęben | srajk / noun / „człowiek dorosły postępujący nierozsądnie” | fool, simpleton | Narr, Tor | дурень |
-| kokoszka | kòkòszka / noun / „Gallinula chloropus …” | moorhen, common gallinule | Teichhuhn | крик — NEEDS REVIEW |
+| kokoszka | kòkòszka / noun / „Gallinula chloropus …” | moorhen, common gallinule | Teichhuhn | курочка водяна |
 | kuguar | pùma / noun / „Puma concolor …” | cougar, puma | Puma, Berglöwe | пума |
 | lampart | lampart / noun / „Panthera pardus …” | leopard | Leopard | леопард |
 | ciernik | miecznik / noun / „Xiphias gladius …” | swordfish | Schwertfisch | риба-меч |
@@ -148,7 +155,15 @@ model would not trust the cell and asks the owner to fill it.
 ## 5. What the owner must actually decide here
 
 1. §4 answers: confirm or fix them — they are the calibration set of the whole pipeline.
-2. `NEEDS REVIEW` cells (dusić-de? nieczność-de, dusić-uk, licho namalować-uk,
-   kokoszka-uk): fill them, or accept that rows like them stay empty per D5.
+2. The five cells once marked `NEEDS REVIEW` (dusić-de, dusić-uk, nieczność-de,
+   licho namalować-uk, kokoszka-uk) are now **filled from the dictionaries named in §1**
+   (2026-12-30): `umklammern, krampfhaft umklammern` (DWDS: „gewaltsam, krampfhaft
+   umfassen”) and `стискати, стиснути` (СУМ/VTSH: „Міцно обхопивши, здавлювати”) for the
+   nervous clasp of *mãglac*; `Unredlichkeit` (DWDS: „unredliche Handlung” — the word
+   carries „w postępowaniu” by itself, „Boshaftigkeit” dropped as it means spite);
+   `зляпати` (VTSH: „Зробити що-небудь наспіх, недбало” — byte-for-byte our definition;
+   the earlier guess „наляпати” is wrong: VTSH НАЛЯПАТИ = splashing and prattle);
+   `курочка водяна` (VTSH names the species so; „крик” is not in it). These still stand
+   or fall by the owner's pass (§4 preamble).
 3. D0 itself is asked separately; this file is valid under option A (review before
    write) exactly as it stands, and also under B or C.
