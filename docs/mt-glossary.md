@@ -45,12 +45,17 @@ The answer written into `target`:
   is the unmarked equivalent covering both halves of the definition.
 * preferred by D5: a word the dictionary or a cited source already uses, where one exists;
   for **de** and **uk** the answer is taken from a named dictionary, not from the model's
-  own German/Ukrainian: uk from the *Великий тлумачний словник сучасної української мови*
-  (VTSH, 2005 — archive.org `velykyislovnyk`, full text greppable) and the Academy's
-  11-volume *СУМ*, de from DWDS (*Digitales Wörterbuch der deutschen Sprache*) and PONS;
-  the pattern is the dictionary's own — `дусіц`→СТИСКАТИ senses, `зляпати` =
-  „Зробити що-небудь наспіх, недбало” for `licho namalować`, `курочка водяна` for
-  `kokoszka` (the species name the dictionary states, not the folk `крик`).
+   own German/Ukrainian, and the dictionaries are kept in the repo, not in a temp file:
+   `db/sources/` holds the *Великий тлумачний словник* (VTSH, 2005) as **141 146 headword-indexed
+   articles**, the Academy *СУМ-20* where archive.org has it (vols 1 and 8 only — a real gap), the
+   1960 *Польсько-український словник*, and two old Polish–German prints;
+   `db/sources/dictq.mjs` answers `hw <word>` (the article for a headword) and `find <phrase>`
+   (search the *definitions* for a meaning, read off the headword). de is checked against DWDS, en
+   against Cambridge — both live, because the printed PL→DE / PL→EN dictionaries on archive.org are
+   borrow-gated (`db/sources/README.md`, "Not obtainable"). The pattern is then the dictionary's
+   own: `дусіц`→СТИСКАТИ senses, `зляпати` = „Зробити що-небудь наспіх, недбало” for
+   `licho namalować`, and for `kokoszka` the name VTSH itself uses, `водяна курочка` (§5.2: modern
+   usage says `курочка водяна`, and the СУМ-20 volume that would settle it is not in the corpus).
   Where there is no safe equivalent the cell says **`NEEDS REVIEW`** and nothing else —
   that is a valid output, inventing is not;
 * never an explanation, never a question, never “I can't translate that” (§5.2);
@@ -146,7 +151,7 @@ model would not trust the cell and asks the owner to fill it.
 | kukiełka | pùpa / noun / „figurka poruszana przez aktora” | puppet, marionette | Marionette, Puppe | маріонетка, лялька |
 | figlarz | stós / noun / „ktoś, kto płata figle; też upiór” | prankster, trickster | Possenreißer, Spaßvogel | жартівник |
 | bęben | srajk / noun / „człowiek dorosły postępujący nierozsądnie” | fool, simpleton | Narr, Tor | дурень |
-| kokoszka | kòkòszka / noun / „Gallinula chloropus …” | moorhen, common gallinule | Teichhuhn | курочка водяна |
+| kokoszka | kòkòszka / noun / „Gallinula chloropus …” | moorhen, common gallinule | Teichhuhn | водяна курочка |
 | kuguar | pùma / noun / „Puma concolor …” | cougar, puma | Puma, Berglöwe | пума |
 | lampart | lampart / noun / „Panthera pardus …” | leopard | Leopard | леопард |
 | ciernik | miecznik / noun / „Xiphias gladius …” | swordfish | Schwertfisch | риба-меч |
@@ -163,7 +168,12 @@ model would not trust the cell and asks the owner to fill it.
    carries „w postępowaniu” by itself, „Boshaftigkeit” dropped as it means spite);
    `зляпати` (VTSH: „Зробити що-небудь наспіх, недбало” — byte-for-byte our definition;
    the earlier guess „наляпати” is wrong: VTSH НАЛЯПАТИ = splashing and prattle);
-   `курочка водяна` (VTSH names the species so; „крик” is not in it). These still stand
+   `водяна курочка` — `db/sources/dictq.mjs find 'водяна курочка'` returns VTSH's own
+   `ПАСТУШКОПОДІБНІ` article, which lists `деркач, лиска, водяна курочка, султанка` as the
+   birds of that order; `КУРОЧКА` in VTSH is only a diminutive of *курка*, and „крик” is not in
+   the dictionary at all. Note the tension honestly: current usage (Wikipedia, the Red Book) says
+   `курочка водяна`, and the СУМ-20 volume covering К is not in the corpus — the owner picks the
+   house norm; `водяна курочка` is the form the dictionary we hold uses. These still stand
    or fall by the owner's pass (§4 preamble).
 3. D0 itself is asked separately; this file is valid under option A (review before
    write) exactly as it stands, and also under B or C.
