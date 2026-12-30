@@ -746,10 +746,22 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       into `variation.variant` under the names the slots end with, only non-empty ones, and omits
       `variant` entirely when there are none: the mapper is strict, and `wordFormRows` treats an
       empty string as no row. Deleting a row really deletes it, because `writeWordForms` deletes the
-      entry's rows and writes the draft's whole. The payload shape is the one the backend spec
-      already writes (`WordFormsTest`, `żóden` with `variant: [spelling: "żôden", …]`), so the two
-      halves meet at a fixture both sides assert rather than at a live run — Playwright e2e is still
-      deferred, as in P7.
+      entry's rows and writes the draft's whole.
+    * **§4's variant check now has its e2e leg, and it is the proof this half needed.**
+      `e2e/variant-spelling.spec.ts` (edit a word → add a spelling → save → read the article →
+      search as a reader) passes against the running backend: `npx playwright test --workers=1` →
+      `2 passed (12.7s)`, the second test being P7's `word-flow.spec.ts`, which still passes —
+      the ordinary edit of an ordinary entry is untouched by this family. What the schema looks
+      like afterwards is the finding: entries/senses/meanings **100/100/100 before and after**,
+      `other` **10 before and after** (no see-alsos of the seed's words became variants — the boot
+      said so, `spelling variants: none in this corpus; 0 see-alsos between homographs of one
+      spelling stay`), and `word_form` 131 → 132: one row,
+      `variant.spelling | miesac | miesac`, next to `word | miesąc | miesac` — the variant's
+      normalization is the headword's own, which is the one hop §4 asks for. The variant the spec
+      writes (`miesąc` → `miesac`) is chosen for that: it differs from the word only by an ogonek,
+      so `normalize()` erases the difference, exactly as `żóden`/`żôden` in the corpus. Running it
+      needed nothing new beyond P7's notes: `kas_e2e` (at 1.0.22) took V1_0_23 and V1_0_24 on boot,
+      and the jars still need `tools/jdk/jdk-25.0.5+8/bin/java`.
     * **Reader: one line under the headword, `żôden · żodn`, and no such line when there are none**
       (`ALSO_SPELLED`) — not a table, not a see-also. It is the same fact that makes a reader typing
       any of these land on this article, read back the other way. The editor sits beside the word
