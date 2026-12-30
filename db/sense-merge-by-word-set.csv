@@ -1,0 +1,45 @@
+keeper,sense_id,role,pos,definition_text,wordset,entries_linking_it,translation_rows_written
+2040,2040,stays,NOUN,"Achillea millefolium L. - rodzaj bylin z rodziny astrowatych, rośnie na pastwiskach, łąkach i nieużytkach, roślina o pierzastych liściach i białych lub różowych kwiatach zebranych w koszyczki, roślina pastewna, miododajna, kosmetyczna, przyprawowa (młode listki) i lecznicza: wykorzystywana od czasów Hipokratesa w leczeniu hemoroidów, w medycynie ludowej i naturalnej stosowana jako  środek hamujący krwawienie, wykazuje silne działania ściągające, przeciwzapalne, rozkurczowe i przeciwbólowe.",pl=krwawnikpospolity,1778 krëwiónk / krwawnik,pl krwawnik pospolity
+2040,15587,merged away,NOUN,"Achillea millefolium L. - rodzaj bylin z rodziny astrowatych, rośnie na pastwiskach, łąkach i nieużytkach, roślina o pierzastych liściach i białych lub różowych kwiatach zebranych w koszyczki, roślina pastewna, miododajna, kosmetyczna, przyprawowa (młode listki) i lecznicza: wykorzystywana od czasów Hipokratesa w leczeniu hemoroidów, w medycynie ludowej i naturalnej stosowana jako środek hamujący krwawienie, wykazuje silne działania ściągające, przeciwzapalne, rozkurczowe i przeciwbólowe.",pl=krwawnikpospolity,13624 pòkrãtnik,pl krwawnik pospolity
+29122,29122,stays,NOUN,"Cecha czegoś, co charakteryzuje się wyraźnym i donośnym brzmieniem, którego nic nie zakłóca; cecha czegoś, co wzbudza zainteresowanie z powodu swego brzmienia i przez to utrwala się w pamięci oraz jest łatwe do przypomnienia;  cecha głoski opierającej się na brzmieniu powstającym wtedy, gdy struny głosowe drżą i przylegają do siebie tak, że nie przepływa między nimi powietrze.",pl=dzwiecznosc,25275 zwãcznosc,pl dźwięczność
+29122,33508,merged away,NOUN,"Cecha czegoś, co charakteryzuje się wyraźnym i donośnym brzmieniem, którego nic nie zakłóca; cecha czegoś, co wzbudza zainteresowanie z powodu swego brzmienia i przez to utrwala się w pamięci oraz jest łatwe do przypomnienia; cecha głoski opierającej się na brzmieniu powstającym wtedy, gdy struny głosowe drżą i przylegają do siebie tak, że nie przepływa między nimi powietrze.",pl=dzwiecznosc,28615 zwãcznota,pl dźwięczność
+9356,9356,stays,VERB,"Kręcąc, obrócić kogoś lub coś dokoła.",pl=okrecic	pl=owinac,8200 òkrãcëc,pl okręcić; pl owinąć
+9356,10355,merged away,VERB,"Kręcąc, obrócić kogoś lub coś dokoła.",pl=okrecic	pl=owinac,9074 òwinąc,pl okręcić; pl owinąć
+32249,32249,stays,NOUN,Książka lub zeszyt z nutami i tekstami piosenek.,pl=spiewnik,27616 piesnik,pl śpiewnik
+32249,32250,merged away,NOUN,książka lub zeszyt z nutami i tekstami piosenek.,pl=spiewnik,27617 spiéwnik,pl śpiewnik
+1656,1656,stays,NOUN,"Mężczyzna wykonujący w kościele (chrześcijańskim) funkcje pomocnicze, także przygotowujący przedmioty i szaty potrzebne do sprawowania liturgii; osoba świecka lub zakonna.",pl=koscielny	pl=zakrystian,1427 kòscelnik; 6429 kòscelny,pl kościelny; pl zakrystian
+1656,7211,merged away,NOUN,"Mężczyzna wykonujący w kościele (chrześcijańskim) funkcje pomocnicze, także przygotowujący przedmioty i szaty potrzebne do sprawowania liturgii; osoba świecka lub zakonna.",pl=koscielny	pl=zakrystian,6425 zôkrëstión,pl kościelny; pl zakrystian
+6386,6386,stays,VERB,"Najeść się do syta,  aż do granic przejedzenia.",pl=nazrecsie,5706 narżéc sã,pl nażreć się
+6386,6738,merged away,VERB,"Najeść się do syta, aż do granic przejedzenia.",pl=nazrecsie,6016 nażréc sã,pl nażreć się
+25213,25213,stays,ADJECTIVE,Naléżący  do pastora.,pl=pastorski,22272 pastorsczi,pl pastorski
+25213,25214,merged away,ADJECTIVE,Naléżący do pastora.,pl=pastorski,22273 prédrów,pl pastorski
+24258,24258,stays,ADVERB,"Na sposób duszny, gorący i wilgotny.",pl=parno,21440 parno,pl parno
+24258,24259,merged away,ADVERB,"na sposób duszny, gorący i wilgotny.",pl=parno,21441 dëszno,pl parno
+9347,9347,stays,VERB,"Otoczyć coś sobą, owinąć się, opleść się wokół kogoś lub czegoś.",pl=okrecicsie	pl=owinacsie,8193 òkrãcac sã,pl okręcić się; pl owinąć się
+9347,9389,merged away,VERB,"Otoczyć coś sobą, owinąć się, opleść się wokół kogoś lub czegoś.",pl=okrecicsie	pl=owinacsie,8230 òkrãcëc sã; 9075 òwinąc sã,pl okręcić się; pl owinąć się
+9355,9355,stays,VERB,"Owinąć, opleść coś czymś.",pl=okrecic	pl=owinac,8200 òkrãcëc,pl okręcić; pl owinąć
+9355,10354,merged away,VERB,"Owinąć, opleść coś czymś.",pl=okrecic	pl=owinac,9074 òwinąc,pl okręcić; pl owinąć
+9388,9388,stays,VERB,Owinąć się czymś.,pl=okrecicsie	pl=owinacsie,8230 òkrãcëc sã,pl okręcić się; pl owinąć się
+9388,10356,merged away,VERB,Owinąć się czymś.,pl=okrecicsie	pl=owinacsie,9075 òwinąc sã,pl okręcić się; pl owinąć się
+17567,17567,stays,ADJECTIVE,Pokryty pagórkami.,pl=pagorkowaty	pl=pagorzasty	pl=pagorzysty,15441 górzësti,pl pagórkowaty; pl pagórzasty; pl pagórzysty
+17567,22887,merged away,ADJECTIVE,Pokryty pagórkami.,pl=pagorkowaty	pl=pagorzasty	pl=pagorzysty,20211 ùrzmisti; 20213 ùrzmòwi; 20221 grzëpòwati,pl pagórkowaty; pl pagórzasty; pl pagórzysty
+23981,23981,stays,VERB,"Potocznie: brudzić się, lub o ranie: nie goić się, ropieć. robić coś Zbyt długo i z trudem.",pl=papracsie,21181 paprac sã,pl paprać się
+23981,23982,merged away,VERB,"Potocznie: brudzić się, lub o ranie: nie goić się, ropieć. Robić coś zbyt długo i z trudem.",pl=papracsie,21182 péplac sã; 21183 béblac sã,pl paprać się
+22771,22771,stays,VERB,"Potocznie: uderzyć w coś, zwykle szeroką, płaską powierzchnią lub potocznie: upaść na ziemię, obalić się  z charakterystycznym odgłosem.",pl=pacnac,20104 kłapnąc / klapnąc,pl pacnąć
+22771,22772,merged away,VERB,"Potocznie: uderzyć w coś, zwykle szeroką, płaską powierzchnią lub potocznie: upaść na ziemię, obalić się z charakterystycznym odgłosem.",pl=pacnac,20105 trzepnąc; 20106 pacznąc,pl pacnąć
+13626,13626,stays,VERB,"Prowadząc kogoś lub coś, dotrzeć do jakiegoś miejsca.",pl=podprowadzac	pl=podprowadzic,11908 pòdprowadzac,pl podprowadzać; pl podprowadzić
+13626,13627,merged away,VERB,"Prowadząc kogoś lub coś, dotrzeć do jakiegoś miejsca.",pl=podprowadzac	pl=podprowadzic,11909 pidprowadzëc,pl podprowadzać; pl podprowadzić
+6232,6232,stays,PREPOSITION,Przyimek wskazujący na zgodność czegoś z czymś.,pl=podlug	pl=wedlug,5569 według,pl podług; pl według
+6232,13209,merged away,PREPOSITION,Przyimek wskazujący na zgodność czegoś z czymś.,pl=podlug	pl=wedlug,11542 pòdług,pl podług; pl według
+57,57,stays,CONJUNCTION,"Spójnik wprowadzający nową część zdania, z uzasadnieniem.",pl=iz	pl=ze,52 jeż / eż,pl iż; pl że
+57,109,merged away,CONJUNCTION,"Spójnik wprowadzający nową część zdania, z uzasadnieniem.",pl=iz	pl=ze,97 eż,pl iż; pl że
+306,306,stays,NOUN,Syn lub potomek  Jana.,pl=janowy,259 Janowic,pl Janowy
+306,307,merged away,NOUN,Syn lub potomek Jana.,pl=janowy,260 Janòjc,pl Janowy
+23931,23931,stays,NOUN,"Ulubione dziecko; też: osoba dorosła, którą się faworyzuje.",pl=beniaminek	pl=maminsynek,21144 pieszczk,pl beniaminek; pl maminsynek
+23931,23932,merged away,NOUN,"Ulubione dziecko; też: osoba dorosła, którą się faworyzuje.",pl=beniaminek	pl=maminsynek,21145 mëminsynk / mëmin cyck / pòskróbk,pl beniaminek; pl maminsynek
+21998,21998,stays,NOUN,"Urządzenie zamieniające jakiś rodzaj energii na siłę wykorzystywaną do poruszania pojazdów, maszyn i urządzeń.",pl=motor	pl=silnik,19441 mòtór,pl motor; pl silnik
+21998,40848,merged away,NOUN,"Urządzenie zamieniające jakiś rodzaj energii na siłę wykorzystywaną do poruszania pojazdów, maszyn i urządzeń.",pl=motor	pl=silnik,19441 mòtór,pl motor; pl silnik
+21854,21854,stays,PRONOUN,Zaimek oznaczający w sposób przybliżony liczbę w przedziale od 11 do 19.,pl=kilkanascie	pl=parenascie,19312 czilenôsce; 21407 pôrãnôsce,pl kilkanaście; pl paręnaście
+21854,24223,merged away,PRONOUN,Zaimek oznaczający w sposób przybliżony liczbę w przedziale od 11 do 19.,pl=kilkanascie	pl=parenascie,21406 parãnôsce,pl kilkanaście; pl paręnaście
+355,355,stays,ADJECTIVE,Zdrobnienie od jasny.,pl=bardzojasny	pl=jasniutki,303 jasnuszi,pl bardzo jasny; pl jaśniutki
+355,356,merged away,ADJECTIVE,Zdrobnienie od jasny.,pl=bardzojasny	pl=jasniutki,304 jasnuszinczi,pl bardzo jasny; pl jaśniutki
