@@ -27,6 +27,14 @@ The answer written into `target`:
   context columns only);
 * **the same string gets the same answer everywhere** (D2) — if a source string repeats
   inside a batch or across batches, the answer repeats byte-for-byte;
+* a verb answer is in the **citation form of the target language, with no `to`**: English
+  gives the bare lemma (`play with`, `beat`, `pin` — never `to play with`), German the
+  plain infinitive, Ukrainian the plain infinitive. This is how the learner's dictionaries
+  head the phrase and how a reader types it — and it is mechanical, not stylistic: the
+  reverse dictionary matches `translation.normalized_text` by prefix (`LIKE 'term%'`),
+  so `to play with` normalizes to `toplaywith` and a reader searching `play` never finds
+  it. The P2 probes already follow this; batch-001 drifted from them and the owner called
+  it (P6, row 22).
 * an answer carries the **register the sense has**: check the style label a learner's
   dictionary puts on the candidate before choosing it — an unmarked Kashubian word gets
   an unmarked equivalent, and a `formal` / `old-fashioned` / `disapproving` one only
