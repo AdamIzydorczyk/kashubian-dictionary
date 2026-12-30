@@ -723,6 +723,47 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       3m 34s). The dev schema `kas` needed `flywayRepair` once — V1_0_23's checksum changed because
       the file was regenerated after its first application, which is the applied-history rule
       working, not the file having been edited.
+  * *Correction as applied* — the editor half (`dictionary-fe 4017807`, applied after the backend
+    half; what the bullet above planned and what applying it measured):
+    * **The generic model had to be told, in one place, that this family is not a paradigm.** The
+      plan asked for "a variant-spelling list" and did not say what the existing renderer would
+      otherwise do with the 4 rows. The answer: it would have rendered them — three inputs labelled
+      *Spelling*, *Spelling form 2*, *Spelling form 3* — inside the inflection section, beside the
+      case tables. `formModel`/`readerParadigm` now drop `variant`/`variant.*` at the same line they
+      already drop `word` (`HEADWORD_SLOT`), because both are families of the word itself. Measured
+      on a `MASCULINE` vocabulary with the family appended: the model keeps its one section and
+      renders 0 variant fields, the reader keeps its one case table and renders no extra row.
+    * **The editor keeps no count of its own — the vocabulary's 4 rows are the cap.** "Up to the
+      three slots" reads like a constant in the component; it is not. `variantFields` reads the
+      family out of the answered vocabulary — its fields, their order, their label keys — and
+      `admin/variant-spellings.ts` counts those. A fourth spelling is then one field in
+      `VariantSpellings.kt` plus a regenerated vocabulary with no frontend change, and the message at
+      the cap says that instead of hiding a button.
+    * **Prefill and payload go through the same read the inflection fields use.** The editor's rows
+      are `entry.wordForms` filtered to the family (`heldVariantSpellings`), which needs no
+      vocabulary because the slots' naming order — `variant.spelling` < `variant.spellingSecond` <
+      `variant.spellingThird` — is the order to show them in. `buildVariation()` merges the rows
+      into `variation.variant` under the names the slots end with, only non-empty ones, and omits
+      `variant` entirely when there are none: the mapper is strict, and `wordFormRows` treats an
+      empty string as no row. Deleting a row really deletes it, because `writeWordForms` deletes the
+      entry's rows and writes the draft's whole. The payload shape is the one the backend spec
+      already writes (`WordFormsTest`, `żóden` with `variant: [spelling: "żôden", …]`), so the two
+      halves meet at a fixture both sides assert rather than at a live run — Playwright e2e is still
+      deferred, as in P7.
+    * **Reader: one line under the headword, `żôden · żodn`, and no such line when there are none**
+      (`ALSO_SPELLED`) — not a table, not a see-also. It is the same fact that makes a reader typing
+      any of these land on this article, read back the other way. The editor sits beside the word
+      field rather than in the inflection section, and is absent when `findFormSlots` did not answer,
+      which is the rule the inflection fields already follow: no slots, nothing to write.
+    * 6 keys in all five `dict.*.ts` (30 strings) — the same set the slot generator accepted for the
+      vocabulary's label keys; the csb wording (`Wariantë pisanié`, `Inaczej pisóné`) is flagged for
+      review by a native speaker.
+    * Gate as run: `ng test` 229/229 green in 21 files (at `818a45e`: 216 tests in 20 files; +13 —
+      4 that the family stays out of the model and is still read from the vocabulary, 4 for the list
+      editor, 3 for the payload, 2 for the reader line), `tsc -p tsconfig.app.json --noEmit` clean,
+      `npm run build` green. The first build tipped `entry-edit-page.css` 126 bytes over its 4.00 kB
+      budget (4.13 kB), so the variants box joins the framed-editor rules the sound file already uses
+      instead of repeating them; the budget is met again.
 
 ## 4. Gates and acceptance
 
