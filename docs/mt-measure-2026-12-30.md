@@ -108,7 +108,26 @@ queue — so a later batch listing that sense states the same word and changes n
 batch rows can touch far fewer than 40× senses, since glosses pile up on one sense (`nieprosti`
 states four of batch-002's, `wënëkac sã` three).
 
+**After P7 applied batch-003** (2026-12-30 14:2x, same build; rollback dump `kas-pre-batch003.sql.gz`,
+sha `1026b6ed…`) — the first batch run under the dictionary-attestation rule (D9): 40 rows drawn,
+27 backed by the reference dictionary and applied, 11 held for want of attestation (`hold-003.txt`
+states the reason per row), 1 `NEEDS REVIEW`. **64 rows on 49 senses written, 3 `made: false`, 0
+refused**; `verify-apply.mjs`: 64/64 present, 0 wrong search keys, 0 missing, and all 16 held
+(sense, text) pairs confirmed **absent** — nothing held leaked in.
+
+```
+senses in the queue                       43 104   (−49 — the senses batch-003 answered)
+gloss rows in the queue                   47 739   (−104)
+distinct glosses in the queue             36 656   (−47)
+```
+
 Current file: `tools/mt/queue-en.csv`, sha256
+`95e48bad482df93216f9132f1519e5b5a28992a4a734ad6e48157f426a0b2b25`; superseded builds are
+`queue-en.run1-one-gloss-per-sense.csv`, `queue-en.pre-batch001.csv`,
+`queue-en.pre-batch002.csv` and `queue-en.pre-batch003.csv`. The query that produces it is now a
+file in the pipeline (`tools/mt/queue-dump.sql`), not a snippet in this note.
+
+Previous file: `tools/mt/queue-en.csv`, sha256
 `943cbc2d5b13fb4aaac32890f0cee7b5ec3130b762c246f16e2b2ecb236f1047`; the superseded builds are
 `queue-en.run1-one-gloss-per-sense.csv`, `queue-en.pre-batch001.csv` and
 `queue-en.pre-batch002.csv`.

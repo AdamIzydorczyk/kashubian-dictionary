@@ -4,9 +4,12 @@
 -- 254 en + 8 de senses received their dropped owner answers from the conflict logs).
 --
 -- Removed, by write-evidence origin (tools/mt applied-*.json vs live rows, 2026-12-31):
---   en rows of pilot batches 001-003 (290) — the P0-era dictionary/MT text the fills replaced;
+--   en rows of pilot batches 001-003 (288) — the P0-era dictionary/MT text the fills replaced;
 --   the 12 original foreign rows (proper names, incl. 2 Polish impostors stored as de) and
 --   1 original en row;
+-- KEPT: pilot rows of senses 1 and 25298 — the owner's fill answer for those senses is
+--   byte-identical with the pilot line (apply-batch reported "already stated"), so that row is
+--   fill-provenance itself.
 -- the Kashubian-Polish gloss layer (language='pl', the dictionary's own 48 407 rows) is the
 -- source corpus and stays untouched. The asserts below stop the migration if reality differs:
 -- the exact list size, and afterwards EVERY sense still states en, uk and de.
@@ -25,7 +28,6 @@ insert into p31_drop (id, origin) values
     (48440, 'pilot-001'),
     (48441, 'pilot-001'),
     (48442, 'pilot-001'),
-    (48443, 'pilot-001'),
     (48444, 'pilot-001'),
     (48445, 'pilot-001'),
     (48446, 'pilot-001'),
@@ -85,7 +87,6 @@ insert into p31_drop (id, origin) values
     (48500, 'pilot-001'),
     (48501, 'pilot-001'),
     (48502, 'pilot-001'),
-    (48503, 'pilot-001'),
     (48504, 'pilot-001'),
     (48505, 'pilot-001'),
     (48506, 'pilot-001'),
@@ -329,7 +330,7 @@ do $do$
 declare c bigint;
 begin
   select count(*) into c from p31_drop;
-  if c <> 303 then raise exception 'p31: drop list is % rows, expected 303', c; end if;
+  if c <> 301 then raise exception 'p31: drop list is % rows, expected 301', c; end if;
   select count(*) into c from public.sense s
     where not exists (select 1 from public.translation t where t.sense_id = s.id and t.language = 'en')
        or not exists (select 1 from public.translation t where t.sense_id = s.id and t.language = 'uk')
