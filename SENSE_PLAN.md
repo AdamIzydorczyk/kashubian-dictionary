@@ -626,8 +626,21 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
     * Gate as run in `dictionary-fe`: `ng test` 216/216 green (20 files — the page's specs were
       rewritten to the P4 payload rather than doubled, and the picker, the translation rows and the
       picker reads got specs of their own), `tsc -p tsconfig.app.json --noEmit` clean,
-      `npm run build` green. Playwright e2e is still deferred: no dev server here, and its
-      admin-edit leg is the one this phase made possible.
+      `npm run build` green.
+    * **The e2e leg that `818a45e` said was deferred has since been run, and it is this phase's own
+      proof.** `e2e/word-flow.spec.ts`
+      (search a word → open its article → sign in → edit it → save → read it back over GraphQL)
+      passed against the running backend: `npx ng e2e` → `1 passed (7.8s)`. What makes it a P7
+      check is what the database looked like afterwards: 100 entries, 100 senses and 100 meaning
+      links before, **100/100/100 after** — the editor saved an article whose meaning it had not
+      touched and the store wrote a link, not a copy of the sense. The note it changed is readable
+      in `localized_text` (`e2e checked at …`).
+      Two things about running it, both worth knowing next time: the dev schema `kas` will not
+      start the app (Flyway refuses it — `Detected resolved migration not applied to database:
+      1.0.10`, its history jumps to 1.0.11), so the run used a fresh scratch schema
+      (`create database kas_e2e`, `DB_URL=…/kas_e2e`, which migrated to V1_0_22 and self-seeded 100
+      words); and the jars are built with the toolchain's JDK 25, not the `java` on `PATH`
+      (`UnsupportedClassVersionError` until run with `…/tools/jdk/jdk-25.0.5+8/bin/java`).
 
 ## 4. Gates and acceptance
 
