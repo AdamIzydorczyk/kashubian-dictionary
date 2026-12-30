@@ -887,6 +887,15 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   (compose: stop `kas-app`, `pg_restore`, migrations run at boot, event-table dump → TRUNCATE,
   start `kas-app`) → re-measure §0 → frontend bundle per the README recipe. Everything replaced is
   under `/home/aiagent/backups/` first.
+  * *Correction as applied* — this is a count, not the method, and §4 is the only place the phases
+    left a stale number behind. “The three migrations” became **eight**: `V1_0_18__sense.sql`,
+    `V1_0_19__sense_merge.sql`, `V1_0_20__translation_rows.sql` as planned, then
+    `V1_0_21__word_of_the_day_position.sql` and `V1_0_22__meaning_permutation_deferred.sql` (both
+    recorded under P4/P5 as files the plan did not list), `V1_0_23` and `V1_0_24` (P8), and
+    `V1_0_25` (P9). Flyway applies them in that order at boot, which is the step above already
+    saying; every one of the eight is loud-asserting, and the two the plan never listed at all
+    delete what they first count — `V1_0_25` reports `0 found, 0 deleted` on every copy of the
+    corpus, so on the deployed schema it states a rule and changes no rows.
 
 ## 5. Risks
 
@@ -894,8 +903,9 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   for everything below it, and D7's fork making un-merging an editorial action, not a migration.
 * **Editing a shared sense surprises an editor** — the badge + the explicit fork button are the
   mitigation; without D7's UI this decision would be unsafe.
-* **The three migrations touch the corpus every screen reads** — the deploy runs them only against a
-  verified restore, and every one is loud-asserting; a failed assertion aborts before the app starts.
+* **The migrations touch the corpus every screen reads** (three planned, eight by the end of P9 —
+  see §4) — the deploy runs them only against a verified restore, and every one is loud-asserting;
+  a failed assertion aborts before the app starts.
 * **The event log reset loses replayability of pre-2026-12 edits** — already true today (all rows
   are v1, replay refuses them per EVENT_LOG_PLAN D3); D10 only makes the existing fact explicit and
   keeps the rows as a dump.
