@@ -532,6 +532,31 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   `word-pill`, opening those entries); `search-page` gains the **Polsko-kaszubski direction** (a
   language toggle that calls `findEntriesByTranslation` — the payoff of P3/P5, and the one user-facing
   feature this whole plan unlocks).
+  * *Correction as applied* (what this phase found different from that paragraph):
+    * The toggle was not the change — `search-page` has searched by language since `2098124`, and
+      its component needed no edit at all. The reverse direction lives entirely in
+      `GraphqlService.findAllEntries`/`suggestWords`: a foreign term with no filter chips asks the
+      named query (D9); a term narrowed by chips takes the criteria path
+      (`senses.translation.language EQ` + `normalizedText BY_NORMALIZED`), because
+      `findEntriesByTranslation` carries no `where`. The UI never pairs a term with chips (chips
+      rest while typing), so both paths exist for completeness, and both read the same rows and
+      the same `translation_language_normalized_text_index` (P5's picker measured 0.157 ms).
+      Suggestions take the reverse leg through `findEntriesByTranslation` too — from the sense
+      side a common word answers nothing at all (P5's `palka` measurement).
+    * “używane także przez” reads the read model's `usedByEntries` (never counts in the FE) and
+      names others by one `findAllKashubianEntries(where.senses.id EQ)` per sense with
+      `usedByEntries > 1`, self struck client-side; the csb wording added with this phase,
+      “To znaczeni mają téż:”, is flagged for native review.
+    * Word of the Day is REST, not GraphQL, and the plan does not name it; P5 changed its shape,
+      so the FE model mirrors `senses: [{position, definition}]`. The card renders only word +
+      note, so no component changed — the specs moved.
+    * `admin/entry-edit-page` is P7's target, but P5's read shape broke its compile: P6 took a
+      compile-only adaptation — the read-only relation chips read the link's `.sense`, while the
+      write payload still sends the retired `meanings: [{definition …}]` the backend accepts
+      until P7 rewrites it.
+    * Gate as run in `dictionary-fe`: `ng test` 172/172 green (18 files), `tsc -p tsconfig.app.json
+      --noEmit` clean, `npm run build` green. Playwright e2e is deferred: it runs against a live
+      dev server and its admin-edit leg needs the P7 editor.
 * **P7 — frontend, editor (`admin/entry-edit-page`, `localized-text-fields`).**
   * One **assignment picker** component (D11), built once and used for every assignable thing:
     link a sense, hypernym, synonym/antonym, `other`, and — for variants — a lighter entry-word
