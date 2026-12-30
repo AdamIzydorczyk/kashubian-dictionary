@@ -12,7 +12,6 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.shared.graph.OneFinderBase
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ONE_FIELD_TO_COLUMN_RELATIONS
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ONE_FIELD_TO_JOIN_RELATIONS
-import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ONE_NODE_ID_COLUMNS
 
 @Component
 internal class OneKashubianEntryFinder(override val dsl: DSLContext) :
@@ -27,6 +26,5 @@ internal class OneKashubianEntryFinder(override val dsl: DSLContext) :
     override fun fieldToJoinRelations() = FIND_ONE_FIELD_TO_JOIN_RELATIONS
     override fun fieldToColumnRelations(): Map<String, Field<*>> =
         FIND_ONE_FIELD_TO_COLUMN_RELATIONS
-    override fun nodeIdColumns() = FIND_ONE_NODE_ID_COLUMNS
 
 }

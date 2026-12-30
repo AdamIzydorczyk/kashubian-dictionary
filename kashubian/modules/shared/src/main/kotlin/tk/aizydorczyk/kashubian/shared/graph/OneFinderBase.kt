@@ -6,7 +6,6 @@ import org.jooq.DSLContext
 import org.jooq.Field
 import org.jooq.SelectFieldOrAsterisk
 import org.jooq.impl.TableImpl
-import org.jooq.impl.TableRecordImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -26,21 +25,21 @@ abstract class OneFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                 fieldToColumnRelations())
 
         selectedJoins.forEach {
-            selectedColumns.add(it.idColumn())
+            selectedColumns.add(it.idColumn)
         }
-        selectedColumns.addAll(nodeIdsOf(selectedFields))
-
         return dsl.select(selectedColumns)
             .from(table())
             .apply {
                 selectedJoins.forEach {
-                    leftJoin(it.joinTable()).on(it.joinCondition())
+                    leftJoin(it.joinTable).on(it.joinCondition)
                 }
             }
             .where(idField().eq(id))
             // Joined id columns extend the ordering so nested collections come back in a
             // stable (id ASC) order instead of whatever order the join plan produces.
-            .orderBy(ordersBy + selectedJoins.map { it.third.asc() })
+            // joined collections are answered in the order their node declares (NodeJoin):
+            // an id where an id orders it, the reader's numbering where that is what a list means
+            .orderBy(ordersBy + selectedJoins.map { it.orderColumn.asc() })
             .apply { logger.info("Select query: $sql") }
             .let { mapper.map(it.fetch()).firstOrNull() }
     }
@@ -51,6 +50,6 @@ abstract class OneFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
 
     protected abstract fun table(): TableImpl<*>
 
-    protected abstract fun fieldToJoinRelations(): Map<String, Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>
+    protected abstract fun fieldToJoinRelations(): Map<String, NodeJoin>
     protected abstract fun fieldToColumnRelations(): Map<String, Field<*>>
 }

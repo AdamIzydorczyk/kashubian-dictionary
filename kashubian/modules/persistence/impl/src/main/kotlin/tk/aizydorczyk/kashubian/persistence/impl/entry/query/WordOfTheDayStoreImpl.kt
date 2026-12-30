@@ -37,6 +37,7 @@ internal class WordOfTheDayStoreImpl(private val dataSource: DataSource,
                                             // `find_word_of_the_day` answers the definition as the
                                             // jsonb of its languages — the same json `LocalizedText`
                                             // is named by
+                                            position = cursor.getInt("position"),
                                             definition = objectMapper
                                                     .readValue(cursor.getString("definition"),
                                                             LocalizedText::class.java)))

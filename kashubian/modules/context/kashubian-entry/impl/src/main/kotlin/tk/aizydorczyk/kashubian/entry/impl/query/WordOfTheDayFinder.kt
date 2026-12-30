@@ -35,7 +35,7 @@ class WordOfTheDayFinder(
         }
 
         val wordOfTheDay = kashubianEntryRepository.findRandomWordOfTheDay("0.$seed".toDouble())
-            .let(::groupDefinitions)
+            .let(::groupSenses)
 
         cache.getAndSet(CachedWordOfTheDay(seed = seed, wordOfTheDay = wordOfTheDay))
         logger.info("Word of day for $currentDay selected and cached")
@@ -48,16 +48,25 @@ class WordOfTheDayFinder(
         currentDay.toLocalDate().toEpochDay() * 3
     }
 
-    private fun groupDefinitions(wordOfTheDayProjections: List<WordOfTheDayRecord>) =
+    /**
+     * One entry, one label, its senses in the order the entry's own page lists them. The homograph
+     * facts are the same on every row of such a group; each row is one sense of that entry and
+     * carries the number a reader counts by (D1, F11 of HOMOGRAPH_PLAN.md). The function already
+     * orders its rows by that number — ordering here is what makes it a property of this answer
+     * rather than of a query plan.
+     */
+    private fun groupSenses(wordOfTheDayProjections: List<WordOfTheDayRecord>) =
         wordOfTheDayProjections.groupBy { Pair(it.entryId, it.word) }.map { (word, records) ->
-            // one entry, one label: the sense numbers are the same on every row of this group,
-            // and the card needs them to name *which* sense of the word it picked (F11)
             WordOfTheDay(
                     entryId = word.first,
                     word = word.second,
                     homographNumber = records.first().homographNumber,
                     homographTotal = records.first().homographTotal,
-                    definitions = records.map { record -> record.definition.toGraph() })
+                    senses = records.sortedBy { it.position }
+                            .map { record ->
+                                SenseOfTheDay(position = record.position,
+                                        definition = record.definition.toGraph())
+                            })
         }.ifEmpty { listOf(WordOfTheDay(-1L, "", 1, 1, emptyList())) }.first()
 
 
@@ -68,8 +77,17 @@ fun AtomicReference<WordOfTheDayFinder.CachedWordOfTheDay>.seed() = this.get().s
 
 fun AtomicReference<WordOfTheDayFinder.CachedWordOfTheDay>.wordOfTheDay() = this.get().wordOfTheDay
 
-/** The day's word and its definitions; the two homograph values are what lets the card say
- *  which article of a spelled-alike word was picked (HOMOGRAPH_PLAN.md F11, D7). */
+/**
+ * The day's word, the senses it was picked for, and the two homograph values that let the card say
+ * which article of a spelled-alike word it is (HOMOGRAPH_PLAN.md F11, D7).
+ *
+ * Senses, not a list of definitions: since `V1_0_18__sense.sql` what a word means is a shared node
+ * the entry links, and a card that quotes it quotes a numbered sense of that entry — `position` is
+ * the same number the entry page numbers its senses with.
+ */
 data class WordOfTheDay(val entryId: Long, val word: String,
     val homographNumber: Int, val homographTotal: Int,
-    val definitions: List<LocalizedTextGraphQL>)
+    val senses: List<SenseOfTheDay>)
+
+/** One sense of the day's word: its number in the entry's list, and what it means. */
+data class SenseOfTheDay(val position: Int, val definition: LocalizedTextGraphQL)

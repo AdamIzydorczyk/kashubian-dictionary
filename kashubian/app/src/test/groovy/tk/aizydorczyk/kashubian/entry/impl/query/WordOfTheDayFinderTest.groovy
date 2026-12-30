@@ -49,6 +49,10 @@ class WordOfTheDayFinderTest extends Specification {
         and: "every fixture word stands alone, so the card names a lone sense of a lone article (F11)"
         wordOfTheDay.homographNumber == 1
         wordOfTheDay.homographTotal == 1
+        and: "and it numbers the sense it quotes — the same number the entry page counts its senses " +
+             "by, which is what `find_word_of_the_day` now answers the rows ordered by (P5 §4)"
+        wordOfTheDay.senses*.position == [1]
+        wordOfTheDay.senses[0].definition.polish == "def5"
     }
 
     @SqlGroup([

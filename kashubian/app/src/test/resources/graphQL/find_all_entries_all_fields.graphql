@@ -52,36 +52,24 @@
             }
             meanings {
                 id
-                origin
-                definition {
-                    polish
-                    english
-                    german
-                    ukrainian
-                }
-                hyperonym {
+                position
+                sense {
                     id
+                    origin
+                    usedByEntries
                     definition {
                         polish
                         english
                         german
                         ukrainian
                     }
-                    kashubianEntry {
+                    translations {
                         id
-                        word
+                        language
+                        text
+                        normalizedText
                     }
-                }
-                hyperonyms
-                hyperonyms
-                synonyms {
-                    note {
-                        polish
-                        english
-                        german
-                        ukrainian
-                    }
-                    synonym {
+                    hyperonym {
                         id
                         definition {
                             polish
@@ -92,84 +80,100 @@
                         kashubianEntry {
                             id
                             word
+                            homographNumber
+                            homographTotal
                         }
                     }
-                }
-                proverbs {
-                    id
-                    note {
-                        polish
-                        english
-                        german
-                        ukrainian
-                    }
-                    proverb
-                }
-                translation {
-                    polish
-                    normalizedPolish
-                    english
-                    normalizedEnglish
-                    german
-                    normalizedGerman
-                    ukrainian
-                    normalizedUkrainian
-                }
-                quotes {
-                    id
-                    note {
-                        polish
-                        english
-                        german
-                        ukrainian
-                    }
-                    quote
-                }
-                antonyms {
-                    id
-                    note {
-                        polish
-                        english
-                        german
-                        ukrainian
-                    }
-                    antonym {
+                    hyperonyms
+                    hyponyms
+                    synonyms {
                         id
-                        definition {
+                        note {
                             polish
                             english
                             german
                             ukrainian
                         }
-                        kashubianEntry {
+                        synonym {
                             id
-                            word
+                            definition {
+                                polish
+                                english
+                                german
+                                ukrainian
+                            }
+                            kashubianEntry {
+                                id
+                                word
+                                homographNumber
+                                homographTotal
+                            }
                         }
                     }
-                }
-                examples {
-                    id
-                    note {
-                        polish
-                        english
-                        german
-                        ukrainian
+                    proverbs {
+                        id
+                        note {
+                            polish
+                            english
+                            german
+                            ukrainian
+                        }
+                        proverb
                     }
-                    example
-                }
-                idioms {
-                    id
-                    note {
-                        polish
-                        english
-                        german
-                        ukrainian
+                    quotes {
+                        id
+                        note {
+                            polish
+                            english
+                            german
+                            ukrainian
+                        }
+                        quote
                     }
-                    idiom
-                }
-                kashubianEntry {
-                    id
-                    word
+                    antonyms {
+                        id
+                        note {
+                            polish
+                            english
+                            german
+                            ukrainian
+                        }
+                        antonym {
+                            id
+                            definition {
+                                polish
+                                english
+                                german
+                                ukrainian
+                            }
+                            kashubianEntry {
+                                id
+                                word
+                                homographNumber
+                                homographTotal
+                            }
+                        }
+                    }
+                    examples {
+                        id
+                        note {
+                            polish
+                            english
+                            german
+                            ukrainian
+                        }
+                        example
+                    }
+                    idioms {
+                        id
+                        note {
+                            polish
+                            english
+                            german
+                            ukrainian
+                        }
+                        idiom
+                    }
                 }
             }
         }

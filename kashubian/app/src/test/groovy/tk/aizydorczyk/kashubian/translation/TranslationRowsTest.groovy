@@ -25,17 +25,20 @@ import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.KASHUBIAN_ENTR
  * A translation is rows (SENSE_PLAN.md P3, D4): one `translation` row per target word, `language`
  * a column rather than four of them, and the index the reverse dictionary needs
  * (`(language, normalized_text text_pattern_ops)`) over the column the `BY_NORMALIZED` criterion
- * matches. Since this file the migration splits the corpus's comma-packed cells into rows, so these
- * specs pin what the new shape owes the old contract and what it adds:
+ * matches. Since this file the migration split the corpus's comma-packed cells into rows; since P5
+ * the read model answers those rows as what they are — a `Translation` is one row, its own id, its
+ * one language, its one word. What this file pins:
  *
  * <ul>
- *   <li>the contract is untouched — the four language fields still answer one string each, composed
- *       from the rows in the order they were written, and `translation.id` still answers the
- *       sense's id even though no row carries it (it comes from `translation_id_sequence`);</li>
- *   <li>a sense no row speaks for has no `translation` node, as before;</li>
+ *   <li>a translation the write path was told is answered row for row, each row keyed by the rule
+ *       the search matches, each with an id of its own from `translation_id_sequence` — the shape
+ *       where the id *was* the sense's id cannot give two rows two ids;</li>
+ *   <li>the words of one language are separate rows and stay separate: nothing composes them into
+ *       one string any more (the composed `translation` node was retired with D9);</li>
  *   <li>a criterion reaches *any* row of the language it names — including the second word of a
  *       packed cell the migration split — counts entries, not rows, and reaches no row of another
- *       language.</li>
+ *       language;</li>
+ *   <li>a sense no row speaks for answers an empty `translations` list.</li>
  * </ul>
  */
 @RunWith(SpringRunner.class)
@@ -67,21 +70,24 @@ class TranslationRowsTest extends BaseTest {
         ])
 
         and: "the rows carry ids of their own, taken from `translation_id_sequence` — two rows of one " +
-             "sense have two ids, which the shape where the id *was* the sense's id cannot do — while " +
-             "the contract still answers the sense's id, unchanged for clients"
-        def senseId = senseId()
-        rows.id.unique().size() == rows.size()
-        def answered = readTranslations()[0]
-        answered.id == senseId
-        answered.polish == "robić" && answered.normalizedPolish == "robic"
-        answered.german == "machen" && answered.normalizedGerman == "machen"
+             "sense have two ids, which the shape where the id *was* the sense's id cannot do — and " +
+             "the contract answers those ids, not the sense's id, because each row now answers for " +
+             "itself"
+        def answered = readTranslations()
+        answered.size() == 2
+        answered.id.sort() == rows.id.sort()
+        // two different ids for the rows of one sense — the composed shape, whose id *was* the
+        // sense's one id, cannot answer that
+        answered.id.unique().size() == 2
+        answered.any { it.language == "pl" && it.text == "robić" && it.normalizedText == "robic" }
+        answered.any { it.language == "de" && it.text == "machen" && it.normalizedText == "machen" }
     }
 
     @SqlGroup([
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "the words of one language are rows and read back as the one string the contract answers with"() {
+    def "the words of one language stay separate rows, and the second one is searchable"() {
         given: "a sense whose cell the migration split — the corpus wrote `robić, zrobić` as one value"
         createEntry(entryBody([polish: "robić"]))
         def senseId = senseId()
@@ -91,14 +97,16 @@ class TranslationRowsTest extends BaseTest {
         """, senseId)
 
         when: "the entry is read through the contract"
-        def answered = readTranslations()[0]
+        def answered = readTranslations()
 
-        then: "the language composes back into one string, in the order its rows were written"
-        answered.polish == "robić, zrobić"
-        answered.normalizedPolish == "robic, zrobic"
+        then: "the language answers its two words as the two rows they are — no composed string, " +
+              "and each row names only itself"
+        answered.size() == 2
+        answered.text.toSet() == ["robić", "zrobić"].toSet()
+        answered.normalizedText.toSet() == ["robic", "zrobic"].toSet()
 
         when: "a reader searches the second word of that language — the one a cell used to hide"
-        def found = search([meanings: [translation: [normalizedPolish: [BY_NORMALIZED: "zrob"]]]])
+        def found = search([senses: [translation: [normalizedText: [BY_NORMALIZED: "zrob"]]]])
 
         then: "the entry is found, and the count counts the entry, not the two rows that matched it"
         found.total == 1
@@ -113,25 +121,30 @@ class TranslationRowsTest extends BaseTest {
         given: "one sense translated into Polish and German"
         createEntry(entryBody([polish: "robić", german: "machen"]))
 
-        expect: "either language finds the entry, by a diacritic-free prefix of either of its words"
-        search([meanings: [translation: [normalizedPolish: [BY_NORMALIZED: "rob"]]]]).total == 1
-        search([meanings: [translation: [normalizedGerman: [BY_NORMALIZED: "MACH"]]]]).total == 1
+        expect: "either language finds the entry, by a diacritic-free prefix of either of its words — " +
+                "a criterion names the language as a value, the way the row does (D9)"
+        search([senses: [translation: [language: [EQ: "pl"],
+                                       normalizedText: [BY_NORMALIZED: "rob"]]]]).total == 1
+        search([senses: [translation: [language: [EQ: "de"],
+                                       normalizedText: [BY_NORMALIZED: "MACH"]]]]).total == 1
 
         and: "and neither reaches the other's words, though `mach` is a Polish spelling too"
-        search([meanings: [translation: [normalizedPolish: [BY_NORMALIZED: "mach"]]]]).total == 0
-        search([meanings: [translation: [normalizedGerman: [BY_NORMALIZED: "rob"]]]]).total == 0
+        search([senses: [translation: [language: [EQ: "pl"],
+                                       normalizedText: [BY_NORMALIZED: "mach"]]]]).total == 0
+        search([senses: [translation: [language: [EQ: "de"],
+                                       normalizedText: [BY_NORMALIZED: "rob"]]]]).total == 0
     }
 
     @SqlGroup([
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "a sense no translation row speaks for has no translation node"() {
+    def "a sense no translation row speaks for answers no translations"() {
         when: "an entry is created whose only stated translation language is blank"
         createEntry(entryBody([polish: ""]))
 
-        then: "the graph answers no translation — the absence a joined shape answered, kept while " +
-              "reading through subqueries instead"
+        then: "the graph answers no translation rows — the absence stays an absence, and the " +
+              "joined shape that answers a list says it by an empty one"
         readTranslations() == []
         jdbc.queryForObject("select count(*) from translation", Long) == 0
     }
@@ -146,7 +159,7 @@ class TranslationRowsTest extends BaseTest {
         """).collect { [language: it.language, text: it.text, normalized_text: it.normalized_text, id: it.id] }
     }
 
-    /** The sense the entry's translations belong to — what the contract still answers `id` with. */
+    /** The sense the entry's translations belong to. */
     private long senseId() {
         jdbc.queryForObject("""
             select m.sense_id from meaning m
@@ -155,20 +168,22 @@ class TranslationRowsTest extends BaseTest {
         """, Long)
     }
 
-    /** The `translation` nodes of the created entry's meanings, in order. */
+    /**
+     * The `Translation` rows of the created entry's senses, in the order the join answers them (the
+     * rows' own ids — P5 removed the composed node this method used to read).
+     */
     private List readTranslations() {
         def entryId = jdbc.queryForObject("select id from kashubian_entry where word = 'robiec'", Long)
         def query = """
             { findKashubianEntry(id: $entryId) {
-                meanings { id
-                    translation { id polish normalizedPolish english normalizedEnglish
-                                german normalizedGerman ukrainian normalizedUkrainian }
+                meanings { id position
+                    sense { id translations { id language text normalizedText } }
                 }
             } }
         """
         def parsed = ask(query)
         assert parsed.errors == null: "the entry was refused: ${JsonOutput.toJson(parsed)}"
-        parsed.data.findKashubianEntry?.meanings?.findAll { it.translation != null }*.translation ?: []
+        parsed.data.findKashubianEntry?.meanings*.sense*.translations.flatten() ?: []
     }
 
     /** The words of the entries a translation criterion found, with `total` kept — counts are pinned. */

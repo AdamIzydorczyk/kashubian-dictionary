@@ -4,8 +4,20 @@ scalar JsonNode
 type Query {
     findKashubianEntry(id:Int): KashubianEntry
     findAllKashubianEntries(page: Page, where: KashubianEntryCriteriaExpression): KashubianEntriesPaged
-    findMeaning(id:Int): Meaning
-    findAllMeanings(page: Page, where: MeaningsCriteriaExpression): MeaningsPaged
+    # the reverse dictionary, first-class (D9): the entries whose sense is translated by `text` in
+    # `language`. `language` is the code the rows and the index speak (`pl`, `en`, `de`, `uk`), and
+    # `text` is matched as a normalized prefix — the same rule `normalizedWord` search follows, and
+    # the only shape `translation_language_normalized_text_index` answers through (V1_0_20). It is a
+    # query and not a criteria recipe because it is the one search every reader starts with: typing
+    # a Polish word. It reads entries, not senses: a page of senses cannot be paged to a reader,
+    # and reading this from the sense side is what timed out on production data (measured
+    # 2026-12-29, dictionary-fe graphql.service).
+    findEntriesByTranslation(page: Page, language: String, text: String): KashubianEntriesPaged
+    findSense(id:Int): Sense
+    # a sense is the shared meaning node (D1), so this is also the editor's assignment picker
+    # (D11): definition text and translation text in one criteria call, paged, with the reach of
+    # each candidate (`usedByEntries`) counted over the links rather than asked per row
+    findAllSenses(page: Page, where: SensesCriteriaExpression): SensesPaged
     # the inflection vocabulary: which forms a part of speech has, what each of them is called and
     # in what order a form asks for them. Fixed data addressed by its own name (D3), the same for
     # every entry of that part of speech - which is why it is asked here once and kept, not asked
@@ -39,33 +51,43 @@ input KashubianEntryCriteriaExpression{
     priority: BooleanCriteria
     soundFile: SoundFileCriteriaExpression
     others: OthersCriteriaExpression
-    meanings: MeaningsCriteriaExpression
+    # what the entry means: the criterion is about a sense, the row it matches is one of the entry's
+    # links, and an entry matches when *some* link of it reaches a matching sense (D9)
+    senses: SensesCriteriaExpression
 }
 
 input KashubianEntryCriteriaExpressionSimplified{
     id: NumericCriteria
     word: StringCriteria
     normalizedWord: NormalizedCriteria
+    # the picker's pre-filter (§5): a shared sense has no part of speech of its own (D1), so this
+    # names which of the entries linking it must be of that part of speech. The value is the enum
+    # name as stored, like every other part-of-speech field in this contract.
+    partOfSpeech: StringCriteria
 }
 
-input MeaningsCriteriaExpression{
+input SensesCriteriaExpression{
     id: NumericCriteria
     origin: StringCriteria
     definition: LocalizedTextCriteriaExpression
-    hyperonym: JsonCriteria
+    # per language, as the rows are: which language and what text of it (D9). One criterion
+    # naming both is what D11's picker sends - a definition prefix and a translation text.
+    translation: TranslationCriteriaExpression
+    hyperonym: SenseCriteriaExpressionSimplified
     hyperonyms: JsonCriteria
     hyponyms: JsonCriteria
     synonyms: SynonymsCriteriaExpression
     proverbs: ProverbsCriteriaExpression
-    translation: TranslationCriteriaExpression
     quotes: QuotesCriteriaExpression
     antonyms: AntonymsCriteriaExpression
     examples: ExamplesCriteriaExpression
     idioms: IdiomsCriteriaExpression
+    # the entries that link this sense: an entry's part of speech, its word. A sense shared by a
+    # noun and a verb matches both, which is the honest answer about what it means to those entries.
     kashubianEntry: KashubianEntryCriteriaExpressionSimplified
 }
 
-input MeaningsCriteriaExpressionSimplified{
+input SenseCriteriaExpressionSimplified{
     id: NumericCriteria
     definition: LocalizedTextCriteriaExpression
     kashubianEntry: KashubianEntryCriteriaExpressionSimplified
@@ -80,22 +102,20 @@ input WordFormsCriteriaExpression{
     normalizedForm: NormalizedCriteria
 }
 
+# one translation row (D4): its language, the word it gives, and that word normalized.
+# `BY_NORMALIZED` reads through `translation_language_normalized_text_index`, the index built with
+# `text_pattern_ops` for exactly this prefix search (the V1_0_11 argument, applied verbatim).
 input TranslationCriteriaExpression{
     id: NumericCriteria
-    polish: StringCriteria
-    normalizedPolish: NormalizedCriteria
-    english: StringCriteria
-    normalizedEnglish: NormalizedCriteria
-    german: StringCriteria
-    normalizedGerman: NormalizedCriteria
-    ukrainian: StringCriteria
-    normalizedUkrainian: NormalizedCriteria
+    language: StringCriteria
+    text: StringCriteria
+    normalizedText: NormalizedCriteria
 }
 
 input SynonymsCriteriaExpression{
     id: NumericCriteria
     note: LocalizedTextCriteriaExpression
-    synonym: MeaningsCriteriaExpressionSimplified
+    synonym: SenseCriteriaExpressionSimplified
 }
 
 input IdiomsCriteriaExpression{
@@ -113,7 +133,7 @@ input ExamplesCriteriaExpression{
 input AntonymsCriteriaExpression{
     id: NumericCriteria
     note: LocalizedTextCriteriaExpression
-    antonym: MeaningsCriteriaExpressionSimplified
+    antonym: SenseCriteriaExpressionSimplified
 }
 
 input QuotesCriteriaExpression{
@@ -179,10 +199,10 @@ type KashubianEntriesPaged{
     select: [KashubianEntry]
 }
 
-type MeaningsPaged{
+type SensesPaged{
     pages: Int
     total: Int
-    select: [Meaning]
+    select: [Sense]
 }
 
 type KashubianEntry {
@@ -212,7 +232,10 @@ type KashubianEntry {
     # not to the entry, and asking for both at once multiplies them (see findFormSlots)
     wordForms: [WordForm]
     others: [Other]
-    meanings: [Meaning]
+    # this entry's senses, in the order it lists them: each row is the link D1 made, and what the
+    # entry means is the sense that link points at. The order of this list is `position`, the
+    # reader's 1./2./3. — not the order the rows were created in.
+    meanings: [MeaningLink]
 }
 
 # One form of an entry: the text in one slot of its paradigm. `slot` is the dotted path of that
@@ -257,32 +280,56 @@ type Other{
     note: LocalizedText
 }
 
-type Meaning{
+# The link between a word and a meaning (D1): it carries the order and nothing else. Everything a
+# reader reads about the meaning is on the sense it points at, which other words point at too.
+type MeaningLink {
+    id(orderBy: OrderBy): Int
+    # the sense number a reader is shown (D1): dense from 1 per entry, and the order `meanings` is
+    # answered in
+    position(orderBy: OrderBy): Int
+    sense: Sense
+}
+
+# One distinct meaning (D1). Its definition, its translations, its relations are its own: an entry
+# that means it links it, and every entry linking it shows the same text here — editing one edits
+# all of them (D7). A search for a sense is therefore a search for what words mean, not for words.
+type Sense {
     id(orderBy: OrderBy): Int
     origin(orderBy: OrderBy): String
     definition: LocalizedText
-    hyperonym: MeaningSimplified
+    # every word any entry uses for this meaning, one row per word and language (D4). A sense with
+    # no translation row says nothing in any language: there is no empty translation here to read.
+    translations: [Translation]
+    hyperonym: SenseSimplified
     hyperonyms: JSON
     hyponyms: JSON
     synonyms: [Synonym]
     proverbs: [Proverb]
-    translation: Translation
     quotes: [Quote]
     antonyms: [Antonym]
     examples: [Example]
     idioms: [Idiom]
-    kashubianEntry: KashubianEntrySimplified
+    # how many entries mean this (D11): a correlated count over the links, the `wordMeaningsCount`
+    # pattern — never a join, which would multiply the page being paged. This is the reach the
+    # assignment picker shows, and the reason "link this one" is a cheaper offer than "write it
+    # again".
+    usedByEntries(orderBy: OrderBy): Int
 }
 
-type MeaningSimplified{
+# a sense named just enough to be chosen or labelled: what a hypernym, a synonym or an antonym is
+# when the query is about something else
+type SenseSimplified{
     id(orderBy: OrderBy): Int
     definition: LocalizedText
+    # one entry that means it, the one linked first — the label a chip points at. Which of the
+    # entries linking a shared sense a client should open is the reader's question, not this
+    # contract's: the number of them is `Sense.usedByEntries`.
     kashubianEntry: KashubianEntrySimplified
 }
 
 type Synonym {
     id(orderBy: OrderBy): Int
-    synonym: MeaningSimplified
+    synonym: SenseSimplified
     note: LocalizedText
 }
 
@@ -301,16 +348,15 @@ type LocalizedText {
     ukrainian: String
 }
 
+# One translation of one sense: a single word, in one language (D4). The four wide columns this
+# used to be are gone: they packed several words into one cell and left the question the API asks
+# unindexed. `language` is the code `localized_text` and the write path use for a language — `pl`,
+# `en`, `de`, `uk` — the same value the index is keyed on.
 type Translation {
     id(orderBy: OrderBy): Int
-    polish(orderBy: OrderBy): String
-    normalizedPolish(orderBy: OrderBy): String
-    english(orderBy: OrderBy): String
-    normalizedEnglish(orderBy: OrderBy): String
-    ukrainian(orderBy: OrderBy): String
-    normalizedUkrainian(orderBy: OrderBy): String
-    german(orderBy: OrderBy): String
-    normalizedGerman(orderBy: OrderBy): String
+    language(orderBy: OrderBy): String
+    text(orderBy: OrderBy): String
+    normalizedText(orderBy: OrderBy): String
 }
 
 type Quote {
@@ -322,7 +368,7 @@ type Quote {
 type Antonym {
     id(orderBy: OrderBy): Int
     note: LocalizedText
-    antonym: MeaningSimplified
+    antonym: SenseSimplified
 }
 
 type Example {
@@ -365,7 +411,6 @@ enum PartOfSpeechSubType {
     CONJUGATION_I
     CONJUGATION_II
     CONJUGATION_III
-    CONJUGATION_IV
     INFLECTIV_ADJECTIVE
     UNINFLECTIV_ADJECTIVE
     INFLECTIV_NUMERAL

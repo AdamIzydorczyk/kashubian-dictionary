@@ -24,7 +24,9 @@ data class KashubianEntryGraphQL(
     var soundFile: SoundFileGraphQL? = null,
     val wordForms: MutableSet<WordFormGraphQL> = mutableSetOf(),
     val others: MutableSet<OtherGraphQL> = mutableSetOf(),
-    val meanings: MutableSet<MeaningGraphQL> = mutableSetOf()
+    // the entry's senses in the order it lists them: each row is a link (SENSE_PLAN.md D1),
+    // and that order is `position`, the number a reader is shown
+    val meanings: MutableSet<MeaningLinkGraphQL> = mutableSetOf()
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

@@ -12,7 +12,6 @@ import org.jooq.SelectSeekStepN
 import org.jooq.SortField
 import org.jooq.impl.DSL.*
 import org.jooq.impl.TableImpl
-import org.jooq.impl.TableRecordImpl
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import tk.aizydorczyk.kashubian.shared.normalize
@@ -52,10 +51,8 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                 .mapNotNull { fieldToJoinRelations()[it.fullyQualifiedName] }
 
         selectedJoins.forEach {
-            selectedColumns.add(it.idColumn())
+            selectedColumns.add(it.idColumn)
         }
-        selectedColumns.addAll(nodeIdsOf(selectedFields))
-
         selectedFields.filter { it.arguments["orderBy"] == "LENGTH_ASC" }.forEach {
             selectedColumns.add(textLengthField(fieldToColumnRelations()[it.fullyQualifiedName]))
         }
@@ -122,7 +119,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
     private fun joinsForOrdering(selectedFields: List<SelectedField>) =
             selectedFields.filter { it.arguments.containsKey("orderBy") }
                     .flatMap { ordered -> ancestorsOf(ordered.fullyQualifiedName).mapNotNull { fieldToJoinRelations()[it] } }
-                    .distinctBy { it.joinTable().name to it.joinCondition().toString() }
+                    .distinctBy { it.joinTable.name to it.joinCondition.toString() }
 
     /** `a.b.c` as `["a", "a.b"]`: the paths of the nodes above a selected field. */
     private fun ancestorsOf(path: String): List<String> = path.split(".").let { parts ->
@@ -144,7 +141,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
     private fun selectElements(selectedFields: MutableList<SelectedField>,
                                selectedColumns: MutableSet<SelectFieldOrAsterisk?>,
                                pageColumns: List<Field<*>>,
-                               selectedJoins: List<Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>,
+                               selectedJoins: List<NodeJoin>,
                                whereJoins: List<JoinTableWithCondition>,
                                wheres: List<Condition?>,
                                pageStart: Int,
@@ -160,7 +157,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                                 leftJoin(it.joinTable).on(it.joinCondition)
                             }
                             joinsForOrdering(selectedFields).forEach {
-                                leftJoin(it.joinTable()).on(it.joinCondition())
+                                leftJoin(it.joinTable).on(it.joinCondition)
                             }
                             wheres.forEach {
                                 where(it)
@@ -177,10 +174,12 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                                 .eq(idField()))
                         .apply {
                             selectedJoins.forEach {
-                                leftJoin(it.joinTable()).on(it.joinCondition())
+                                leftJoin(it.joinTable).on(it.joinCondition)
                             }
                         }
-                        .orderBy(ordersBy + selectedJoins.map { it.third.asc() }) // joined ids keep nested lists in stable id order
+                        // every joined list is answered in its own order column: ids where an id is
+                        // what orders it, `position` where the reader's numbering is (NodeJoin)
+                        .orderBy(ordersBy + selectedJoins.map { it.orderColumn.asc() })
                         .apply { logger.info("Select query: $sql") }
             }
 
@@ -306,7 +305,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
 
     protected abstract fun idFieldWithAlias(): Field<Long>
 
-    protected abstract fun fieldToJoinRelations(): Map<String, Triple<TableImpl<out TableRecordImpl<*>>, Condition, Field<*>>>
+    protected abstract fun fieldToJoinRelations(): Map<String, NodeJoin>
 
     protected abstract fun idField(): Field<Long>
 

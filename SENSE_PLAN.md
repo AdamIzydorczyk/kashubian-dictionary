@@ -469,6 +469,64 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
   picker can show reach without a second query per row. Delete the retired shapes outright (the
   `V1_0_16` stance: a field no one reads is a contract nobody sees breaking). Specs replace, not
   duplicate, the old GraphQL fixtures.
+  * *Correction as applied* (measured by applying the phase; the deviations from this paragraph
+    are recorded here, not smoothed over — the gate ended green at 507 specs, 12-30):
+    * **the reverse dictionary is entry-rooted, because paging senses does not answer the
+      dictionary.** The plan left `findEntriesByTranslation`'s root open; the honest reader
+      question is “which Kashubian words mean *pałka*” — a page of entries. The sense-rooted
+      draft (page senses, then their entries) was tried first and did not answer within 60 s
+      against the corpus at the current schema (43 579 senses, 44 674 links, 48 432 translation
+      rows); the contract ships as the entry delegation
+      `findAllKashubianEntries(where.senses.translation[…])` and measures 0.157 ms count plus a
+      page read of ~0.06–0.2 ms through `translation_language_normalized_text_index` → `sense_pk`
+      → `meaning_sense_id` → `kashubian_entry_pk` (EXPLAIN ANALYZE, kas_p3).
+    * **“definition-prefix … hits P1 indexes” (§4) is not a shape any btree can serve, so no
+      index was bought for it.** The definition criterion is the substring operator the contract
+      already has (`_LIKE` → `ILIKE '%x%'`); measured at corpus scale it is a seq scan of senses
+      with one `uq_localized_text_owner_field_language` SubPlan lookup per row: 43 579 index
+      searches, 81–102 ms wall (translation half of the same criteria: 0.195 ms, 8 rows). One
+      picker round trip ≈ 0.1 s — inside D11's “within one round trip”. `pg_trgm` is the measured
+      lever if editors ever say typing feels slow; it is deliberately not installed at 0.1 s.
+    * **the part of speech stays off the sense (D1): the D11 pre-filter filters through the link.**
+      No `partOfSpeech` on `Sense` or `SenseCriteriaExpressionSimplified`;
+      `KashubianEntryCriteriaExpressionSimplified` gains `partOfSpeech`, and a sense search's
+      `kashubianEntry` criterion joins *any* entry linking the sense — a sense a noun and a verb
+      both mean answers both the NOUN and the VERB pre-filter, a verb-only sense answers only
+      VERB (pinned in `SenseReadModelTest`). That is what “POS of a shared sense” honestly is.
+    * **one migration the plan did not list: `V1_0_22__meaning_permutation_deferred.sql`.** P4's
+      position-addressed pairing (D8) keeps link rows across a save, so relinking an entry so that
+      meanings 1. and 2. swap senses passes through a state where two links of one entry
+      temporarily name one sense, and the immediate unique index refused it mid-transaction
+      (`duplicate key … "meaning_entry_id_sense_id_unique_index"`, Detail: Key
+      (entry_id, sense_id)=(1, 3) — measured 2026-12-30 by the first spec that re-linked a saved
+      entry). The promise is about the saved state, so the index became a
+      `unique (entry_id, sense_id) deferrable initially deferred` constraint, loud-asserted via
+      `pg_constraint.condeferrable`.
+    * **word-of-the-day reads `position` — and the loudness check uses `pg_cursors`, not
+      `pg_cursor`:** no such view exists on PG 18 (measured; the migration documents it).
+      `V1_0_21__word_of_the_day_position.sql` returns `meaning.position` ordered by it, and the
+      REST `WordOfTheDay` carries `senses: [{position, definition}]` instead of `definitions`;
+      verified on the corpus (entry 44 *arbata / harbata* answers position 1 with its definition
+      json).
+    * **`NodeJoin` separates identity from reader order** (`idColumn` vs `orderColumn`): a link
+      list is keyed by `meaning.id` but answered by `meaning.position` — after a merge renumbers
+      positions those orders differ (D1). `FinderBase.nodeIdColumns()/nodeIdsOf()` are deleted
+      outright (D9). A cost of getting this wrong is recorded as convention: a join map keys by
+      the *field's* fully-qualified path, which ends at the field name
+      (`…select/KashubianEntry.meanings`, `SensesPaged.select/Sense.translations`) — the first
+      draft appended the child type prefix and 12 read-side specs failed on joins-not-found before
+      this was pinned.
+    * §4's end-to-end check measured on the corpus: typing `palka` reaches 18 entries / 8 senses
+      by the normalized-prefix rule through the P3 index, while `normalized_word LIKE 'palka%'`
+      matches 0 entries — the reverse dictionary really reads translations, not headwords. The
+      “12-word group” of §0 is, after the split, a largest group of **6** words for one
+      (sense, language) (three senses at 6, then 5, 5 …); every word of the top group
+      individually reaches its sense by its own prefix (9/2/7/8/1/11 entries).
+    * Retired and refused, not answered empty (spec-pinned): `findMeaning`, `findAllMeanings`,
+      the `Meaning*` GraphQL types, the wide four-language translation columns, and the criteria
+      path `meanings:` (now `senses:`; the entry field `meanings` keeps its name and becomes
+      `MeaningLink`). `meaning_hierarchy_element` still answers under key `meaning_id` — renaming
+      that composite's key would be a schema change the plan does not ask for.
 * **P6 — frontend, reader side.** `entry-page`/`word-senses`/`headword-label`: sense numbering
   reads `position`; a shared sense shows its reach (“używane także przez: …” chips via
   `word-pill`, opening those entries); `search-page` gains the **Polsko-kaszubski direction** (a

@@ -18,4 +18,6 @@ data class KashubianEntryCriteriaExpression(
     val priority: BooleanCriteria?,
     val soundFile: SoundFileCriteriaExpression?,
     val others: OthersCriteriaExpression?,
-    val meanings: MeaningsCriteriaExpression?) : CriteriaExpression
+    // what the entry means: the criterion is about a sense, the row it matches is one of the
+    // entry's links (SENSE_PLAN.md D9)
+    val senses: SensesCriteriaExpression?) : CriteriaExpression
