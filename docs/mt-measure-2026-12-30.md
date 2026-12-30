@@ -92,8 +92,26 @@ gloss rows in the queue                   48 018   (−312: batch-001's 119 aske
 distinct glosses in the queue             36 758   (−112: strings only answered senses stated)
 ```
 
+**After P7 applied batch-002** (2026-12-30 11:58, same build — no deploy, the endpoint was
+already live; rollback dump `kas-pre-batch002.sql.gz`, sha `9e37c9cc…`):
+
+```
+senses in the queue                       43 153   (−91 — batch-002 answered 91 distinct senses)
+gloss rows in the queue                   47 843   (−175: 126 asked pairs + 49 more rows those
+                                                    senses stated)
+distinct glosses in the queue             36 703   (−55)
+```
+
+Two counts worth noting, both expected: the 19 `made: false` answers were senses batch-001 had
+already answered (D2 shares the string across senses, and a sense answered once is gone from the
+queue — so a later batch listing that sense states the same word and changes nothing); and 40
+batch rows can touch far fewer than 40× senses, since glosses pile up on one sense (`nieprosti`
+states four of batch-002's, `wënëkac sã` three).
+
 Current file: `tools/mt/queue-en.csv`, sha256
-`e479e289567840fe163ace63100e5fe9c58e41110faf4a3332e659b1349d5456`.
+`943cbc2d5b13fb4aaac32890f0cee7b5ec3130b762c246f16e2b2ecb236f1047`; the superseded builds are
+`queue-en.run1-one-gloss-per-sense.csv`, `queue-en.pre-batch001.csv` and
+`queue-en.pre-batch002.csv`.
 
 **Corrected the same day, and the correction is the point.** The first version of this queue used
 plan §7's query as written, which grouped by sense and took `min(t.text)`: **one row per sense**,
