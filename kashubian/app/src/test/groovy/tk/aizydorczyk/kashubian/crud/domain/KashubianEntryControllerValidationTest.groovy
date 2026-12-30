@@ -39,7 +39,7 @@ import static tk.aizydorczyk.kashubian.shared.ValidationMessages.SENSE_NOT_EXIST
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.SENSE_OF_UPDATED_ENTRY
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.NOT_CONTAINS_AT_LEAST_ONE_MEANING
 import static tk.aizydorczyk.kashubian.shared.ValidationMessages.PART_OF_SPEECH_AND_SUBTYPE_INCONSISTENT
-import static tk.aizydorczyk.kashubian.shared.ValidationMessages.VARIATION_IS_NOT_NULL
+import static tk.aizydorczyk.kashubian.shared.ValidationMessages.INCORRECT_LEMMA_VARIATION_JSON_FORMAT
 
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = [TestConfig.class])
@@ -190,9 +190,12 @@ class KashubianEntryControllerValidationTest extends BaseTest {
     @SqlGroup([
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
-    def "should return status 400 and VARIATION_IS_NOT_NULL message"() {
+    // D5 retired VARIATION_IS_NOT_NULL: an entry of a part of speech that does not inflect is read
+    // as the lemma paradigm like every other part of speech is, and the class says what is refused -
+    // here, a case table, which the word itself never has
+    def "should return status 400 and INCORRECT_LEMMA_VARIATION_JSON_FORMAT message"() {
         given:
-        def requestBody = asJsonString("json/post_entry_not_null_variation.json")
+        def requestBody = asJsonString("json/post_entry_incorrect_lemma_variation.json")
 
         when:
         def result = mockMvc.perform(prepareRequest(post(KASHUBIAN_ENTRY_PATH), requestBody))
@@ -200,7 +203,7 @@ class KashubianEntryControllerValidationTest extends BaseTest {
         then:
         result.andExpect(status().isBadRequest())
         and:
-        result.andExpect(jsonPath('$.objectErrors[0].message').value(VARIATION_IS_NOT_NULL))
+        result.andExpect(jsonPath('$.objectErrors[0].message').value(INCORRECT_LEMMA_VARIATION_JSON_FORMAT))
         result.andExpect(jsonPath('$.objectErrors[0].name').value("kashubianEntryDto"))
     }
 

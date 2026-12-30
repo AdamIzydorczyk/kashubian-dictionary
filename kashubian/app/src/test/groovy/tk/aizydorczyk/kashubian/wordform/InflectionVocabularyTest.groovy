@@ -23,6 +23,7 @@ import tk.aizydorczyk.kashubian.entry.out.validators.CorrectVariationJsonFormatB
 import tk.aizydorczyk.kashubian.entry.out.values.AdjectivePronounVariation
 import tk.aizydorczyk.kashubian.entry.out.values.AdjectiveVariation
 import tk.aizydorczyk.kashubian.entry.out.values.AdverbVariation
+import tk.aizydorczyk.kashubian.entry.out.values.LemmaVariation
 import tk.aizydorczyk.kashubian.entry.out.values.NounPronounVariation
 import tk.aizydorczyk.kashubian.entry.out.values.NounVariation
 import tk.aizydorczyk.kashubian.entry.out.values.NumeralVariation
@@ -84,9 +85,21 @@ class InflectionVocabularyTest extends BaseTest {
             noun_pronoun      : "INCORRECT_NOUN_PRONOUN_VARIATION_JSON_FORMAT",
             adjective_pronoun : "INCORRECT_ADJECTIVE_PRONOUN_VARIATION_JSON_FORMAT",
             adverb            : "INCORRECT_ADVERB_VARIATION_JSON_FORMAT",
-            // the parts of speech whose entries hold no paradigm: any variation is refused by name
-            lemma             : "VARIATION_IS_NOT_NULL",
+            // the parts of speech that hold no inflection are read as the lemma paradigm, and that
+            // class refuses anything the word itself does not have (SENSE_PLAN.md D5)
+            lemma             : "INCORRECT_LEMMA_VARIATION_JSON_FORMAT",
     ].asImmutable()
+
+    /**
+     * The fields every paradigm class declares: not part of any inflection, a family of the word
+     * itself — `variant` since SENSE_PLAN.md D5. The generator attaches such a family to the
+     * vocabulary once, under `lemma`, the one paradigm every part of speech is described by (where
+     * `word` lives for the same reason); this spec mirrors that rule rather than trusting the rows,
+     * because the parity below is only worth having if both sides reach it from the classes.
+     */
+    private static final Set<String> FAMILIES_OF_THE_WORD = PARADIGM_OF_CLASS.keySet().collect { type ->
+        propertiesOf(type).collect { it.name } as Set
+    }.inject { both, fields -> both.intersect(fields) as Set } as Set
 
     /** The sub types whose variation is the degrees of comparison: what `adverb` shares with them. */
     private static final List SHARED_WITH_ADVERB = [
@@ -165,9 +178,10 @@ class InflectionVocabularyTest extends BaseTest {
         def foreignKeysAccepted = foreignParadigmKeysAccepted(paradigmOf)
         foreignKeysAccepted == []
 
-        and: "the parts of speech holding no paradigm are refused any variation at all, by name"
-        def notRefusedByName = partsOfSpeechWithoutFormsNotRefused(paradigmOf, roots)
-        notRefusedByName == []
+        and: "the parts of speech holding no inflection are read as the lemma paradigm - a case " +
+                "table is refused as that, not as a blank the validator decides about by hand (D5)"
+        def notReadAsLemma = partsOfSpeechWithoutInflectionNotReadAsLemma(paradigmOf, roots)
+        notReadAsLemma == []
     }
 
     @SqlGroup([
@@ -208,10 +222,18 @@ class InflectionVocabularyTest extends BaseTest {
         """)
 
         then: "it is the entry's word, and it needs no label because the entry is named by it (D6)"
-        lemma.size() == 1
-        lemma[0].slot == 'word'
-        lemma[0].label_key == ''
-        lemma[0].render_kind == 'text'
+        def headword = lemma.find { it.slot == 'word' }
+        headword != null
+        headword.ordering == 0
+        headword.label_key == ''
+        headword.render_kind == 'text'
+        and: "and the lemma paradigm holds nothing else but the family every paradigm class declares " +
+                "about the word (SENSE_PLAN.md D5), stated once: this is the paradigm every part of " +
+                "speech is described by, so a family attached to the inflection paradigms as well would " +
+                "be answered twice for every inflected one (measured before this rule: two `variant` " +
+                "rows with two orders for `CONJUGATION_I`)"
+        lemma.collect { it.slot }.sort() == ['variant', 'variant.spelling', 'variant.spellingSecond',
+                                             'variant.spellingThird', 'word']
 
         and: "every part of speech the entry table can hold has that slot - which is what lets the " +
                 "search that finds an entry by a form also find it by its word, in one predicate (D6)"
@@ -308,9 +330,13 @@ class InflectionVocabularyTest extends BaseTest {
         def slots = new TreeMap<String, Map<String, List>>()
         PARADIGM_OF_CLASS.each { type, paradigm ->
             slots[paradigm] = new TreeMap<String, List>()
-            walk(type, '', slots[paradigm])
+            walk(type, '', slots[paradigm], 0, true)
         }
-        slots['lemma'] = new TreeMap<String, List>([('word'): ['text', 0]])
+        // the lemma paradigm: the headword, and what every class declares about the word itself
+        // (SENSE_PLAN.md D5) - one family, stated once, going on from the headword's position
+        def lemma = new TreeMap<String, List>([('word'): ['text', 0]])
+        walk(LemmaVariation, '', lemma, 1)
+        slots['lemma'] = lemma
         return slots
     }
 
@@ -319,15 +345,22 @@ class InflectionVocabularyTest extends BaseTest {
      * reports them, and the order the generator read the source in. A property whose type is another
      * class of `entry/out/values` groups the forms under it, an enum-valued one is a choice, anything
      * else is a text a form holds. The index is the place among its siblings, which is the order a
-     * client is answered the paradigm in.
+     * client is answered the paradigm in; `firstPosition` is for a paradigm whose first row is not a
+     * field of a class - the headword - and `skipFamiliesOfTheWord` applies the one rule the
+     * generator applies: a field every paradigm class declares is stated under `lemma`, not here.
      */
-    private static void walk(Class type, String prefix, Map<String, List> into) {
+    private static void walk(Class type, String prefix, Map<String, List> into,
+                             int firstPosition = 0, boolean skipFamiliesOfTheWord = false) {
         propertiesOf(type).eachWithIndex { property, position ->
+            position += firstPosition
+            if (skipFamiliesOfTheWord && prefix == '' && FAMILIES_OF_THE_WORD.contains(property.name)) {
+                return
+            }
             def declared = declaredTypeOf(property.returnType.classifier)
             def slot = prefix + property.name
             if (declared?.package?.name == VALUES_PACKAGE && !declared.enum) {
                 into[slot] = ['section', position]
-                walk(declared, "$slot.", into)
+                walk(declared, "$slot.", into, 0, skipFamiliesOfTheWord)
             } else {
                 into[slot] = [declared?.enum ? 'choice' : 'text', position]
             }
@@ -389,8 +422,9 @@ class InflectionVocabularyTest extends BaseTest {
 
     /**
      * For every paradigm a probe can name, the parts of speech the validator reads a variation as
-     * that paradigm, reached through the message it answers with. `lemma` is probed with any variation
-     * at all, because the parts of speech it describes hold none.
+     * that paradigm, reached through the message it answers with. `lemma` is probed with a name
+     * outside the one family its class declares: since SENSE_PLAN.md D5 it is a class like every
+     * other, and an unknown key is what tells its message apart.
      */
     private Map<String, Set> subTypesReadAsEachParadigm(Map<String, String> uniqueRoots) {
         def variations = uniqueRoots.collectEntries { paradigm, root ->
@@ -464,13 +498,13 @@ class InflectionVocabularyTest extends BaseTest {
                 .unique()
     }
 
-    /** The parts of speech that hold no forms and were not answered `VARIATION_IS_NOT_NULL`. */
-    private List partsOfSpeechWithoutFormsNotRefused(Map paradigmOf, Map roots) {
+    /** The parts of speech that hold no inflection and were not read as the lemma paradigm. */
+    private List partsOfSpeechWithoutInflectionNotReadAsLemma(Map paradigmOf, Map roots) {
         def unrefused = []
         PartOfSpeechSubType.values().findAll { paradigmOf[it.name()] == 'lemma' }.each { subType ->
             if (messagesFor(subType, [(roots['noun'].first()): 'not an object']) !=
                     [MESSAGE_OF_PARADIGM['lemma']]) {
-                unrefused << "$subType holds no paradigm and was not refused"
+                unrefused << "$subType holds no inflection and was not read as the lemma paradigm"
             }
         }
         return unrefused
@@ -536,7 +570,7 @@ class InflectionVocabularyTest extends BaseTest {
                 .collect { it.sub_type } as Set
     }
 
-    /** The parts of speech the vocabulary gives nothing but their word. */
+    /** The parts of speech the vocabulary gives no inflection - only their word and its variants. */
     private Set subTypesWithNoParadigm() {
         subTypesOfEachParadigm().findAll { subType, paradigms -> paradigms == ['lemma'] }.keySet()
     }

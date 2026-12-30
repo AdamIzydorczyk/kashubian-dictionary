@@ -642,6 +642,88 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       words); and the jars are built with the toolchain's JDK 25, not the `java` on `PATH`
       (`UnsupportedClassVersionError` until run with `…/tools/jdk/jdk-25.0.5+8/bin/java`).
 
+* **P8 — spelling variants become forms (D5, unscheduled; added because P7 measured that nothing
+  existed to write a variant into).**
+  * Backend half, applied first: the vocabulary, the corpus move, the contract change.
+    * `values/VariantSpellings.kt` is the field D5 asked for, and `values/LemmaVariation.kt` is the
+      class the parts of speech without inflection are read as; both are model classes, so
+      `scripts/generate-form-slots.sh` generates the vocabulary from them — `variant`,
+      `variant.spelling`, `variant.spellingSecond`, `variant.spellingThird` land in
+      `V1_0_23__variant_spelling_vocabulary.sql`, and `V1_0_14__inflection_vocabulary.sql` stays
+      byte for byte what it is (applied history; the split of applied and new rows is read back out
+      of that file, never kept in a list by hand — re-describing an applied row exits the script).
+    * The REST validator's lemma branch reads the variation as `LemmaVariation` like it reads every
+      other part of speech; `VARIATION_IS_NOT_NULL` is retired outright (D9) and its message is
+      `INCORRECT_LEMMA_VARIATION_JSON_FORMAT`.
+    * `V1_0_24__spelling_variants_stop_being_prose.sql` moves the spelling variants of §0 out of
+      `other` and onto the article that states them, as `word_form` rows under
+      `variant.spelling` — the host is the article the author pointed at, ties broken as V1_0_19
+      does — and deletes the see-also rows; the note rows that were the fact in prose go with them
+      (`other_delete_localized_text_trigger`). What is and is not a variant is re-derived from the
+      data and reported by the loudness block, which also refuses: a pre-existing `variant.%` row,
+      a `variation` blob already using `variant` as a key, a group larger than the vocabulary's
+      three slots, a variant still left in `other`, any change to meanings/senses/articles.
+    * `../db/spelling-variants-moved.csv` lists the deleted rows and the prose notes they carried,
+      read from the corpus before the migration (`scripts/try-spelling-variants.sh` writes it and
+      runs both migrations against a scratch copy).
+  * Editor half (`dictionary-fe`): a variant-spelling list writing `variation.variant` (up to the
+    three slots, `VARIANT_SPELLINGS_FULL` at the cap) and `ALSO_SPELLED` on the reader's entry
+    page. Its own note follows under the same phase number.
+  * *Correction as applied* (measured by applying; the deviations from D5 and from these bullets):
+    * **§0's 46 split 16/30, and D5 as written would have deleted 30 real see-alsos.** 46 rows
+      connect two articles that normalize the same; 30 of them connect two articles *spelled the
+      same* (`bùten` ADVERB → `bùten` PREPOSITION — one spelling, two words, exactly the homograph
+      pairs HOMOGRAPH_PLAN numbers) and their note is not a spelling. Only the 16 whose articles are
+      spelled differently are variants (`żóden` → `żôden`). The migration moves 16 rows — 14 pairs
+      over 28 articles, one `variant.spelling` row on each of the 14 hosts, 16 notes gone with
+      their rows — keeps the 30, and `other` goes 17 097 → 17 081. §0 counted rows, not variants.
+    * **The family belongs to one paradigm, `lemma` — not to every paradigm.** The first generated
+      vocabulary attached it to all 8 (`form_slot_paradigm`: 4 slots × 8 = 32 rows) and
+      `applicable_form_slot` answered every inflected part of speech *twice* for it — measured on a
+      schema holding those rows: `CONJUGATION_I` got two `variant` rows with two orderings, because
+      `paradigm_sub_type` already describes every inflected sub type by `lemma` as well as by its own
+      paradigm. The rule the generator now applies: a top-level field every paradigm class declares
+      is a family of the word itself, and belongs where `word` already lives — attached once, under
+      `lemma`, reaching every part of speech. The vocabulary is 4 `form_slot` + 4
+      `form_slot_paradigm` rows; the parity spec mirrors the same rule from the classes
+      (`FAMILIES_OF_THE_WORD`), so it cannot pass by copying the rows.
+    * **`variant` stays a field of all seven paradigm classes even though the vocabulary states it
+      once**, because accepting it for every part of speech is the API contract and the mapper is
+      strict — P3's spec measured that a key a class does not declare is refused as that class. The
+      family's three fields are what `pk_word_form (kashubian_entry_id, slot)` makes of a list: a
+      second spelling is a second name. Measured: no pair of articles states more than one variant
+      of another, so `spellingSecond`/`spellingThird` are headroom, said so in the class KDoc.
+    * **The analysis corpus still has the `variation` column** — `kas_p3`/`kas_prod`/`kas_merged`
+      are copies of a schema that skipped `V1_0_10` (their `word_form` holds only the 35 147 `word`
+      rows), so the name-collision argument for the new slot was checked against those blobs: 0 of
+      35 147 use `variant`, the 37 top-level keys they do use are all inflection. In the migration
+      that check is a nested plpgsql block, because plpgsql compiles the whole condition at parse
+      time and a schema where V1_0_10 ran has no `variation` column to parse — the first test run
+      failed exactly there (`column "variation" does not exist`).
+    * **“the moved rows exist after the migration” cannot be a spec**: Flyway runs before any seed
+      a spec could write, and the test schema is empty when V1_0_24 runs. That coverage is the
+      loudness block and `scripts/try-spelling-variants.sh` against a copy of `kas_p3`: 14 rows on
+      14 hosts, `other` 17 097 → 17 081, `pairs still said as a see-also: 0`. The same run reports
+      564 pairs of articles that are spelled differently and normalize to one string with nothing
+      connecting them — candidate material for the editor, most of it normalization collisions
+      between different words, which is why this file moves none of it (homograph-4.csv's 14 stay
+      editorial, and the field to decide with now exists).
+    * Specs moved with the contract, not around it: the parity spec walks `LemmaVariation` for the
+      lemma paradigm; `MESSAGE_OF_PARADIGM['lemma']` names the class message; the headword spec
+      asserts the lemma paradigm holds exactly the headword and that family, once; the vocabulary
+      spec asserts the family reaches a verb, an adverb and a preposition exactly once and that a
+      part of speech without inflection is its word, the family, and nothing else; a new spec writes
+      `żóden` with variant `żôden` and pins the rows, the shared normalization, the read model and
+      one result though two rows match (F6); `post_entry_not_null_variation.json` became
+      `post_entry_incorrect_lemma_variation.json` (D9). Six label keys
+      (`SECTION_VARIANT_SPELLINGS`, `VARIANT_SPELLING`, …) went into all five `dictionary-fe`
+      dictionaries first — the generator refuses a label key the dictionaries do not have, and the
+      key-parity spec refuses a dictionary missing one.
+    * Gate as run: `./gradlew clean build bootJar checkContractBoundary` green (full suite,
+      3m 34s). The dev schema `kas` needed `flywayRepair` once — V1_0_23's checksum changed because
+      the file was regenerated after its first application, which is the applied-history rule
+      working, not the file having been edited.
+
 ## 4. Gates and acceptance
 
 * Backend gate per phase (house rule, §3 preamble). Migration assertions per phase (loudness).

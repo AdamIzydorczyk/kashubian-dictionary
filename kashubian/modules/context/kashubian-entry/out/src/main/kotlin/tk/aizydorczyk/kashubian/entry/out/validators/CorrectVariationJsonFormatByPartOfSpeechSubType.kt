@@ -10,6 +10,7 @@ import tk.aizydorczyk.kashubian.entry.out.command.KashubianEntryDto
 import tk.aizydorczyk.kashubian.entry.out.values.AdjectivePronounVariation
 import tk.aizydorczyk.kashubian.entry.out.values.AdjectiveVariation
 import tk.aizydorczyk.kashubian.entry.out.values.AdverbVariation
+import tk.aizydorczyk.kashubian.entry.out.values.LemmaVariation
 import tk.aizydorczyk.kashubian.entry.out.values.NounPronounVariation
 import tk.aizydorczyk.kashubian.entry.out.values.NounVariation
 import tk.aizydorczyk.kashubian.entry.out.values.NumeralVariation
@@ -39,11 +40,12 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.PartOfSpeechSubType
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_ADJECTIVE_PRONOUN_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_ADJECTIVE_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_ADVERB_VARIATION_JSON_FORMAT
+import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_LEMMA_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_NOUN_PRONOUN_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_NOUN_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_NUMERAL_VARIATION_JSON_FORMAT
 import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.INCORRECT_VERB_VARIATION_JSON_FORMAT
-import tk.aizydorczyk.kashubian.shared.ValidationMessages.Companion.VARIATION_IS_NOT_NULL
+
 import jakarta.validation.Constraint
 import jakarta.validation.ConstraintValidator
 import jakarta.validation.ConstraintValidatorContext
@@ -125,16 +127,21 @@ class CorrectVariationJsonFormatByPartOfSpeechSubTypeValidator :
                         AdverbVariation::class.java,
                         INCORRECT_ADVERB_VARIATION_JSON_FORMAT)
 
+                // D5 split what this branch used to say in one word. Such an entry has no inflection,
+                // and that is not the same as its word having no forms: the lemma paradigm is the word
+                // itself, and an entry of any part of speech may be spelled more than one way. So this
+                // is read as a class like every other part of speech is, and the class is what says a
+                // case table does not belong here.
                 NUMERAL_PRONOUN,
                 ADVERB_PRONOUN,
                 PREPOSITION,
                 CONJUNCTION,
                 INTERJECTION,
-                PARTICLE -> dto.variation?.let {
-                    context.buildConstraintViolationWithTemplate(VARIATION_IS_NOT_NULL)
-                        .addConstraintViolation()
-                    false
-                } ?: true
+                PARTICLE -> isVariationValid(
+                        context,
+                        dto.variation,
+                        LemmaVariation::class.java,
+                        INCORRECT_LEMMA_VARIATION_JSON_FORMAT)
             }
         } ?: true
     }

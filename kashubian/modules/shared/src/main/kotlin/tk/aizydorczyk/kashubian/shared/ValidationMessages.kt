@@ -15,7 +15,9 @@ class ValidationMessages {
         const val INCORRECT_ADJECTIVE_PRONOUN_VARIATION_JSON_FORMAT =
             "INCORRECT_ADJECTIVE_PRONOUN_VARIATION_JSON_FORMAT"
         const val INCORRECT_ADVERB_VARIATION_JSON_FORMAT = "INCORRECT_ADVERB_VARIATION_JSON_FORMAT"
-        const val VARIATION_IS_NOT_NULL = "VARIATION_IS_NOT_NULL"
+        // the parts of speech that inflect to nothing: their variation is the lemma paradigm, which
+        // is the word's own forms — spelling variants, and nothing of a case table (D5)
+        const val INCORRECT_LEMMA_VARIATION_JSON_FORMAT = "INCORRECT_LEMMA_VARIATION_JSON_FORMAT"
         const val ENTRY_NOT_EXISTS = "ENTRY_NOT_EXISTS"
         const val FILE_NOT_EXISTS = "FILE_NOT_EXISTS"
         const val SENSE_NOT_EXISTS = "SENSE_NOT_EXISTS"

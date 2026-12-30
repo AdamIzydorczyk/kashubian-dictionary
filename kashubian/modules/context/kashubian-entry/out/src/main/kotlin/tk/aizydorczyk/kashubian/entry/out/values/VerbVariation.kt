@@ -28,7 +28,11 @@ data class VerbVariation(
     val passiveAdjectiveParticipleFirst: String?,
     val passiveAdjectiveParticipleVariationsFirst: VariationByCasesAllGenderTypes?,
     val passiveAdjectiveParticipleSecond: String?,
-    val passiveAdjectiveParticipleVariationsSecond: VariationByCasesAllGenderTypes?
+    val passiveAdjectiveParticipleVariationsSecond: VariationByCasesAllGenderTypes?,
+
+    /** The other spellings this word is written by (SENSE_PLAN.md D5): a form of the
+     *  word, so it belongs to this paradigm as much as any case table does. */
+    val variant: VariantSpellings?,
 )
 
 enum class GerundiumGrammaticalType {

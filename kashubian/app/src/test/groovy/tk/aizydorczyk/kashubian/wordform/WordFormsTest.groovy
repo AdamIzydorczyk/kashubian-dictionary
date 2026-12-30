@@ -206,6 +206,13 @@ class WordFormsTest extends BaseTest {
         and: "while the one slot every entry has - its own word, which is a form too (D6) - is in both, " +
                 "because it is not part of any paradigm: it is what an entry is called"
         ['word'].every { s -> adverbSlots.any { it[0] == s } && slots.any { it[0] == s } }
+        and: "and so is the spelling-variant family, exactly once (SENSE_PLAN.md D5). Every model class " +
+                "declares the family, because the API accepts it for any part of speech; the vocabulary " +
+                "states it under `lemma`, the paradigm every part of speech has, because that is where " +
+                "a family of the word itself belongs - attached to the inflection paradigms as well, " +
+                "this query would answer every inflected part of speech twice for it"
+        def family = ['variant', 'variant.spelling', 'variant.spellingSecond', 'variant.spellingThird']
+        family.every { s -> slots.count { it[0] == s } == 1 && adverbSlots.count { it[0] == s } == 1 }
     }
 
     def "asking for the vocabulary without a part of speech is the whole vocabulary"() {
@@ -216,9 +223,35 @@ class WordFormsTest extends BaseTest {
                 "wants to cache the vocabulary once can do exactly that"
         all.size() == jdbc.queryForObject("select count(*) from public.applicable_form_slot", int)
         ['infinitive', 'nounVariation.nominative', 'base'].every { s -> all.any { it[0] == s } }
-        and: "a part of speech the vocabulary describes by no paradigm has its word and nothing else (D6)"
+        and: "a part of speech the vocabulary describes by no inflection has its word, the variant " +
+                "family, and nothing else (D6, D5)"
         vocabularyOf('PREPOSITION') == slotsOfTheVocabularyFor('PREPOSITION')
-        vocabularyOf('PREPOSITION').collect { it[0] } == ['word']
+        vocabularyOf('PREPOSITION').collect { it[0] } ==
+                ['variant', 'variant.spelling', 'variant.spellingSecond', 'variant.spellingThird', 'word']
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
+    def "a spelling variant is a form of the word: one row, the same normalization, and the other spelling reaches the entry that states it"() {
+        when: "an entry states another spelling of its word in the variant family (SENSE_PLAN.md D5), " +
+                "and a second spelling spelled empty - which is no row, as nowhere else in this schema"
+        createEntry(entryBody("żóden", [variant: [spelling: "żôden", spellingSecond: ""]]))
+
+        then: "the family is rows of the entry addressed by their slots, like any other form"
+        rowsOf(1L) == [
+                "word"            : ["żóden", "zoden"],
+                "variant.spelling": ["żôden", "zoden"],
+        ]
+        and: "the read model answers it under its slot"
+        readModelFormsOf(1) == [word: "żóden", "variant.spelling": "żôden"]
+        and: "a reader typing either spelling reaches the article that states it - the normalization the " +
+                "variant row carries is the headword's own, so this is the one predicate the form " +
+                "search already builds, and the entry is still one result though two of its rows match (F6)"
+        def page = searchPaged([wordForms: [normalizedForm: [BY_NORMALIZED: "żôden"]]])
+        page.select.collect { it.word } == ["żóden"]
+        page.total == 1
     }
 
     @SqlGroup([

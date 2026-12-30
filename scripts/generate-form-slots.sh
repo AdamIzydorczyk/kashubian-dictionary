@@ -5,6 +5,13 @@
 # trigger that rejects a form row whose slot is not a form of its entry's part
 # of speech.
 #
+# It writes the follow-up vocabulary migration too (SENSE_PLAN.md D5: the spelling
+# variants). V1_0_14 is applied history - Flyway refuses a database whose applied
+# migration changed - so rows added after it cannot go into that file. The split
+# is not a list kept by hand: whatever the file on disk already inserts stays in
+# it, byte for byte, and what it does not is the follow-up. Re-running this script
+# changes nothing until a model class does.
+#
 # The vocabulary is generated, not written: its source is the model classes in
 # entry/out/values/*.kt, the same classes the REST validator
 # (CorrectVariationJsonFormatByPartOfSpeechSubType) accepts per part of speech.
@@ -32,14 +39,18 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VALUES_DIR="$REPO_ROOT/kashubian/modules/context/kashubian-entry/out/src/main/kotlin/tk/aizydorczyk/kashubian/entry/out/values"
 OUT_FILE="$REPO_ROOT/kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_14__inflection_vocabulary.sql"
+# Vocabulary rows added after V1_0_14 have to be a migration of their own, because an applied one
+# cannot change. The name is not derived from the data: Flyway addresses migrations by version, so
+# a new family of slots is a new name here, written down at the moment it is added.
+FOLLOW_UP_FILE="$REPO_ROOT/kashubian/modules/persistence/impl/src/main/resources/db/migration/V1_0_23__variant_spelling_vocabulary.sql"
 I18N_KEYS="$REPO_ROOT/../dictionary-fe/src/app/modules/shared/i18n/dict.en.ts"
 
-python3 - "$VALUES_DIR" "$OUT_FILE" "${I18N_KEYS}" "${1:-${SLOT_CHECK_DSN:-}}" "${SLOT_CORPUS_FILE:-}" <<'PY'
+python3 - "$VALUES_DIR" "$OUT_FILE" "$FOLLOW_UP_FILE" "${I18N_KEYS}" "${1:-${SLOT_CHECK_DSN:-}}" "${SLOT_CORPUS_FILE:-}" <<'PY'
 import os
 import re
 import sys
 
-values_dir, out_file, i18n_file, check_dsn, corpus_file = sys.argv[1:6]
+values_dir, out_file, follow_up_file, i18n_file, check_dsn, corpus_file = sys.argv[1:7]
 
 # --- the source of the vocabulary: the model classes --------------------------
 
@@ -89,9 +100,11 @@ SUB_TYPES_OF_PARADIGM = {
     "adjective_pronoun": ["ADJECTIVE_PRONOUN"],
     "adverb": ["ADVERB"],
 }
-# The parts of speech whose entries hold no paradigm at all - the validator
-# requires variation to be null for them - and the headword row (D6), which every
-# entry has: `lemma` is the paradigm of the word itself, applicable everywhere.
+# The parts of speech whose entries hold no inflection at all, described by
+# `lemma` alone - the paradigm of the word itself (D6), which every entry has.
+# Since D5 "no inflection" is not "no forms": LemmaVariation is the class saying
+# what such an entry's variation holds, and the validator reads it as it reads
+# any other.
 NO_PARADIGM_SUB_TYPES = ["NUMERAL_PRONOUN", "ADVERB_PRONOUN", "PREPOSITION", "CONJUNCTION",
                          "INTERJECTION", "PARTICLE"]
 LEMMA = "lemma"
@@ -173,6 +186,11 @@ FIELD_KEYS = {
     "activeAdjectivalParticiple": ["VERB_PARTICIPLE_ADJECTIVAL_ACTIVE"],
     "passiveAdjectiveParticipleFirst": ["VERB_PARTICIPLE_PASSIVE_FIRST"],
     "passiveAdjectiveParticipleSecond": ["VERB_PARTICIPLE_PASSIVE_SECOND"],
+    # the spelling variants (SENSE_PLAN.md D5). One label for the family: which of
+    # its rows a value is, the slot name says, as it does for the two futures.
+    "variant.spelling": ["VARIANT_SPELLING"],
+    "variant.spellingSecond": ["VARIANT_SPELLING", "VARIATION_FORM_2"],
+    "variant.spellingThird": ["VARIANT_SPELLING", "VARIATION_FORM_3"],
 }
 GROUP_KEYS = {
     "nounVariation": ["SECTION_INFLECTION"], "nounPronounVariation": ["SECTION_INFLECTION"],
@@ -191,6 +209,7 @@ GROUP_KEYS = {
     "activeAdjectivalParticipleVariations": ["VERB_PARTICIPLE_ADJECTIVAL_ACTIVE"],
     "passiveAdjectiveParticipleVariationsFirst": ["VERB_PARTICIPLE_PASSIVE_FIRST"],
     "passiveAdjectiveParticipleVariationsSecond": ["VERB_PARTICIPLE_PASSIVE_SECOND"],
+    "variant": ["SECTION_VARIANT_SPELLINGS"],
 }
 SHAPES = {
     "VariationByCases": "cases", "VariationByCasesAllGenderTypes": "cases_gendered",
@@ -199,6 +218,17 @@ SHAPES = {
 }
 
 # --- walk the classes into slots ----------------------------------------------
+
+# A field that every inflection paradigm class declares is not part of inflection: it is a
+# family of the word itself, and D5 declares `variant` that way. Such a family is attached to
+# the vocabulary once, under `lemma` - the one paradigm every part of speech is described by,
+# and where `word` lives for exactly that reason. Attaching it to the inflection paradigms as
+# well makes applicable_form_slot answer every inflected part of speech twice for it: measured
+# on a schema holding these rows, CONJUGATION_I asked for `variant.spelling` twice, with two
+# different orders. The class still declares the field - it is what the API accepts - the
+# vocabulary just states the family once.
+DECLARED_BY_EVERY_PARADIGM = set.intersection(
+    *[{field for field, _ in classes[class_name]} for class_name in PARADIGM_OF_CLASS])
 
 # A path is one row - adjective, numeral and adverb all have base/comparative/
 # superlative - and which paradigm it belongs to, and in what order it comes
@@ -215,9 +245,13 @@ def add_slot(slot, kind, labels, paradigm, ordering):
     slot_rows[slot] = (kind, labels)
     pairs[(slot, paradigm)] = ordering
 
-def walk(class_name, prefix, shape, paradigm):
-    """One class's fields, in the order they are declared: that is the form's order."""
-    for position, (field, field_type) in enumerate(classes[class_name]):
+def walk(class_name, prefix, shape, paradigm, first_position=0):
+    """One class's fields, in the order they are declared: that is the form's order.
+
+    first_position is for a paradigm whose first row is not a field of a class: the headword."""
+    for position, (field, field_type) in enumerate(classes[class_name], first_position):
+        if prefix == "" and field in DECLARED_BY_EVERY_PARADIGM and paradigm != LEMMA:
+            continue
         slot = prefix + field
         if is_group(field_type):
             labels = GROUP_KEYS.get(slot)
@@ -244,9 +278,18 @@ for class_name, paradigm in PARADIGM_OF_CLASS.items():
     if class_name not in classes:
         sys.exit(f"the model class {class_name} is gone: what describes {paradigm} now?")
     walk(class_name, "", None, paradigm)
+if DECLARED_BY_EVERY_PARADIGM:
+    print(f"every paradigm class declares {sorted(DECLARED_BY_EVERY_PARADIGM)}: a family of the "
+          f"word itself, attached to the vocabulary once, under {LEMMA}")
 # The headword (D6): the word an entry is named by, which is why `word` needs no
-# label. It is not a field of any model class, so it is added here.
+# label. It is not a field of any model class, so it is added here. The lemma
+# paradigm goes on from there with the one form family every part of speech has,
+# the spelling variants (D5): a preposition is spelled two ways as easily as a
+# noun is, and its word is the only form its paradigm would otherwise have.
 add_slot("word", "text", [], LEMMA, 0)
+if "LemmaVariation" not in classes:
+    sys.exit("the model class LemmaVariation is gone: what describes the word itself now?")
+walk("LemmaVariation", "", None, LEMMA, first_position=1)
 
 # --- what it produced has to be complete, and translatable ---------------------
 
@@ -266,7 +309,69 @@ if known_keys:
     if unknown:
         sys.exit(f"the dictionaries have no such key: {unknown}")
 
-# --- the migration -------------------------------------------------------------
+# --- what the vocabulary is, as rows, and what is already applied -----------------
+
+def form_slot_row(slot):
+    kind, labels = slot_rows[slot]
+    return (slot, ".".join(labels), kind)
+
+VOCABULARY = [
+    ("inflection_paradigm", ["name"], ["paradigm"],
+     [(name,) for name in sorted(set(PARADIGM_OF_CLASS.values()) | {LEMMA})]),
+    ("paradigm_sub_type", ["paradigm", "sub_type"], ["paradigm", "sub_type"],
+     [(paradigm, sub) for paradigm, subs in sorted(SUB_TYPES_OF_PARADIGM.items()) for sub in sorted(subs)]),
+    ("form_slot", ["slot", "label_key", "render_kind"], ["slot"],
+     [form_slot_row(slot) for slot in sorted(slot_rows)]),
+    ("form_slot_paradigm", ["slot", "paradigm", "ordering"], ["slot", "paradigm"],
+     [(slot, paradigm, pairs[(slot, paradigm)]) for (slot, paradigm) in sorted(pairs)]),
+]
+
+def applied_rows(table, columns):
+    """The rows the already-applied migration inserts into one of these tables.
+
+    A migration that has run is history — Flyway refuses a database whose applied migration
+    changed — so a vocabulary row added after V1_0_14 belongs to a migration after it. Which rows
+    those are is read out of the file, never kept in a list here: re-running this script leaves the
+    applied file byte for byte as it is, and writes only what it does not already say. What a
+    database ends up with is these files in the order Flyway runs them.
+    """
+    try:
+        text = open(out_file, encoding="utf-8").read()
+    except OSError:
+        return set()
+    block = re.search(rf"insert into public\.{table} \([^)]*\)\nvalues\n(.*?);", text, re.S)
+    if block is None:
+        sys.exit(f"{os.path.basename(out_file)}: no rows into {table} to read - the split of applied "
+                 f"and new vocabulary is read from that file, so it has to be readable")
+    rows = set()
+    for line in block.group(1).splitlines():
+        line = line.strip().rstrip(",")
+        if not line:
+            continue
+        cells = [match.group(1).replace("''", "'") if match.group(2) is None else int(match.group(2))
+                 for match in re.finditer(r"'((?:[^']|'')*)'|(-?\d+)", line)]
+        if len(cells) != len(columns):
+            sys.exit(f"{os.path.basename(out_file)}: a row of {table} reads as {cells}, "
+                     f"{len(columns)} values were expected")
+        rows.add(tuple(cells))
+    return rows
+
+applied = {table: applied_rows(table, columns) for table, columns, _, _ in VOCABULARY}
+
+# A name the applied file already has, described another way, is not a new row: it is the same row
+# re-described, and a follow-up would collide with it at migration time. That is a mistake in a model
+# class, so it is said here rather than left for Flyway to notice on someone's database.
+for table, columns, key, rows in VOCABULARY:
+    known = {row[:len(key)] for row in applied[table]}
+    re_described = [row for row in rows if row not in applied[table] and row[:len(key)] in known]
+    if re_described:
+        sys.exit(f"{table}: {[' / '.join(map(str, row)) for row in re_described[:5]]} re-describe a "
+                 f"row the applied migration already states; a vocabulary row is described once")
+
+kept = {table: [row for row in rows if row in applied[table]] for table, _, _, rows in VOCABULARY}
+added = {table: [row for row in rows if row not in applied[table]] for table, _, _, rows in VOCABULARY}
+
+# --- the migrations --------------------------------------------------------------
 
 def quote(value):
     return "'" + value.replace("'", "''") + "'"
@@ -341,17 +446,12 @@ create table public.form_slot_paradigm (
     constraint pk_form_slot_paradigm primary key (slot, paradigm)
 );"""]
 
-out.append(values_table("inflection_paradigm", ["name"],
-                        [f"    ('{name}')" for name in sorted(set(PARADIGM_OF_CLASS.values()) | {LEMMA})]))
-out.append(values_table("paradigm_sub_type", ["paradigm", "sub_type"],
-                        [f"    ('{paradigm}', '{sub}')"
-                         for paradigm, subs in sorted(SUB_TYPES_OF_PARADIGM.items()) for sub in sorted(subs)]))
-out.append(values_table("form_slot", ["slot", "label_key", "render_kind"],
-                        [f"    ({quote(slot)}, {quote('.'.join(labels))}, {quote(kind)})"
-                         for slot, (kind, labels) in sorted(slot_rows.items())]))
-out.append(values_table("form_slot_paradigm", ["slot", "paradigm", "ordering"],
-                        [f"    ({quote(slot)}, '{paradigm}', {ordering})"
-                         for (slot, paradigm), ordering in sorted(pairs.items())]))
+def row_sql(row):
+    return "    (" + ", ".join(quote(value) if isinstance(value, str) else str(value)
+                               for value in row) + ")"
+
+for table, columns, _, _ in VOCABULARY:
+    out.append(values_table(table, columns, [row_sql(row) for row in kept[table]]))
 
 out.append("""
 -- Every form row names a slot that means something. Measured before writing this
@@ -403,10 +503,46 @@ with open(out_file, "w", encoding="utf-8") as handle:
 kinds = {}
 for kind, _ in slot_rows.values():
     kinds[kind] = kinds.get(kind, 0) + 1
-print(f"wrote {os.path.basename(out_file)}: {len(slot_rows)} form_slot rows "
+print(f"wrote {os.path.basename(out_file)}: {len(kept['form_slot'])} form_slot rows "
       f"({kinds.get('section', 0)} groups, {kinds.get('text', 0)} forms, {kinds.get('choice', 0)} choice), "
       f"{len(pairs)} slot/paradigm pairs, {sum(len(s) for s in SUB_TYPES_OF_PARADIGM.values())} "
       f"paradigm/sub type pairs")
+
+FOLLOW_UP_HEADER = """-- the vocabulary of the family this dictionary added after the first one (SENSE_PLAN.md D5)
+--
+-- GENERATED by scripts/generate-form-slots.sh from the model classes in
+-- entry/out/values/*.kt; do not edit by hand. The inflection half of the vocabulary is in
+-- V1_0_14__inflection_vocabulary.sql. That file has run on every database, so it cannot gain a
+-- row without Flyway refusing the schema; what the classes declare beyond it is this file, and
+-- re-running the script leaves the first one byte for byte as it is.
+--
+-- A spelling variant is a form of the word, not a note about it (D5): `variant.spelling` and
+-- its family belong to the `lemma` paradigm - the one paradigm every part of speech is described
+-- by, and where `word` lives for exactly that reason - because a preposition is spelled two
+-- ways as easily as a noun is. The model classes declare the family for every part of speech,
+-- since it is the shape the API accepts; the vocabulary states it once, so a client asking what
+-- forms a noun has is not answered the same family twice. A word_form row naming one of these
+-- slots carries the other spelling and its normalization, and that is what resolves the spelling
+-- a reader typed to the article that states it — one hop, through the index the inflected-form
+-- search already uses.
+--
+-- Nothing structural is added here: the foreign key from word_form.slot and the trigger that ties a
+-- slot to the entry's part of speech are V1_0_14's, and rows are what they were waiting for."""
+
+newly = [table for table, _, _, _ in VOCABULARY if added[table]]
+if newly:
+    follow_up = [FOLLOW_UP_HEADER]
+    for table, columns, _, _ in VOCABULARY:
+        if added[table]:
+            follow_up.append(values_table(table, columns, [row_sql(row) for row in added[table]]))
+    with open(follow_up_file, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(follow_up) + "\n")
+    print(f"wrote {os.path.basename(follow_up_file)}: " + ", ".join(
+        f"{len(added[table])} {table} rows" for table in newly))
+elif os.path.exists(follow_up_file):
+    sys.exit(f"the classes declare nothing beyond {os.path.basename(out_file)}, yet "
+             f"{os.path.basename(follow_up_file)} exists: if those rows are really gone, the "
+             f"vocabulary needs a migration that deletes them — an applied file is not edited away")
 
 if corpus_file or check_dsn:
     if corpus_file:
