@@ -1,9 +1,11 @@
 # MT term base — what the translation model must know before its first batch
 
-P2 of `../TRANSLATION_PLAN.md`. **Status: draft — P4 may not start until the owner has
-read and accepted this file** (§5.4: “the cheapest failure is a model translating 4 000
-glosses with the wrong word for ‘meaning’”). Everything below marked *proposed* is the
-coding model’s wording or translation and waits for the owner; the interface terms in §2
+P2 of `../TRANSLATION_PLAN.md`. **Status: accepted by the owner as drafted (2026-12-30),
+its `NEEDS REVIEW` cells open; corrections flow back through P6 into this file — a batch
+whose lessons are not recorded here will be re-done next quarter.** D0 is answered:
+**option A** — every answer stays in `tools/mt/` until the owner promotes it through the
+REST API. Everything below marked *proposed* is the
+coding model’s wording or translation; the interface terms in §2
 are measured from the five UI dictionaries, not invented.
 
 ## 1. What a batch row is, and what the answer must be
