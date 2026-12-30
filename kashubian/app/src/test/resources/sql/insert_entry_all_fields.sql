@@ -31,8 +31,11 @@ INSERT INTO public.meaning (id, entry_id, sense_id, position)
 VALUES (currval('meaning_id_sequence'), 1, currval('meaning_id_sequence'), 1);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 1, 'definition', 'pl', 'meaning_test_1');
-INSERT INTO public.translation (id, polish, normalized_polish, english, normalized_english, german, normalized_german, ukrainian, normalized_ukrainian, sense_id)
-VALUES (1, 'translation_pl_test_1', 'translation_pl_test_1', 'translation_en_test_1', 'translation_en_test_1', 'translation_ge_test_1', 'translation_ge_test_1', 'translation_ua_test_1', 'translation_ua_test_1', 1);
+INSERT INTO public.translation (id, sense_id, language, text, normalized_text) VALUES
+(nextval('translation_id_sequence'), 1, 'pl', 'translation_pl_test_1', 'translationpltest1'),
+(nextval('translation_id_sequence'), 1, 'en', 'translation_en_test_1', 'translationentest1'),
+(nextval('translation_id_sequence'), 1, 'de', 'translation_ge_test_1', 'translationgetest1'),
+(nextval('translation_id_sequence'), 1, 'uk', 'translation_ua_test_1', 'translationuatest1');
 INSERT INTO public.example (id, "example", sense_id) VALUES (nextval('example_id_sequence'), 'example_test_1', 1);
 INSERT INTO public.example (id, "example", sense_id) VALUES (nextval('example_id_sequence'), 'example_test_2', 1);
 INSERT INTO public.idiom (id, "idiom", sense_id) VALUES (nextval('idiom_id_sequence'), 'idiom_test_1', 1);
@@ -55,8 +58,11 @@ INSERT INTO public.meaning (id, entry_id, sense_id, position)
 VALUES (currval('meaning_id_sequence'), 1, currval('meaning_id_sequence'), 2);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 2, 'definition', 'pl', 'meaning_test_2');
-INSERT INTO public.translation (id, polish, normalized_polish, english, normalized_english, german, normalized_german, ukrainian, normalized_ukrainian, sense_id)
-VALUES (2, 'translation_pl_test_2', 'translation_pl_test_2', 'translation_en_test_2', 'translation_en_test_2', 'translation_ge_test_2', 'translation_ge_test_2', 'translation_ua_test_2', 'translation_ua_test_2', 2);
+INSERT INTO public.translation (id, sense_id, language, text, normalized_text) VALUES
+(nextval('translation_id_sequence'), 2, 'pl', 'translation_pl_test_2', 'translationpltest2'),
+(nextval('translation_id_sequence'), 2, 'en', 'translation_en_test_2', 'translationentest2'),
+(nextval('translation_id_sequence'), 2, 'de', 'translation_ge_test_2', 'translationgetest2'),
+(nextval('translation_id_sequence'), 2, 'uk', 'translation_ua_test_2', 'translationuatest2');
 INSERT INTO public.example (id, "example", sense_id) VALUES (nextval('example_id_sequence'), 'example_test_3', 2);
 INSERT INTO public.example (id, "example", sense_id) VALUES (nextval('example_id_sequence'), 'example_test_4', 2);
 INSERT INTO public.idiom (id, "idiom", sense_id) VALUES (nextval('idiom_id_sequence'), 'idiom_test_2', 2);

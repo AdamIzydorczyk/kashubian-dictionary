@@ -17,6 +17,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.synonymMeaningEntryJoinCondition
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.wordOfSenseEntry
 import org.jooq.impl.DSL.field
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextField.DEFINITION
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextField.NOTE
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner.ANTONYM
@@ -73,6 +74,8 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationEnglish
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationGerman
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationId
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationLanguageJoin
+import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationLanguageTable
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationNormalizedEnglish
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationNormalizedGerman
 import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Companion.translationNormalizedUkrainian
@@ -134,11 +137,10 @@ import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.WORD_FIELD
  * antonym target) through the sense those edges point at.
  */
 object MeaningQueryRelations {
+    // no `translation` join: one sense has one row per target word now, and the graph still answers
+    // one string per language, so the node is read through the correlated subqueries of
+    // GraphQLColumnsAndTables - the shape that keeps a page from being named once per word
     internal val FIND_ALL_FIELD_TO_JOIN_RELATIONS = mapOf(
-            "$MEANINGS_PAGED_TYPE_PREFIX$SELECT_PREFIX$MEANING_TYPE_PREFIX$TRANSLATION_NODE" to
-                    Triple(translationTable(),
-                            meaningTable().SENSE_ID.eq(translationTable().SENSE_ID),
-                            translationId()),
             "$MEANINGS_PAGED_TYPE_PREFIX$SELECT_PREFIX$MEANING_TYPE_PREFIX$HYPERONYM_NODE" to
                     Triple(meaningHyperonymTable(),
                             hyperonymSenseJoinCondition(),
@@ -272,6 +274,21 @@ object MeaningQueryRelations {
         it.key.removePrefix("$MEANINGS_PAGED_TYPE_PREFIX$SELECT_PREFIX/")
     }
 
+    /**
+     * `translation` is the one node read through correlated subqueries rather than a join (see the
+     * note above `FIND_ALL_FIELD_TO_JOIN_RELATIONS`), so no join carries its id — and the id is
+     * what its mapper recognizes the node by. Keyed by the node's path, so naming any field of the
+     * node selects the id too; `FinderBase.nodeIdColumns` says why.
+     */
+    internal val FIND_ALL_NODE_ID_COLUMNS = mapOf(
+            ("$MEANINGS_PAGED_TYPE_PREFIX$SELECT_PREFIX$MEANING_TYPE_PREFIX$TRANSLATION_NODE" +
+                    "$TRANSLATION_TYPE_PREFIX") to translationId()
+    )
+
+    internal val FIND_ONE_NODE_ID_COLUMNS = FIND_ALL_NODE_ID_COLUMNS.mapKeys {
+        it.key.removePrefix("$MEANINGS_PAGED_TYPE_PREFIX$SELECT_PREFIX/")
+    }
+
     private val CRITERIA_FIELDS: List<Pair<String, FieldWithJoins>> =
         listOf(
                 "$SELECT_PREFIX$ID_FIELD" to (meaningTable().ID joinedBy
@@ -309,24 +326,28 @@ object MeaningQueryRelations {
                         listOf(proverbTable() on meaningTable().SENSE_ID.eq(proverbTable().SENSE_ID))),
                 "$SELECT_PREFIX$PROVERBS_NODE$PROVERB_FIELD" to (proverbTable().PROVERB_ joinedBy
                         listOf(proverbTable() on meaningTable().SENSE_ID.eq(proverbTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$ID_FIELD" to (translationTable().ID joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$POLISH_FIELD" to (translationTable().POLISH joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_POLISH_FIELD" to (translationTable().NORMALIZED_POLISH joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$ENGLISH_FIELD" to (translationTable().ENGLISH joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_ENGLISH_FIELD" to (translationTable().NORMALIZED_ENGLISH joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$GERMAN_FIELD" to (translationTable().GERMAN joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_GERMAN_FIELD" to (translationTable().NORMALIZED_GERMAN joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$UKRAINIAN_FIELD" to (translationTable().UKRAINIAN joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
-                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_UKRAINIAN_FIELD" to (translationTable().NORMALIZED_UKRAINIAN joinedBy
-                        listOf(translationTable() on meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
+                // a translation criterion reaches the rows of the language its field names; the id
+                // of a translation is still the id of the sense it belongs to, so it is asked of the
+                // sense through any of its rows
+                "$SELECT_PREFIX$TRANSLATION_NODE$ID_FIELD" to (translationTable().SENSE_ID joinedBy
+                        listOf(translationTable() on
+                                meaningTable().SENSE_ID.eq(translationTable().SENSE_ID))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$POLISH_FIELD" to (translationLanguageTable(DictionaryTextLanguage.POLISH).TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.POLISH))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_POLISH_FIELD" to (translationLanguageTable(DictionaryTextLanguage.POLISH).NORMALIZED_TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.POLISH))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$ENGLISH_FIELD" to (translationLanguageTable(DictionaryTextLanguage.ENGLISH).TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.ENGLISH))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_ENGLISH_FIELD" to (translationLanguageTable(DictionaryTextLanguage.ENGLISH).NORMALIZED_TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.ENGLISH))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$GERMAN_FIELD" to (translationLanguageTable(DictionaryTextLanguage.GERMAN).TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.GERMAN))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_GERMAN_FIELD" to (translationLanguageTable(DictionaryTextLanguage.GERMAN).NORMALIZED_TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.GERMAN))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$UKRAINIAN_FIELD" to (translationLanguageTable(DictionaryTextLanguage.UKRAINIAN).TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.UKRAINIAN))),
+                "$SELECT_PREFIX$TRANSLATION_NODE$NORMALIZED_UKRAINIAN_FIELD" to (translationLanguageTable(DictionaryTextLanguage.UKRAINIAN).NORMALIZED_TEXT joinedBy
+                        listOf(translationLanguageJoin(DictionaryTextLanguage.UKRAINIAN))),
                 "$SELECT_PREFIX$QUOTES_NODE$ID_FIELD" to (quoteTable().ID joinedBy
                         listOf(quoteTable() on meaningTable().SENSE_ID.eq(quoteTable().SENSE_ID))),
                 "$SELECT_PREFIX$QUOTES_NODE$QUOTE_FIELD" to (quoteTable().QUOTE_ joinedBy

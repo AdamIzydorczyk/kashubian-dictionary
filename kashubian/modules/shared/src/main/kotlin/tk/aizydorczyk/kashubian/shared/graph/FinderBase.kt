@@ -20,6 +20,21 @@ abstract class FinderBase {
             .mapNotNull { fieldToColumnRelations[it.fullyQualifiedName] }
             .toMutableSet()
 
+    /**
+     * A node read through a correlated subquery rather than through a join — `translation`, since
+     * `V1_0_20__translation_rows.sql` made it one row per target word and a joined `translation`
+     * would name a paged row once per word — has no join from which the finders could take an
+     * `idColumn()`. A node's id is what names it and what its mapper recognizes it by, so naming
+     * any field of such a node has to select the id too. Finders declare those nodes here, keyed
+     * by the node's path: every field path of a node starts with its key.
+     */
+    protected open fun nodeIdColumns(): Map<String, Field<*>> = emptyMap()
+
+    protected fun nodeIdsOf(selectedFields: List<SelectedField>): Set<Field<*>> =
+            nodeIdColumns().filterKeys { nodePath ->
+                selectedFields.any { it.fullyQualifiedName.startsWith(nodePath) }
+            }.values.toSet()
+
     protected fun orderByColumns(selectedFields: List<SelectedField>,
                                  fieldToColumnRelations: Map<String, Field<*>>): List<SortField<*>> =
             selectedFields.filter { it.arguments.isNotEmpty() }.mapNotNull {

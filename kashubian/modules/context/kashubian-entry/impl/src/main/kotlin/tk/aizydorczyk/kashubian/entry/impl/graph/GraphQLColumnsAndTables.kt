@@ -2,6 +2,7 @@ package tk.aizydorczyk.kashubian.entry.impl.graph
 
 import org.jooq.Field
 import org.jooq.impl.DSL.field
+import org.jooq.impl.DSL.inline
 import org.jooq.impl.DSL.select
 import org.jooq.impl.DSL.selectCount
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Routines
@@ -11,6 +12,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextField
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedTextOwner
 import tk.aizydorczyk.kashubian.shared.GraphQLFields.Companion.LOCALIZED_TEXT_TYPE_PREFIX
 import tk.aizydorczyk.kashubian.shared.joinedBy
+import tk.aizydorczyk.kashubian.shared.on
 import tk.aizydorczyk.kashubian.shared.graph.FieldWithJoins
 import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 
@@ -69,7 +71,8 @@ internal class GraphQLColumnsAndTables {
         fun exampleId() = exampleTable().ID.`as`("example_id")
         fun quoteId() = quoteTable().ID.`as`("quote_id")
         fun proverbId() = proverbTable().ID.`as`("proverb_id")
-        fun translationId() = translationTable().ID.`as`("translation_id")
+        // `translationId()` is below with the other reads of the new shape: a translation's id is
+        // its sense's id, and there is no `translation.id` column to answer with any more
         fun meaningId() = meaningTable().ID.`as`("meaning_id")
         fun otherEntryId() = otherEntryTable().ID.`as`("other_entry_id")
         fun soundFileId() = soundFileTable().ID.`as`("sound_file_id")
@@ -89,23 +92,91 @@ internal class GraphQLColumnsAndTables {
         fun exampleExample() = exampleTable().EXAMPLE_.`as`("example_example")
         fun quoteQuote() = quoteTable().QUOTE_.`as`("quote_quote")
         fun proverbProverb() = proverbTable().PROVERB_.`as`("proverb_proverb")
-        fun translationNormalizedUkrainian() =
-            translationTable().NORMALIZED_UKRAINIAN.`as`("translation_normalized_ukrainian")
+        /**
+         * One language of one sense's translations, read as the single string the `Translation`
+         * type answers with: the rows of that language (`V1_0_20__translation_rows.sql` — one row
+         * per target word) composed in the order the corpus wrote them.
+         *
+         * A correlated subquery and never a join, for the reason [localizedText] and
+         * [originOfMeaning] give: a sense has several rows per language now, so a joined
+         * `translation` would name a paged row once per word — and a request that names no
+         * translation pays for nothing. `order by id` is what makes the composed string stable:
+         * the row order is the order the words were written in.
+         *
+         * This is how P3 reads the new shape without changing a contract. P5 answers these fields
+         * with the rows themselves.
+         */
+        private fun composed(column: Field<String>) =
+                field("string_agg({0}, {1} order by {2})", String::class.java,
+                        column, inline(", "), Tables.TRANSLATION.ID)
 
-        fun translationUkrainian() = translationTable().UKRAINIAN.`as`("translation_ukrainian")
+        private fun translationOf(column: Field<String>, language: DictionaryTextLanguage) =
+            field(select(composed(column))
+                    .from(Tables.TRANSLATION)
+                    .where(Tables.TRANSLATION.SENSE_ID.eq(meaningTable().SENSE_ID))
+                    .and(Tables.TRANSLATION.LANGUAGE.eq(language.code)))
+
+        /**
+         * A translation's id is its sense's id — what the graph has always answered with. Read
+         * through the rows rather than as a constant, so that a sense no translation row speaks
+         * for has no `translation` node at all, which is what the joined shape answered.
+         */
+        fun translationId() =
+            field(select(Tables.TRANSLATION.SENSE_ID)
+                    .from(Tables.TRANSLATION)
+                    .where(Tables.TRANSLATION.SENSE_ID.eq(meaningTable().SENSE_ID))
+                    .limit(1)).`as`("translation_id")
+
+        /**
+         * The rows of one language, under an alias named for that language: a criterion asks
+         * whether *any* of the words a sense gives in one language matches, which is a join over
+         * the rows of that language, and a query naming Polish and German at once must not join
+         * one alias twice. The language belongs in the join condition, not in the criterion:
+         * `TranslationCriteriaExpression` names a field, and which field it names says which
+         * language it is about.
+         */
+        fun translationLanguageTable(language: DictionaryTextLanguage) =
+            Tables.TRANSLATION.`as`("translation_${language.code}")
+
+        fun translationLanguageJoin(language: DictionaryTextLanguage) =
+            translationLanguageTable(language) on
+                    meaningTable().SENSE_ID.eq(translationLanguageTable(language).SENSE_ID)
+                            .and(translationLanguageTable(language).LANGUAGE.eq(language.code))
+
+        fun translationNormalizedUkrainian() =
+            translationOf(Tables.TRANSLATION.NORMALIZED_TEXT, DictionaryTextLanguage.UKRAINIAN)
+                    .`as`("translation_normalized_ukrainian")
+
+        fun translationUkrainian() =
+            translationOf(Tables.TRANSLATION.TEXT, DictionaryTextLanguage.UKRAINIAN)
+                    .`as`("translation_ukrainian")
+
         fun translationNormalizedGerman() =
-            translationTable().NORMALIZED_GERMAN.`as`("translation_normalized_german")
-        fun translationGerman() = translationTable().GERMAN.`as`("translation_german")
+            translationOf(Tables.TRANSLATION.NORMALIZED_TEXT, DictionaryTextLanguage.GERMAN)
+                    .`as`("translation_normalized_german")
+
+        fun translationGerman() =
+            translationOf(Tables.TRANSLATION.TEXT, DictionaryTextLanguage.GERMAN)
+                    .`as`("translation_german")
+
         fun translationNormalizedEnglish() =
-            translationTable().NORMALIZED_ENGLISH.`as`("translation_normalized_english")
-        fun translationEnglish() = translationTable().ENGLISH.`as`("translation_english")
+            translationOf(Tables.TRANSLATION.NORMALIZED_TEXT, DictionaryTextLanguage.ENGLISH)
+                    .`as`("translation_normalized_english")
+
+        fun translationEnglish() =
+            translationOf(Tables.TRANSLATION.TEXT, DictionaryTextLanguage.ENGLISH)
+                    .`as`("translation_english")
+
         fun translationPolishNormalizedWord() =
-            translationTable().NORMALIZED_POLISH.`as`("translation_normalized_polish")
+            translationOf(Tables.TRANSLATION.NORMALIZED_TEXT, DictionaryTextLanguage.POLISH)
+                    .`as`("translation_normalized_polish")
         /** A meaning's origin is a fact of its sense (V1_0_18): read as one correlated subquery
          *  through the link — the same no-join shape [localizedText] uses, so a request that
          *  names no `origin` pays for nothing and a joined list is never multiplied by it. */
         fun meaningOrigin() = originOfMeaning().`as`("meaning_origin")
-        fun translationPolish() = translationTable().POLISH.`as`("translation_polish")
+        fun translationPolish() =
+            translationOf(Tables.TRANSLATION.TEXT, DictionaryTextLanguage.POLISH)
+                    .`as`("translation_polish")
         fun meaningHyponymsWithAlias() =
             field(select(Routines.findHyponyms(meaningTable().SENSE_ID))).`as`("meaning_hyponyms")
         fun meaningHyperonymsWithAlias() =

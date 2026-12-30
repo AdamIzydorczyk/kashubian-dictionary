@@ -12,6 +12,7 @@ import tk.aizydorczyk.kashubian.entry.impl.graph.GraphQLColumnsAndTables.Compani
 import tk.aizydorczyk.kashubian.shared.graph.OneFinderBase
 import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ONE_FIELD_TO_COLUMN_RELATIONS
 import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ONE_FIELD_TO_JOIN_RELATIONS
+import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ONE_NODE_ID_COLUMNS
 @Component
 internal class OneMeaningFinder(override val dsl: DSLContext)
     : OneFinderBase<MeaningGraphQL>(dsl, MeaningGraphQLMapper()) {
@@ -21,4 +22,5 @@ internal class OneMeaningFinder(override val dsl: DSLContext)
     override fun table(): Meaning = meaningTable()
     override fun fieldToJoinRelations() = FIND_ONE_FIELD_TO_JOIN_RELATIONS
     override fun fieldToColumnRelations(): Map<String, Field<*>> = FIND_ONE_FIELD_TO_COLUMN_RELATIONS
+    override fun nodeIdColumns() = FIND_ONE_NODE_ID_COLUMNS
 }

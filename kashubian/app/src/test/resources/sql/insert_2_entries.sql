@@ -16,8 +16,11 @@ VALUES (currval('meaning_id_sequence'), 1, currval('meaning_id_sequence'), 1);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 1, 'definition', 'pl', 'Norwegia1');
 
-INSERT INTO public."translation" (id, english, normalized_english, german, normalized_german, polish, normalized_polish, ukrainian, normalized_ukrainian, sense_id)
-VALUES (nextval('translation_id_sequence'), 'Leśnica1', 'lesnica', 'Pan1', 'pan', 'Greta1', 'greta', 'Nowe Miasteczko1', 'nowemiasteczko', 1);
+INSERT INTO public."translation" (id, sense_id, language, text, normalized_text) VALUES
+(nextval('translation_id_sequence'), 1, 'pl', 'Greta1', 'greta'),
+(nextval('translation_id_sequence'), 1, 'en', 'Leśnica1', 'lesnica'),
+(nextval('translation_id_sequence'), 1, 'de', 'Pan1', 'pan'),
+(nextval('translation_id_sequence'), 1, 'uk', 'Nowe Miasteczko1', 'nowemiasteczko');
 
 INSERT INTO public.kashubian_entry (id, priority, part_of_speech, part_of_speech_sub_type, word, normalized_word, base_id)
 VALUES (nextval('kashubian_entry_id_sequence'), true, 'VERB', 'CONJUGATION_I', 'test_word', 'testword', NULL);
@@ -34,5 +37,8 @@ VALUES (currval('meaning_id_sequence'), 2, currval('meaning_id_sequence'), 1);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 2, 'definition', 'pl', 'Norwegia1');
 
-INSERT INTO public."translation" (id, english, normalized_english, german, normalized_german, polish, normalized_polish, ukrainian, normalized_ukrainian, sense_id)
-VALUES (nextval('translation_id_sequence'), 'Leśnica1', 'lesnica', 'Pan1', 'pan', 'Greta1', 'greta', 'Nowe Miasteczko1', 'nowemiasteczko', 2);
+INSERT INTO public."translation" (id, sense_id, language, text, normalized_text) VALUES
+(nextval('translation_id_sequence'), 2, 'pl', 'Greta1', 'greta'),
+(nextval('translation_id_sequence'), 2, 'en', 'Leśnica1', 'lesnica'),
+(nextval('translation_id_sequence'), 2, 'de', 'Pan1', 'pan'),
+(nextval('translation_id_sequence'), 2, 'uk', 'Nowe Miasteczko1', 'nowemiasteczko');

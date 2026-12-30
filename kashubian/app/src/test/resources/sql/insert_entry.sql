@@ -19,5 +19,8 @@ VALUES (currval('meaning_id_sequence'), 1, currval('meaning_id_sequence'), 1);
 INSERT INTO public.localized_text (id, owner_table, owner_id, field, language, content)
 VALUES (nextval('localized_text_id_sequence'), 'sense', 1, 'definition', 'pl', 'Norwegia1');
 
-INSERT INTO public."translation" (id, english, normalized_english, german, normalized_german, polish, normalized_polish, ukrainian, normalized_ukrainian, sense_id)
-VALUES (nextval('translation_id_sequence'), 'Leśnica1', 'lesnica', 'Pan1', 'pan', 'Greta1', 'greta', 'Nowe Miasteczko1', 'nowemiasteczko', 1);
+INSERT INTO public."translation" (id, sense_id, language, text, normalized_text) VALUES
+(nextval('translation_id_sequence'), 1, 'pl', 'Greta1', 'greta'),
+(nextval('translation_id_sequence'), 1, 'en', 'Leśnica1', 'lesnica'),
+(nextval('translation_id_sequence'), 1, 'de', 'Pan1', 'pan'),
+(nextval('translation_id_sequence'), 1, 'uk', 'Nowe Miasteczko1', 'nowemiasteczko');

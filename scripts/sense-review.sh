@@ -14,17 +14,37 @@
 #   ../db/sense-empty-definitions.csv  the senses whose definition text is empty, with the entry's
 #                                      note and translation beside them: the editor needs the
 #                                      context a definition would have carried
+#   ../db/sense-translation-split.csv  every cell V1_0_20 found naming more than one target word:
+#                                      the ones it split (flag `comma-split`, with the number of
+#                                      words the split left) and the ones it left alone (flag
+#                                      `other-separator`: parentheses, a slash, a semicolon —
+#                                      splitting those would decide what an author wrote as one
+#                                      gloss means). D4: "the split is mechanical, the review is
+#                                      not". Works against either side of V1_0_20: before it the
+#                                      cells are the language columns, after it the rows recompose
+#                                      into them
+#   ../db/sense-definitions-restored.csv
+#                                      the texts V1_0_20 restored from the event log — definitions
+#                                      and blank Polish translations — each with the event id it
+#                                      came from, so an invented text is traceable to the author
+#                                      who once wrote it. Only the state *before* V1_0_20 holds
+#                                      the empties to restore and the log to read
 #
 # The file in `../db` is the one the editor works from, so it is generated from the **merged**
 # corpus; the pre-merge audit of the groups the merge took is the same mode against an unmerged
 # copy, with `OUT_DIR` pointed somewhere else so the two cannot be confused.
 #
-#   scripts/sense-review.sh [--keys | --candidates | --empties | --all] [connection-string]
+#   scripts/sense-review.sh [--keys | --candidates | --empties | --splits | --restored | --all] [connection-string]
 #   scripts/sense-review.sh                                  # default: --all
 #   default connection: postgresql://kas:kas@localhost:5555/kas_prod   (a copy of the dump)
 #
 # `--keys` prints the table `V1_0_19__sense_merge.sql`'s header quotes: how many groups each key
 # finds, in ascending strength (definition text; + normalized_polish; + part of speech).
+#
+# Which side of V1_0_20 the connection is on decides what each mode can answer, and the script
+# says so instead of computing something with a different meaning: `--keys`, `--candidates`,
+# `--empties` and `--restored` read the translation columns, so they ask for a copy before
+# V1_0_20 (the dump's copy at schema 1.0.19 answers all of them); `--splits` reads either side.
 #
 # Output format is the homograph lists': `|`-separated, no quoting, no header line, one row per
 # record; text columns have their newlines and pipes replaced. The columns are:
@@ -37,6 +57,13 @@
 #                               `multi-linked-sense`, `same-entry`)
 #   sense-empty-definitions.csv sense id | entry id | word | homograph number | part of speech |
 #                               its word forms | entries linking it | the entry's note | translation
+#   sense-translation-split.csv flag (`comma-split`, `other-separator`) | language | cell as the
+#                               corpus wrote it / the rows recomposed | words the split left |
+#                               sense id | entry id | word | homograph number | part of speech
+#   sense-definitions-restored.csv
+#                               kind (`definition`, `translation`) | the text the log holds |
+#                               the event id it came from | sense id | entry id | word |
+#                               homograph number | part of speech
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -49,7 +76,7 @@ command="all"
 dsn=""
 for arg in "$@"; do
     case "$arg" in
-        --keys|--candidates|--empties|--all) command="${arg#--}" ;;
+        --keys|--candidates|--empties|--splits|--restored|--all) command="${arg#--}" ;;
         *) dsn="$arg" ;;
     esac
 done
@@ -103,6 +130,46 @@ SQL
 )
     if [[ "${count//[^0-9]/}" == "0" ]]; then
         echo "$dsn has no sense-owned definitions - it is older than V1_0_18" >&2
+        exit 1
+    fi
+}
+
+# The second state marker, in the same spirit as corpus_state: `translation` either still holds one
+# row per sense with four language columns (before V1_0_20) or one row per target word with a
+# `language` column (after it). A column is again what the schema *is*; no version number is asked.
+translation_state() {
+    local count
+    count=$(run_psql <<'SQL' 2>/dev/null || true
+select count(*) from information_schema.columns
+ where table_name = 'translation' and column_name = 'language';
+SQL
+)
+    if [[ "${count//[^0-9]/}" == "0" || -z "${count//[^0-9]/}" ]]; then
+        echo columns
+    else
+        echo rows
+    fi
+}
+
+# Keys, candidates, empties and restored texts all read the translation *columns* - `polish`,
+# `normalized_polish` - which V1_0_20 replaced. Against a rows-state copy their queries would run
+# with a different meaning than the numbers SENSE_PLAN §0 quotes, so they ask for the other copy.
+require_translation_columns() {
+    if [[ "$(translation_state)" == "rows" ]]; then
+        echo "$dsn already has V1_0_20: translations are rows there, and this mode reads the" \
+             "columns the migration replaced." >&2
+        echo "Run it against a copy before V1_0_20 - the dump's copy at schema 1.0.19 answers it." >&2
+        exit 1
+    fi
+}
+
+# The fills, their event ids and the empty senses V1_0_20 deletes only exist to be found *before*
+# it ran: after it the texts are no longer empty and the senses are gone.
+require_before_translation_rows() {
+    if [[ "$(translation_state)" == "rows" ]]; then
+        echo "$dsn already has V1_0_20: the empty texts this mode lists are filled and the empty" \
+             "senses deleted there." >&2
+        echo "Run it against a copy before V1_0_20 - the dump's copy at schema 1.0.19 answers it." >&2
         exit 1
     fi
 }
@@ -285,6 +352,219 @@ select o.sense_id::text,
 SQL
 }
 
+# The cells the split asks about, in either state. Before V1_0_20 a cell is one of the four
+# language columns; after it the rows of one (sense, language) recompose into the cell they were
+# split from, in insertion order. `comma-split` marks what the migration split - a comma separating
+# two parts that hold letters - and says how many words the split left (parts without letters and
+# exact repeats of a word this sense already states produced no row, the same rule the migration
+# applied). `other-separator` marks parentheses, a slash or a semicolon in a cell's text: the split
+# left those alone because splitting them would decide what an author wrote as one gloss means.
+# The senses whose definition text is empty are asked about too, flagged `empty-definition` - some
+# of them the migration deletes, and a cell under a sense that may go is exactly the kind of thing
+# the review should see before the corpus loses it.
+splits_tables_sql() {
+    cat <<'SQL'
+create temp table cells as
+select t.sense_id, v.language, v.cell
+  from translation t
+  join lateral (values
+        ('pl', t.polish), ('en', t.english), ('de', t.german), ('uk', t.ukrainian))
+        as v(language, cell) on true
+ where coalesce(btrim(v.cell), '') <> '';
+SQL
+}
+
+splits_query_columns() {
+    cat <<SQL
+$(splits_tables_sql)
+create temp table parts as
+select c.sense_id, c.language, c.cell, count(distinct btrim(p.part)) as words
+  from cells c,
+       unnest(regexp_split_to_array(c.cell, ',')) as p(part)
+ where btrim(p.part) ~ '[[:alpha:]]'
+ group by 1, 2, 3
+having count(distinct btrim(p.part)) > 1;
+select case when p.sense_id is not null then 'comma-split' else 'other-separator' end,
+       c.language,
+       replace(replace(c.cell, E'\n', ' '), '|', '/'),
+       coalesce(p.words::text, ''),
+       c.sense_id::text,
+       coalesce(m.entry_id::text, ''),
+       coalesce(ke.word, ''),
+       coalesce(ke.homograph_number::text, ''),
+       coalesce(ke.part_of_speech, ''),
+       concat_ws(';',
+           case when not exists (select 1
+                                  from localized_text lt
+                                 where lt.owner_table = 'sense' and lt.owner_id = c.sense_id
+                                   and lt.field = 'definition'
+                                   and coalesce(btrim(lt.content), '') <> '')
+                then 'empty-definition' end)
+  from cells c
+  left join parts p on p.sense_id = c.sense_id and p.language = c.language and p.cell = c.cell
+  left join meaning m on m.sense_id = c.sense_id
+  left join kashubian_entry ke on ke.id = m.entry_id
+ where p.sense_id is not null
+    or c.cell ~ '[()（）/;]'
+ order by 1 desc, 8, 7, 4;
+SQL
+}
+
+# After the migration the same list reads the rows: a (sense, language) with two rows is a cell the
+# split took, and a row whose own text holds a separator is one it left. `words` counts what stands
+# now. The `empty-definition` flag cannot be re-derived here - the senses that carried it were
+# deleted or filled - so this side carries only what the rows can show.
+splits_query_rows() {
+    cat <<SQL
+create temp table cells as
+select t.sense_id, t.language,
+       string_agg(t.text, ', ' order by t.id) as cell,
+       count(*) as words
+  from translation t
+ group by t.sense_id, t.language;
+select case when words > 1 then 'comma-split' else 'other-separator' end,
+       c.language,
+       replace(replace(c.cell, E'\n', ' '), '|', '/'),
+       c.words::text,
+       c.sense_id::text,
+       coalesce(m.entry_id::text, ''),
+       coalesce(ke.word, ''),
+       coalesce(ke.homograph_number::text, ''),
+       coalesce(ke.part_of_speech, ''),
+       ''
+  from cells c
+  left join meaning m on m.sense_id = c.sense_id
+  left join kashubian_entry ke on ke.id = m.entry_id
+ where c.words > 1
+    or c.cell ~ '[()（）/;]'
+ order by 1 desc, 8, 7, 4;
+SQL
+}
+
+# The fills and the deletions, copied from V1_0_20's own step 2 - same queries, same order, so what
+# this list says and what the migration decides cannot drift apart (the migration asserts its own
+# counts; if the two ever disagree, both fail). Kept as temp tables rather than CTEs for the same
+# reason as the merge key above: the two fills read the same materialized texts.
+fills_tables_sql() {
+    cat <<'SQL'
+create temp table p3_current_texts as
+select m.entry_id,
+       m.position,
+       s.id as sense_id,
+       coalesce(btrim((select lt.content
+                         from localized_text lt
+                        where lt.owner_table = 'sense' and lt.owner_id = s.id
+                          and lt.field = 'definition' and lt.language = 'pl'
+                        limit 1)), '') as def,
+       coalesce(btrim((select t.polish
+                         from translation t
+                        where t.sense_id = s.id
+                        limit 1)), '') as pol,
+       (select count(*) from meaning m2 where m2.entry_id = m.entry_id) as entry_meanings
+  from meaning m
+  join sense s on s.id = m.sense_id;
+create index on p3_current_texts (entry_id);
+
+create temp table p3_payloads as
+select e.id as event_id,
+       e.event ->> 'entryId' as entry_id,
+       m.nr as position,
+       coalesce(btrim(m.x ->> 'definition'), '') as def,
+       coalesce(btrim(m.x -> 'translation' ->> 'polish'), '') as pol
+  from event e,
+       jsonb_array_elements(e.event -> 'entryDto' -> 'meanings')
+           with ordinality as m(x, nr)
+ where jsonb_typeof(e.event -> 'entryDto' -> 'meanings') = 'array';
+create index on p3_payloads (entry_id);
+
+create temp table p3_payload_sizes as
+select event_id, count(*) as meanings from p3_payloads group by 1;
+
+create temp table p3_definition_fill as
+select b.sense_id,
+       min(b.pdef) as definition,
+       min(b.event_id) as from_event,
+       count(distinct b.pdef) as texts_agreeing
+  from (select c.sense_id, p.event_id, p.def as pdef
+          from (select * from p3_current_texts where def = '') c
+          join p3_payloads p on p.entry_id = c.entry_id::text and p.position = c.position
+          join p3_payload_sizes s on s.event_id = p.event_id and s.meanings = c.entry_meanings
+         where p.def <> ''
+           and not exists (select 1
+                             from p3_current_texts o
+                             join p3_payloads o2 on o2.event_id = p.event_id and o2.position = o.position
+                            where o.entry_id = c.entry_id
+                              and o.position <> c.position
+                              and o2.def <> o.def)) b
+ group by 1
+having count(distinct b.pdef) = 1;
+
+create temp table p3_empty_senses as
+select s.id as sense_id
+  from sense s
+ where not exists (select 1
+                     from localized_text lt
+                    where lt.owner_table = 'sense' and lt.owner_id = s.id
+                      and lt.field = 'definition' and coalesce(btrim(lt.content), '') <> '')
+   and s.id not in (select sense_id from p3_definition_fill);
+
+create temp table p3_translation_fill as
+select b.sense_id,
+       min(b.ppol) as polish,
+       min(b.event_id) as from_event,
+       count(distinct b.ppol) as words_agreeing
+  from (select c.sense_id, p.event_id, p.pol as ppol
+          from (select c.* from p3_current_texts c
+                 where c.pol = ''
+                   and c.sense_id not in (select sense_id from p3_empty_senses)) c
+          join p3_payloads p on p.entry_id = c.entry_id::text and p.position = c.position
+          join p3_payload_sizes s on s.event_id = p.event_id and s.meanings = c.entry_meanings
+         where p.pol <> ''
+           and not exists (select 1
+                             from p3_current_texts o
+                             join p3_payloads o2 on o2.event_id = p.event_id and o2.position = o.position
+                            where o.entry_id = c.entry_id
+                              and o.position <> c.position
+                              and (o2.def <> o.def or o2.pol <> o.pol))) b
+ group by 1
+having count(distinct b.ppol) = 1;
+SQL
+}
+
+# One line per text the migration restores: what it writes, which event it read it from, and the
+# word the sense belongs to - so a restored text can be checked against the author's own entry.
+restored_query() {
+    cat <<SQL
+$(fills_tables_sql)
+select 'definition',
+       replace(replace(f.definition, E'\n', ' '), '|', '/'),
+       f.from_event::text,
+       f.sense_id::text,
+       coalesce(c.entry_id::text, ''),
+       coalesce(ke.word, ''),
+       coalesce(ke.homograph_number::text, ''),
+       coalesce(ke.part_of_speech, '')
+  from p3_definition_fill f
+  left join (select distinct on (sense_id) sense_id, entry_id
+               from p3_current_texts) c on c.sense_id = f.sense_id
+  left join kashubian_entry ke on ke.id = c.entry_id
+ union all
+select 'translation',
+       replace(replace(f.polish, E'\n', ' '), '|', '/'),
+       f.from_event::text,
+       f.sense_id::text,
+       coalesce(c.entry_id::text, ''),
+       coalesce(ke.word, ''),
+       coalesce(ke.homograph_number::text, ''),
+       coalesce(ke.part_of_speech, '')
+  from p3_translation_fill f
+  left join (select distinct on (sense_id) sense_id, entry_id
+               from p3_current_texts) c on c.sense_id = f.sense_id
+  left join kashubian_entry ke on ke.id = c.entry_id
+ order by 1, 4;
+SQL
+}
+
 generate() { # $1 = file, $2 = query function
     local file="$OUT_DIR/$1"
     mkdir -p "$OUT_DIR"
@@ -295,20 +575,42 @@ generate() { # $1 = file, $2 = query function
 main() {
     case "$command" in
         keys)
+            require_translation_columns
             keys_query | run_psql $'\t'
             ;;
         candidates)
             note_corpus_state
+            require_translation_columns
             generate sense-merge-candidates.csv candidates_query
             ;;
         empties)
             require_sense_owner
+            require_translation_columns
             generate sense-empty-definitions.csv empties_query
             ;;
+        splits)
+            if [[ "$(translation_state)" == "rows" ]]; then
+                generate sense-translation-split.csv splits_query_rows
+            else
+                generate sense-translation-split.csv splits_query_columns
+            fi
+            ;;
+        restored)
+            require_before_translation_rows
+            generate sense-definitions-restored.csv restored_query
+            ;;
         all)
-            "$0" --keys "$dsn"
-            "$0" --candidates "$dsn"
-            "$0" --empties "$dsn"
+            if [[ "$(translation_state)" == "rows" ]]; then
+                echo "$dsn already has V1_0_20: keys, candidates, empties and restored texts read" \
+                     "the columns it replaced. Running --splits, which reads this state." >&2
+                "$0" --splits "$dsn"
+            else
+                "$0" --keys "$dsn"
+                "$0" --candidates "$dsn"
+                "$0" --empties "$dsn"
+                "$0" --splits "$dsn"
+                "$0" --restored "$dsn"
+            fi
             ;;
     esac
 }

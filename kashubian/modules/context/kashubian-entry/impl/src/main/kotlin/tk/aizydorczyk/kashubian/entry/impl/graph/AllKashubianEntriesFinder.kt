@@ -17,6 +17,7 @@ import tk.aizydorczyk.kashubian.shared.graph.JoinTableWithCondition
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ALL_FIELD_TO_COLUMN_RELATIONS
 import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ALL_FIELD_TO_JOIN_RELATIONS
+import tk.aizydorczyk.kashubian.entry.impl.graph.KashubianEntryQueryRelations.FIND_ALL_NODE_ID_COLUMNS
 
 @Component
 internal class AllKashubianEntriesFinder(override val dsl: DSLContext) :
@@ -37,6 +38,7 @@ internal class AllKashubianEntriesFinder(override val dsl: DSLContext) :
     override fun table() = entryTable()
 
     override fun fieldToColumnRelations() = FIND_ALL_FIELD_TO_COLUMN_RELATIONS
+    override fun nodeIdColumns() = FIND_ALL_NODE_ID_COLUMNS
 
     override fun relationsWithJoin(): Map<String, Pair<QueryPart, List<JoinTableWithCondition>>> =
         CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN

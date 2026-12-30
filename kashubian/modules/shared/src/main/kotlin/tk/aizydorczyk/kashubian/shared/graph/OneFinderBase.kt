@@ -28,6 +28,7 @@ abstract class OneFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
         selectedJoins.forEach {
             selectedColumns.add(it.idColumn())
         }
+        selectedColumns.addAll(nodeIdsOf(selectedFields))
 
         return dsl.select(selectedColumns)
             .from(table())

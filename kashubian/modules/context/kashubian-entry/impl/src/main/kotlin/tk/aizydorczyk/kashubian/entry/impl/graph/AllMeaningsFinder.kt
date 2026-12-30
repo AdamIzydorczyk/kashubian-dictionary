@@ -15,6 +15,7 @@ import tk.aizydorczyk.kashubian.shared.graph.AllFinderBase
 import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN
 import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ALL_FIELD_TO_COLUMN_RELATIONS
 import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ALL_FIELD_TO_JOIN_RELATIONS
+import tk.aizydorczyk.kashubian.entry.impl.graph.MeaningQueryRelations.FIND_ALL_NODE_ID_COLUMNS
 
 @Component
 internal class AllMeaningsFinder(override val dsl: DSLContext) :
@@ -33,6 +34,7 @@ internal class AllMeaningsFinder(override val dsl: DSLContext) :
     override fun table() = meaningTable()
 
     override fun fieldToColumnRelations() = FIND_ALL_FIELD_TO_COLUMN_RELATIONS
+    override fun nodeIdColumns() = FIND_ALL_NODE_ID_COLUMNS
 
     override fun relationsWithJoin() = CRITERIA_TO_COLUMN_RELATIONS_WITH_JOIN
 

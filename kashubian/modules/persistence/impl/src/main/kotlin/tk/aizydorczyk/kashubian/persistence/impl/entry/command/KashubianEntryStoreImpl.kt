@@ -39,6 +39,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.PROVERB_I
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.QUOTE_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.SENSE_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.SYNONYM_ID_SEQUENCE
+import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Sequences.TRANSLATION_ID_SEQUENCE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.ANTONYM
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.EXAMPLE
 import tk.aizydorczyk.kashubian.persistence.out.entitysearch.Tables.IDIOM
@@ -201,14 +202,16 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
 
     override fun moveIdSequencesPastStoredIds() {
         // every id this store takes from a sequence: a recovery wrote those ids as data, so the
-        // sequences have to be told where the data ends before anything writes again. The
-        // translation's id *is* its sense's, and the sound file's its entry's, so their
-        // sequences are not in use here. The sense's ids are, until D8 pairs them differently,
-        // the links' ids from `meaning_id_sequence` — its own sequence is still moved past the
-        // recovered data, so the first unpaired write cannot collide with a restored id.
+        // sequences have to be told where the data ends before anything writes again. The sound
+        // file's id is its entry's, so its sequence is not in use here. The sense's ids are, until
+        // D8 pairs them differently, the links' ids from `meaning_id_sequence` — its own sequence is
+        // still moved past the recovered data, so the first unpaired write cannot collide with a
+        // restored id. The translation's ids are its own rows' now (`V1_0_20__translation_rows.sql`
+        // gave a sense one row per target word), so its sequence belongs in this list.
         dsl.moveSequencePastStoredIds(KASHUBIAN_ENTRY_ID_SEQUENCE, KASHUBIAN_ENTRY, KASHUBIAN_ENTRY.ID)
         dsl.moveSequencePastStoredIds(MEANING_ID_SEQUENCE, MEANING, MEANING.ID)
         dsl.moveSequencePastStoredIds(SENSE_ID_SEQUENCE, SENSE, SENSE.ID)
+        dsl.moveSequencePastStoredIds(TRANSLATION_ID_SEQUENCE, TRANSLATION, TRANSLATION.ID)
         dsl.moveSequencePastStoredIds(OTHER_ID_SEQUENCE, OTHER, OTHER.ID)
         dsl.moveSequencePastStoredIds(IDIOM_ID_SEQUENCE, IDIOM, IDIOM.ID)
         dsl.moveSequencePastStoredIds(PROVERB_ID_SEQUENCE, PROVERB, PROVERB.ID)
@@ -386,22 +389,36 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         }
     }
 
-    /** A translation's id *is* its sense's id (one-to-one by construction). */
+    /**
+     * The sense's translations, one row per target word in one language
+     * (`V1_0_20__translation_rows.sql`): what the draft names per language becomes a row carrying
+     * the search key the read model matches a reader's term against. A language the draft leaves
+     * blank leaves no row at all — the same absence an empty column used to read as.
+     *
+     * The ids come from `translation_id_sequence`. They used to be the sense's id, which is the one
+     * thing the row-per-word shape cannot keep; the graph still answers `translation.id` with the
+     * sense's id, reading it through the rows.
+     */
     private fun writeTranslation(senseId: Long, draft: TranslationDraft?) {
-        dsl.deleteFrom(TRANSLATION).where(TRANSLATION.ID.eq(senseId)).execute()
+        dsl.deleteFrom(TRANSLATION).where(TRANSLATION.SENSE_ID.eq(senseId)).execute()
         draft?.let { t ->
-            dsl.insertInto(TRANSLATION)
-                    .set(TRANSLATION.ID, senseId)
-                    .set(TRANSLATION.SENSE_ID, senseId)
-                    .set(TRANSLATION.POLISH, t.polish)
-                    .set(TRANSLATION.NORMALIZED_POLISH, t.normalizedPolish)
-                    .set(TRANSLATION.ENGLISH, t.english)
-                    .set(TRANSLATION.NORMALIZED_ENGLISH, t.normalizedEnglish)
-                    .set(TRANSLATION.GERMAN, t.german)
-                    .set(TRANSLATION.NORMALIZED_GERMAN, t.normalizedGerman)
-                    .set(TRANSLATION.UKRAINIAN, t.ukrainian)
-                    .set(TRANSLATION.NORMALIZED_UKRAINIAN, t.normalizedUkrainian)
-                    .execute()
+            mapOf(
+                    DictionaryTextLanguage.POLISH to (t.polish to t.normalizedPolish),
+                    DictionaryTextLanguage.ENGLISH to (t.english to t.normalizedEnglish),
+                    DictionaryTextLanguage.GERMAN to (t.german to t.normalizedGerman),
+                    DictionaryTextLanguage.UKRAINIAN to (t.ukrainian to t.normalizedUkrainian)
+            ).forEach { (language, textAndKey) ->
+                val (text, normalizedText) = textAndKey
+                if (!text.isNullOrEmpty()) {
+                    dsl.insertInto(TRANSLATION)
+                            .set(TRANSLATION.ID, nextIdField(TRANSLATION_ID_SEQUENCE))
+                            .set(TRANSLATION.SENSE_ID, senseId)
+                            .set(TRANSLATION.LANGUAGE, language.code)
+                            .set(TRANSLATION.TEXT, text)
+                            .set(TRANSLATION.NORMALIZED_TEXT, normalizedText)
+                            .execute()
+                }
+            }
         }
     }
 

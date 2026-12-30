@@ -26,8 +26,10 @@
 | relations currently sitting **on** duplicated senses | **5 488 examples, 1 258 proverbs, 426 quotes, 174 idioms, 5 711 translation rows, 1 811 synonym links** — each kept per copy |
 | two meanings **inside one entry** with identical definitions | **187** groups; empty-string definitions: **91**; empty translation rows: **248** |
 | ↳ *corrected by P2:* all 187 pairs have **different** translations, which is why D2, not the merge, decides them (see §3 P2). "Empty translation rows" means rows whose `polish` is blank: **251**; no row is empty in every column. P3 counts from that | |
+| ↳ *corrected again by P3:* the count with the migration's own blankness test (`btrim` empty) is **250** in the 1.0.19 state this phase migrates, and 59 of the 91 empty-definition senses hold them; P2's 251 was not counted against that state. §3 P3 and the migration header carry the final number | |
 | homograph pairs with identical definitions / same-word same-POS groups | 1 (`spódkã`, already in `../db/homograph-3-identical-definition.csv`) / 16 |
 | `translation` | 44 508 Polish / 1 English / 12 German / 0 Ukrainian; **4 325 rows comma-pack several target words** in one cell; the four indexes named `translation_normalized_*` are built on the **raw** columns — `normalized_polish`, the one the `BY_NORMALIZED` criteria query uses, has **no index at all** and none uses `text_pattern_ops` (the defect V1_0_11 fixed for headwords) |
+| ↳ *corrected by P3:* the table holds **43 664** rows with **43 400** non-blank Polish values, and the blank 250 are not rows to delete — in the row shape a blank value is simply no row. Cells whose comma split leaves **two or more words** are **4 257**; the migration's loud count of **4 260** asks only that the split leave two or more *raw* parts (a trailing comma counts) and skips the 91 senses P3 deletes — both rules, measured, are in §3 P3. Cells holding parentheses / a slash / a semicolon: **675 / 56 / 25**, deliberately not split | |
 | Polish→Kashubian fan-out (why the reverse dictionary is cheap) | 36 054 distinct Polish words, median **1** entry per word, max 15 |
 | `synonym` | 3 768 edges; only 1 213 stored mutually; 1 duplicate pair, 1 link whose two ends normalize to the same word; `antonym` 72; `hyperonym_id` **24** rows, depth 1 — the hierarchy is dead code today |
 | ↳ *not reproduced by P2:* 0 synonym/antonym edges join a sense to itself, 0 join two senses of one entry, 62 join two homographs of one headword (real edges), 1 929 join senses sharing a translation (tier-2 material). What the merge drops is only what identity makes impossible — §3 P2 | |
@@ -250,7 +252,9 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
       (the earliest is kept) and 13 groups spelling the translation two ways; both counts are
       reported by the migration and the groups are in the CSV.
     * **§0's "empty translation rows: 248" is not what the table holds**: zero `translation` rows
-      are empty in every column; 251 rows have a blank `polish`. P3 counts from that.
+      are empty in every column; the blank-`polish` count is **250** (P2 first wrote 251; P3's
+      migration, which is the code that has to act on it, measures 250 in the 1.0.19 state, and
+      §0's second ↳ row carries the correction). P3 counts from that.
     * The review lists come from `scripts/sense-review.sh`; its `--keys` mode prints the table
       quoted above. One query, two states of the corpus: against the **merged** copy it is the
       editor's queue — `../db/sense-merge-candidates.csv`, **4 095 rows** over 1 609 definition
@@ -282,6 +286,76 @@ Before deploying any phase to adam-server: the standard backup pass (`/home/aiag
     `translation_language_normalized_text_index (language, normalized_text text_pattern_ops)`.
   * Assertions: every old non-empty translation value is recoverable from the new rows
     (order-insensitive multiset comparison); row-count delta equals exactly the split count.
+  * *Correction as applied* (measured by applying the migration to a copy of the dump at 1.0.19;
+    its loudness block re-measures every number it states, and two specs cover what a migration
+    cannot see):
+    * `normalized_text` forces a second copy of the search rule, and this time it is exact, not
+      approximate. `public.normalize_text()` mirrors commons-lang3's `StringUtils.stripAccents`
+      step by step — NFKD, the library's own fifteen-character table for letters no normalizer
+      reaches, the marks NFKD separated, no whitespace, letters only, lower case, then `ß` to
+      `ss`. `unaccent` was tried first and dropped: its dictionary folds letters this scope does
+      not own (æ, ø, œ, þ, ı) and it restated a corpus value. Measured over the corpus, the two
+      copies agree on **all 244 722 search keys the application wrote**, on the **104 distinct
+      characters** that ever reach a normalized column, and on the **154 letters** of the five
+      alphabets the rule is written for (Kashubian, Polish, English, German, Ukrainian); every
+      Latin letter folds to plain ASCII, no Cyrillic is transliterated, and no key changes under
+      a second pass of its own rule. The scope has a known edge, stated not papered over: over
+      the rest of the BMP the two rules differ on **1 414 codepoints** — this PostgreSQL's regex
+      has no `\p{L}`, and the image's C library answers `[:alpha:]` loosely — none of them in
+      the corpus. The only stored key that is not typable on an ASCII keyboard is `lizbonaƒ`
+      (U+0192, a typo in the source); both rules keep it, because fixing an author's typo is
+      not a normalization's job. The spec `NormalizedTextMatchesTheSearchRule` holds the two
+      copies equal over that scope at build time.
+    * The rule being written down twice exposed that **the Kotlin copy folded `ß` to `b`**, and
+      did it before case folding — `Straße` was stored under a key no reader types. D4 says
+      nothing about it; it is fixed with the rule: `ß` → `ss` *after* `lowercase()`, so `ẞ`
+      reaches it too and the rule stays idempotent. Measured: **no corpus value holds `ß` or
+      `ẞ` anywhere**, so no stored key changed and no data migration was needed; four spec
+      expectations (`aoub` → `aouss`) were the only places the old rule still lived.
+    * The numbers D4 quoted from §0, re-measured: the table holds **43 664 rows** with **43 400**
+      non-blank Polish values, not "44 508 Polish + 248 empty rows"; the **250** blank ones
+      produce no rows at all, which is what "delete the empty rows" means in the row shape.
+      Cells whose comma split leaves two or more words: **4 257**. The migration's loud block
+      reports **4 260** because its test is only that the split leaves two *raw* parts (a
+      trailing comma counts): measured with that test the corpus gives **4 267** cells, **8** of
+      them under senses the deletions below take, and the seven translation fills of the next
+      bullet add one more comma cell — `niedołęga, nezdara` — landing exactly on 4 260. The
+      cells holding parentheses / a slash / a semicolon (**675 / 56 / 25**) are not split —
+      splitting those would decide what an author wrote as one gloss means — and go to
+      `../db/sense-translation-split.csv` flagged `other-separator` beside the split cells.
+      Of the parts: **11** empty and **4** word-less (`?`, `-`) produce nothing, **12** exact
+      repeats of a word the same sense states are kept once, and **25** pairs differing only by
+      case or accents are kept as separate words — that is D2's tier-2 question, not this one.
+      The split writes **48 432 rows** (48 419 pl, 1 en, 12 de) over 43 387 senses.
+    * The 91 empty definitions: **6 filled** from an event payload, and only when the whole rest
+      of the entry agrees with that payload; **85 deleted** — none of them was an entry's only
+      sense — taking 85 links, 23 examples, 4 idioms, 2 synonym edges, 85 stated and 59 blank
+      translation rows with them; **7** blank Polish translations of surviving senses filled the
+      same way. The 13 restored texts with the event ids they came from are in
+      `../db/sense-definitions-restored.csv`; `scripts/sense-review.sh --restored` re-derives
+      the same list from the migration's own fill queries.
+    * P3 must not change what a client reads (that is P5), and the row shape cannot simply be
+      joined: a sense now has many rows per language, so a joined `translation` would name one
+      paged row per word. The read model answers each language through **one correlated
+      subquery** — `string_agg` over that language's rows, `order by id`, which is the order the
+      words were written — and `translation.id` is read *through* the rows (the sense's id,
+      `limit 1`), so a sense no row speaks for still has no `translation` node. The criteria
+      side does join, under an alias per language with the language pinned in the join
+      condition: one criterion reaches *any* word of its language and reaches no word of
+      another, and a query naming two languages joins each alias once. The write path takes the
+      draft's whole cell as one row per language — splitting what an editor types into words is
+      P7's editor, not this contract. The spec `TranslationRowsTest` pins all of it: rows per
+      language with their keys, the composed single string in write order, counts that count
+      entries and not rows, and the absent node.
+    * `sense-review.sh` gained `--splits`, `--restored`, and a second state marker — the
+      presence of `translation.language`, the schema again, never a version number. `--splits`
+      reads either side: before V1_0_20 the cells are the language columns, after it the rows
+      recompose into them — 4 863 rows over 4 799 flagged cells before (one row per sense link,
+      the merge lists' rule), 4 854 over 4 790 after, the difference exactly the ten flagged
+      cells the deleted senses carried plus the one filled cell that appears only after the
+      fill. `--keys`, `--candidates`,
+      `--empties` and `--restored` read what the old shape held, and say so against a rows-state
+      copy instead of quietly computing something with another meaning.
 * **P4 — write path + events v5 + history override.**
   * `out/command/`: `SenseDto`, reworked `MeaningDto` (`senseId` | inline `sense`, `position`),
     validators per D8; `KashubianEntryMapper.toDraft`, `DraftNormalization` unchanged in spirit.

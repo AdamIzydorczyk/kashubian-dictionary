@@ -54,6 +54,7 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
         selectedJoins.forEach {
             selectedColumns.add(it.idColumn())
         }
+        selectedColumns.addAll(nodeIdsOf(selectedFields))
 
         selectedFields.filter { it.arguments["orderBy"] == "LENGTH_ASC" }.forEach {
             selectedColumns.add(textLengthField(fieldToColumnRelations()[it.fullyQualifiedName]))
