@@ -45,7 +45,7 @@ fun String.normalize(): String = this.lowercase()
  * The ten letters neither NFD nor NFKD decomposes, mapped to the ASCII letter a reader types —
  * exactly the set `public.normalize_text()` translates, in its post-lowercase form.
  */
-private val NORMALIZER_FOLD = "đłŧɨʉᵻᵾᶤᶧᶶ".zip("dltiuiuiiu".toList()).toMap()
+private val NORMALIZER_FOLD = "đłŧɨʉᵻᵾᶤᶧᶶ".zip("dltiuiuiiu").toMap()
 
 fun Pair<String, FieldWithJoins>.fieldPath() = this.first
 fun Pair<String, FieldWithJoins>.fieldWithJoins() = this.second
