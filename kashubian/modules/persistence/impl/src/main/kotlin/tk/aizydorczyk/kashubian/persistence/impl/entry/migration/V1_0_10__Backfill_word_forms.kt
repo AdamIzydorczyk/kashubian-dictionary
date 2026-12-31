@@ -35,6 +35,15 @@ import java.sql.Connection
  *
  * After this migration, `word_form` is the only source of a paradigm. `kashubian_entry.word` /
  * `normalized_word` stay the source of the headword until the lemma row of P2.
+ *
+ * A trap measured on 2026-12-31, for whoever operates Flyway on the production database: a run
+ * whose location is SQL-only — the CLI container that applies migrations there — cannot resolve
+ * this migration, so its `repair` deletes the history entry of it (a `type=DELETE` marker takes
+ * its place), and the application then refuses to start: "Detected resolved migration not applied
+ * to database: 1.0.10". The application applied this migration itself, on production, at boot
+ * (the history entry reads `type='JDBC'`, 2026-12-29 17:06:33) — it is the marker, not the entry,
+ * that is wrong. After any CLI `repair` there: check
+ * `select * from flyway_schema_history where version = '1.0.10'` and delete a DELETE marker.
  */
 @Component
 internal class V1_0_10__Backfill_word_forms : BaseJavaMigration() {
