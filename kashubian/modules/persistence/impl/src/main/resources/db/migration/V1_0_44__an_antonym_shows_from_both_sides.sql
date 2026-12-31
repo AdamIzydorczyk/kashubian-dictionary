@@ -76,7 +76,7 @@ create trigger antonym_drop_the_other_side_trigger
 -- 3. the loudness block: the graph is closed, and nothing else moved
 -- ---------------------------------------------------------------------------
 do $$
-declare bad bigint; pairs bigint; total bigint; s_a bigint; s_b bigint;
+declare bad bigint; pairs bigint; total bigint; s_a bigint; s_b bigint; seq bigint; called boolean;
 begin
     select count(*) into bad from public.antonym a
      where not exists (select 1 from public.antonym r
@@ -101,8 +101,14 @@ begin
          where not exists (select 1 from public.antonym a
                             where a.sense_id = s.id or a.antonym_id = s.id)
          order by s.id limit 2) free;
-    if s_a is null then raise exception 'V1_0_44: no unpaired senses to test the triggers with'; end if;
+    if s_a is null or s_a = s_b then
+        -- a schema that holds no two senses no edge touches (CI, a spec's Testcontainers database)
+        -- cannot be shown the round trip: the closure above is asserted on its own, and every real
+        -- write still meets the triggers
+        return;
+    end if;
 
+    select last_value, is_called into seq, called from public.antonym_id_sequence;
     insert into public.antonym (id, antonym_id, sense_id)
     values (nextval('public.antonym_id_sequence'), s_a, s_b);
     select count(*) into bad from public.antonym
@@ -112,4 +118,10 @@ begin
     select count(*) into bad from public.antonym
      where (sense_id = s_b and antonym_id = s_a) or (sense_id = s_a and antonym_id = s_b);
     if bad <> 0 then raise exception 'V1_0_44: the delete trigger left % rows behind a removed pair', bad; end if;
+
+    -- the round trip spent two ids of the sequence (one for its row, one for the mirror the
+    -- trigger wrote). it was a measurement, not data: a schema built for the first time (CI, a
+    -- spec's Testcontainers database) reaches its first real write with this sequence at the value
+    -- this file found it at, and the measurement must not spend that id
+    perform setval('public.antonym_id_sequence', seq, called);
 end $$;

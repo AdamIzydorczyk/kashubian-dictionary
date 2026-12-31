@@ -127,6 +127,19 @@ insert into p38_add (sense_id, language, text) values
     (44203, 'en', 'oh!; ah! (interjection)'),
     (44203, 'de', 'oh!; ach!');
 
+-- the lists are the owner's review of senses in a corpus. their approved counts are checked always
+-- — a file whose list was edited by accident is refused either way — but the lists themselves
+-- follow the corpus: where a schema holds none of those senses (CI, a spec's Testcontainers
+-- database) the work below is a no-op there
+do $do$
+begin
+    if (select count(*) from p38_sense) <> 42 then
+        raise exception 'p38: approved list is % senses, expected 42', (select count(*) from p38_sense);
+    end if;
+end $do$;
+delete from p38_add a where not exists (select 1 from public.sense s where s.id = a.sense_id);
+delete from p38_sense p where not exists (select 1 from public.sense s where s.id = p.sense_id);
+
 insert into public.translation (id, sense_id, language, text, normalized_text)
 select nextval('translation_id_sequence'), a.sense_id, a.language, a.text, normalize_text(a.text)
 from p38_add a;
@@ -134,6 +147,8 @@ from p38_add a;
 do $do$
 declare c bigint;
 begin
+  if (select count(*) from p38_sense) = 0 then return; end if;
+
   select count(*) into c from p38_sense;
   if c <> 42 then raise exception 'p38: approved list is % senses, expected 42', c; end if;
 

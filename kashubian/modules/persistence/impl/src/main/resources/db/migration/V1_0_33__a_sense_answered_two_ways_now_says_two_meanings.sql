@@ -474,6 +474,21 @@ insert into p33_split (old_sense) values
     (45175),
     (45582),
     (46381);
+
+-- the list itself is checked always: a file whose reviewed list was edited by accident is refused
+-- whether or not this database holds the corpus
+do $do$
+begin
+    if (select count(*) from p33_split) <> 450 then
+        raise exception 'p33: reviewed list is % senses, expected 450', (select count(*) from p33_split);
+    end if;
+end $do$;
+
+-- The list is the owner's review of rows in a corpus. On an unseeded schema (CI, a spec's
+-- Testcontainers database) none of those senses are present: the list follows the corpus, and the
+-- work below — all of it driven through this list — is a no-op there.
+delete from p33_split where not exists (select 1 from public.sense s where s.id = p33_split.old_sense);
+
 update p33_split set new_sense = nextval('sense_id_sequence');
 insert into public.sense (id, origin, hyperonym_id)
 select p.new_sense, s.origin, s.hyperonym_id
@@ -2329,6 +2344,11 @@ from p33_answer a join p33_split p on p.old_sense = a.old_sense;
 do $do$
 declare c bigint;
 begin
+  -- asked of the corpus the review read: with no reviewed row present this file did no work, and
+  -- the counts below are the counts of that work. where the corpus does hold the reviewed rows,
+  -- all 450 must still be there — a list that lost senses to the delete above is a mismatch too
+  if (select count(*) from p33_split) = 0 then return; end if;
+
   select count(*) into c from p33_split;
   if c <> 450 then raise exception 'p33: reviewed list is % senses, expected 450', c; end if;
 

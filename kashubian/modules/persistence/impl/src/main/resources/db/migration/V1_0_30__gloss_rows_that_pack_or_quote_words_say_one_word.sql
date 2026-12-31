@@ -141,6 +141,13 @@ declare
     n_prose      bigint;
     n_parts_new  bigint;
 begin
+    -- a source-repair file over the gloss rows the tool read: where a schema holds no translation
+    -- rows at all (CI, a spec's Testcontainers database) there is nothing to repair and the shapes
+    -- below are the shapes of the repair. they are asked of every corpus that has rows to read
+    if (select count(*) from public.translation) = 0 then
+        return;
+    end if;
+
     select count(*) into n_br        from br;
     select count(*) into n_quote     from todo where klass = 'quote';
     select count(*) into n_semi      from todo where klass = 'semi';

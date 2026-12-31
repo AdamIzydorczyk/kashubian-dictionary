@@ -162,11 +162,14 @@ create constraint trigger validate_sense_definition_through_localized_text
 -- deferred check is called out by name — it must answer. the exception rolls the block's own
 -- insert back, so the test leaves nothing behind
 do $$
-declare s bigint;
+declare s bigint := -1;
 begin
-    insert into public.sense (id) values (nextval('sense_id_sequence')) returning id into s;
+    -- ids below zero, not the sequences: these rows are a measurement, not data, and a schema
+    -- built for the first time (CI, a spec's Testcontainers database) must reach its first real
+    -- insert with its sequences at their start. no real row is ever below zero
+    insert into public.sense (id) values (s) returning id into s;
     insert into public.localized_text (id, owner_table, owner_id, field, language, content)
-    values (nextval('localized_text_id_sequence'), 'sense', s, 'definition', 'pl', 'V1_0_47 test definicja');
+    values (-2, 'sense', s, 'definition', 'pl', 'V1_0_47 test definicja');
     delete from public.localized_text where owner_table = 'sense' and owner_id = s and field = 'definition';
     execute 'set constraints validate_sense_definition_through_localized_text immediate';
     raise exception 'V1_0_47: the definition guard stayed silent when the last definition was removed';

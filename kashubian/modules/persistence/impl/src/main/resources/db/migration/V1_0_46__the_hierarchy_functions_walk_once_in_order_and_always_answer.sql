@@ -281,10 +281,12 @@ end $$;
 
 -- the cycle guard, on a cycle that really exists: two entries made bases of each other
 do $$
-declare a bigint; b bigint;
+declare a bigint := -1; b bigint := -2;
 begin
-    a := nextval('kashubian_entry_id_sequence');
-    b := nextval('kashubian_entry_id_sequence');
+    -- ids below zero, not the sequence: a schema built for the first time (CI, a spec's
+    -- Testcontainers database) reaches this file with its sequences at their start, and these two
+    -- rows are a measurement, not data — they must not spend the ids a fresh database hands to the
+    -- first real insert. no real row is ever below zero, so nothing is collided with
     insert into public.kashubian_entry (id, priority, part_of_speech, part_of_speech_sub_type,
                                        word, normalized_word, created_at, created_by)
     values (a, false, 'NOUN', 'sg tantum', 'v46-a', 'v46a', now(), 'V1_0_46 loudness'),

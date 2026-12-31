@@ -183,6 +183,21 @@ insert into p36_split (old_sense) values
     (43036),
     (43037),
     (43124);
+
+-- the reviewed list itself is checked always: a file whose list was edited by accident is refused
+-- whether or not this database holds the corpus
+do $do$
+begin
+    if (select count(*) from p36_split) <> 158 then
+        raise exception 'p36: reviewed list is % senses, expected 158', (select count(*) from p36_split);
+    end if;
+end $do$;
+
+-- the list is the owner's review of rows in a corpus: where a schema holds none of those senses
+-- (CI, a spec's Testcontainers database) the list follows the corpus, and the work below — all of
+-- it driven through this list — is a no-op there
+delete from p36_split where not exists (select 1 from public.sense s where s.id = p36_split.old_sense);
+
 update p36_split set new_sense = nextval('sense_id_sequence');
 insert into public.sense (id, origin, hyperonym_id)
 select p.new_sense, s.origin, s.hyperonym_id
@@ -997,6 +1012,10 @@ from p36_answer a join p36_split p on p.old_sense = a.old_sense;
 do $do$
 declare c bigint;
 begin
+  -- the counts below are the counts of the work this file does to that corpus; where the list
+  -- found no row here, it did no work and they are not askable
+  if (select count(*) from p36_split) = 0 then return; end if;
+
   select count(*) into c from p36_split;
   if c <> 158 then raise exception 'p36: reviewed list is % senses, expected 158', c; end if;
 

@@ -46,11 +46,19 @@ insert into v39_merge (merged, keeper) values
     (46755,   6241),
     (43037,  43036);
 
+-- the review read a corpus. whether it is this database is answered by the merged senses being
+-- here: the counts below are the counts of work done to that corpus, and every statement of
+-- this file follows the list above, so an unseeded schema (CI, a spec's Testcontainers
+-- database) met a file that did nothing
+create temp table p39_here as
+select count(*) as listed_here from v39_merge m join public.sense s on s.id = m.merged;
+
 do $do$
 declare c bigint;
 begin
   select count(*) into c from v39_merge;
   if c <> 21 then raise exception 'p39: % approved pairs, expected 21', c; end if;
+  if (select listed_here from p39_here) = 0 then return; end if;
 
   -- each merged and its keeper must still exist
   select count(*) into c from v39_merge m
@@ -187,6 +195,9 @@ delete from sense s using v39_merge m where s.id = m.merged;
 do $do$
 declare c bigint;
 begin
+  -- the counts of the work this file did to the reviewed corpus; where the list found no
+  -- row here there was no work, and they are not askable
+  if (select listed_here from p39_here) = 0 then return; end if;
   -- exactly the twenty-one merged, and no more senses lost
   select count(*) into c from sense;
   if c <> (select n from p39_before_senses) - 21 then

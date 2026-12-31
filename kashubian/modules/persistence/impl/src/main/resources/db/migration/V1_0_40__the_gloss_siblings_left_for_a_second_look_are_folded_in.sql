@@ -61,6 +61,11 @@ select t.id, t.sense_id, t.language, t.text, t.normalized_text
 do $do$
 declare c bigint;
 begin
+  -- the matched rows are the owner's review of gloss rows read out of the corpus; a schema that
+  -- holds none of them (CI, a spec's Testcontainers database) matched nothing, and the counts
+  -- below are the counts of that review
+  if (select count(*) from v40_tgt) = 0 and (select count(*) from v40_sib) = 0 then return; end if;
+
   select count(*) into c from v40_tgt;
   if c <> 10 then raise exception 'v40: % parenthetical rows matched, expected 10', c; end if;
   select count(*) into c from v40_sib;
@@ -111,6 +116,10 @@ delete from translation t using v40_sib s where t.id = s.id;
 do $do$
 declare c bigint;
 begin
+  -- the same note as above: the arithmetic below is the arithmetic of the twelve rows this file
+  -- folded away, and it is only askable where the review matched rows to fold
+  if (select count(*) from v40_sib) = 0 then return; end if;
+
   select count(*) into c from translation where language='pl';
   if c <> (select rows_pl from v40_state) - 12 then
     raise exception 'v40: pl rows are %, expected % minus 12', c, (select rows_pl from v40_state);

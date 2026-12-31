@@ -43,11 +43,20 @@ insert into v34_merge (merged, keeper) values
     (46725,  25329),
     (24858,  24857);
 
+-- whether this database is the corpus the review read: the merged senses it lists are here. the
+-- loudness blocks ask their claims of that corpus only — an unseeded schema (CI, a spec's
+-- Testcontainers database) is not it, and every statement of this file follows this list, so it
+-- did no work there
+create temp table p34_here as
+select count(*) as listed_here from v34_merge m join public.sense s on s.id = m.merged;
+
 do $do$
 declare c bigint;
 begin
   select count(*) into c from v34_merge;
   if c <> 16 then raise exception 'p34: % approved pairs, expected 16', c; end if;
+
+  if (select listed_here from p34_here) = 0 then return; end if;
 
   -- each merged and its keeper must still exist
   select count(*) into c from v34_merge m
@@ -181,6 +190,9 @@ delete from sense s using v34_merge m where s.id = m.merged;
 do $do$
 declare c bigint;
 begin
+  -- the same note as above: the counts below are the counts of work done to the reviewed corpus
+  if (select listed_here from p34_here) = 0 then return; end if;
+
   -- exactly the sixteen merged, and no more senses lost
   select count(*) into c from sense;
   if c <> (select n from p34_before_senses) - 16 then

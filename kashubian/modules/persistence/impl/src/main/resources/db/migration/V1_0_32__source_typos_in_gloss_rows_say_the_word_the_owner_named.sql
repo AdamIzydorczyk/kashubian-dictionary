@@ -235,6 +235,11 @@ update public.translation t
 do $do$
 declare c bigint;
 begin
+  -- a source-repair file over rows the tool read from the corpus: with no gloss rows there is
+  -- nothing to correct and the counts below describe the correction. over a corpus that holds
+  -- them, every row the tool matched must still be here
+  if (select count(*) from p32_target) = 0 then return; end if;
+
   select count(*) into c from p32_target;
   if c <> 163 then raise exception 'p32: % target rows, expected 163', c; end if;
   select count(*) into c from public.translation where language = 'pl';

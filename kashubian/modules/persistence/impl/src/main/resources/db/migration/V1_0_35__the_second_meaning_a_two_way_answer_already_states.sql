@@ -29,6 +29,21 @@ insert into p35_split (old_sense) values
     (13090),
     (15132),
     (30246);
+
+-- the approved list itself is checked always: a file whose list was edited by accident is refused
+-- whether or not this database holds the corpus
+do $do$
+begin
+    if (select count(*) from p35_split) <> 11 then
+        raise exception 'p35: approved list is % senses, expected 11', (select count(*) from p35_split);
+    end if;
+end $do$;
+
+-- the list is the owner's review of rows in a corpus: where a schema holds none of those senses
+-- (CI, a spec's Testcontainers database) the list follows the corpus, and the work below — all of
+-- it driven through this list — is a no-op there
+delete from p35_split where not exists (select 1 from public.sense s where s.id = p35_split.old_sense);
+
 update p35_split set new_sense = nextval('sense_id_sequence');
 insert into public.sense (id, origin, hyperonym_id)
 select p.new_sense, s.origin, s.hyperonym_id
@@ -148,6 +163,10 @@ from p35_shared s join p35_split p on p.old_sense = s.old_sense;
 do $do$
 declare c bigint;
 begin
+  -- the counts below are the counts of the work this file does to that corpus; where the list
+  -- found no row here, it did no work and they are not askable
+  if (select count(*) from p35_split) = 0 then return; end if;
+
   select count(*) into c from p35_split;
   if c <> 11 then raise exception 'p35: approved list is % senses, expected 11', c; end if;
 

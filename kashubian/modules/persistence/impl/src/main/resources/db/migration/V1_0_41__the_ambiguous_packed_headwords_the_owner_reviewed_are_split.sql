@@ -181,11 +181,19 @@ insert into v41_id (entry_id) values
     (36178),
     (36183);
 
+-- whether this database is the corpus the owner reviewed: the approved entries are here. the
+-- counts below are the counts of work done to that corpus, and every statement of this file
+-- follows this list, so an unseeded schema (CI, a spec's Testcontainers database) met a file
+-- that did nothing
+create temp table v41_here as
+select count(*) as listed_here from v41_id i join public.kashubian_entry e on e.id = i.entry_id;
+
 do $do$
 declare c bigint;
 begin
   select count(*) into c from v41_id;
   if c <> 155 then raise exception 'v41: % approved ids, expected 155', c; end if;
+  if (select listed_here from v41_here) = 0 then return; end if;
   select count(*) into c from v41_id i join kashubian_entry e on e.id = i.entry_id;
   if c <> 155 then raise exception 'v41: % approved entries no longer exist', 155 - c; end if;
   select count(*) into c from v41_id i join kashubian_entry e on e.id = i.entry_id
@@ -287,6 +295,8 @@ from (select distinct on (part) entry_id, part
 do $do$
 declare c bigint;
 begin
+  if (select listed_here from v41_here) = 0 then return; end if;
+
   select count(distinct entry_id) into c from actionable;
   if c <> 142 then raise exception 'v41: % cells would be processed, expected 142', c; end if;
   select count(*) into c from final where klass = 'variant';
@@ -382,6 +392,9 @@ do $do$
 declare b v41_before%rowtype; c bigint; skipped text;
 begin
   select * into b from v41_before;
+
+  -- the same note: these are the counts of the split's work on the reviewed corpus
+  if (select listed_here from v41_here) = 0 then return; end if;
 
   if (select count(*) from public.sense) <> 44139 then
     raise exception 'v41: the sense count moved to %: a split states facts, it does not create meanings',
