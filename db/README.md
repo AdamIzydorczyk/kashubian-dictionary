@@ -13,13 +13,13 @@ Three kinds of file live here, and none of them is application data: they are re
 
 `kashubian_dictionary_database_audit.md` (root) audited the schema and the corpus at 1.0.42. Its
 structural findings became migrations V1_0_43 … V1_0_47; what is *data* stayed here as proposals —
-none of it is applied, each class waits for the owner's per-class ruling (D9/D10). All four files
-were generated from a scratch restore of the 1.0.42 dump with V1_0_43 … V1_0_47 applied, so their
-ids and texts are the state the migrated schema answers, not the audit's quoted event payloads.
+each class waits for the owner's per-class ruling (D9/D10). All four files were generated from a
+scratch restore of the 1.0.42 dump with V1_0_43 … V1_0_47 applied, so their ids and texts are the
+state the migrated schema answers, not the audit's quoted event payloads.
 
 | file | rows | what it lists |
 |---|---|---|
-| `audit/audit-targeted-claims.csv` | 8 | every individually-named claim of the audit's §5.1, re-verified against the corpus as it is now: each row carries the audit claim, the current value, and a verdict (`CONFIRMED` / `STALE` / `OPEN` / `MISADDRESSED` — the audit pointed at entry 19587=harbata and 17463=pôlcowanié where it meant other entries) |
+| `audit/audit-targeted-claims.csv` | 8 | **ruled and applied 2026-12-31 by `V1_0_48__the_owner_ruled_on_the_eight_named_claims_of_the_audit.sql`** — every individually-named claim of the audit's §5.1, re-verified against the corpus, with the owner's ruling for each recorded in the verdict column (`RULED` / `CLOSED` / `KEEP` / `FALSE POSITIVE`). Two claims turned out to be the audit's own errors seen again (the Ateńczik pair is a real modern/ancient distinction; aplikacjô's fingering is attested by the corpus's own example) — kept, with the sheet saying so |
 | `audit/case-forms-stored-as-lemmas.csv` | 106 rows (96 entries) | §6.3 with its filter corrected (`part_of_speech` stores `NOUN`, not `noun`): en glosses that name an oblique case, or nouns headworded with the Polish instrumental `ą`. Expect some legitimate rows (a preposition glossed "with dative" is about the case, not stored in one) — the owner ticks |
 | `audit/umbrella-bleed-groups.csv` | 6 272 groups (2 696 entries) | §6.5: one row per (entry, language, gloss) that more than one sense of the entry carries verbatim — the cross-sense bleed; valid isomorphic polysemy and the bleed look identical here, which is why it is a sheet, not a migration |
 | `audit/duplicate-definition-senses.csv` | 834 groups | §6.6: senses of one entry whose definitions are identical after `normalize_text()` — the sense-duplicate pile the audit counted; feeds the V1_0_28/V1_0_39 merge machinery, not automatic merges |
