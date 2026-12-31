@@ -13,18 +13,19 @@ Three kinds of file live here, and none of them is application data: they are re
 
 `kashubian_dictionary_database_audit.md` (root) audited the schema and the corpus at 1.0.42. Its
 structural findings became migrations V1_0_43 … V1_0_47; what is *data* stayed here as proposals —
-each class waits for the owner's per-class ruling (D9/D10). **Two classes are closed** (the targeted
-claims by V1_0_48, the case-forms class by V1_0_49); their sheets now carry the rulings, and both
-times the measured answer differed from what the audit asserted. All four files were generated from a
-scratch restore of the 1.0.42 dump with V1_0_43 … V1_0_47 applied, so their ids and texts are the
-state the migrated schema answers, not the audit's quoted event payloads.
+each class waits for the owner's per-class ruling (D9/D10). **Three classes are closed** (the targeted
+claims by V1_0_48, the case-forms class by V1_0_49, the duplicate-definition class by V1_0_50); their
+sheets now carry the measurements and the rulings, and every time the measured answer differed from
+what the audit asserted — twice the class did not exist, once it was three classes in one sheet. All
+four files were generated from a scratch restore of the 1.0.42 dump with V1_0_43 … V1_0_47 applied, so
+their ids and texts are the state the migrated schema answers, not the audit's quoted event payloads.
 
 | file | rows | what it lists |
 |---|---|---|
 | `audit/audit-targeted-claims.csv` | 8 | **ruled and applied 2026-12-31 by `V1_0_48__the_owner_ruled_on_the_eight_named_claims_of_the_audit.sql`** — every individually-named claim of the audit's §5.1, re-verified against the corpus, with the owner's ruling for each recorded in the verdict column (`RULED` / `CLOSED` / `KEEP` / `FALSE POSITIVE`). Two claims turned out to be the audit's own errors seen again (the Ateńczik pair is a real modern/ancient distinction; aplikacjô's fingering is attested by the corpus's own example) — kept, with the sheet saying so |
 | `audit/case-forms-stored-as-lemmas.csv` | 106 rows (101 entries) | **ruled and closed 2026-12-31 — the class claim did not survive measuring it, and every entry it names was kept.** Two new columns carry the result: `measured_verdict` says per row what the entry actually is (30 possessive adjectives — a real class with its own POS, 13 frozen instrumental adverbs, 6 the names of the grammatical cases themselves, 6 pronoun forms, 6 phrases, 33 separate lexemes; 19 of the headwords are *already* registered in `word_form` under their lemma, which is why the form search works), and `owner_ruling` records the owner's decision. The two sub-claims died on corpus evidence: the 47 `(genitive … of X)` notes name the **Polish pivot** word, not the Kashubian headword, and the "Polish instrumental `ą`" claim is the corpus's own convention (4023 feminine instrumental forms in `-ą`, 42 in `-ã`). What measuring found instead — six senses answering a homophonous word while defining another — was ruled sense by sense and applied by `V1_0_49__six_case_form_senses_answer_their_own_definition.sql` |
 | `audit/umbrella-bleed-groups.csv` | 6 272 groups (2 696 entries) | §6.5: one row per (entry, language, gloss) that more than one sense of the entry carries verbatim — the cross-sense bleed; valid isomorphic polysemy and the bleed look identical here, which is why it is a sheet, not a migration |
-| `audit/duplicate-definition-senses.csv` | 834 groups | §6.6: senses of one entry whose definitions are identical after `normalize_text()` — the sense-duplicate pile the audit counted; feeds the V1_0_28/V1_0_39 merge machinery, not automatic merges |
+| `audit/duplicate-definition-senses.csv` | 834 groups | **ruled and applied 2026-12-31 by `V1_0_50__a_sense_answered_in_the_same_words_twice_is_one_sense.sql` for the 45 pairs that were one sense; the rest of the class is closed as not-a-defect.** Measured on the live corpus the class is 832 groups (2 were already dissolved by the earlier rulings) and it is three different things, recorded per row in `measured_verdict` + `measured_identity` (how many languages answer identically) + `owner_ruling`: **628 `split-product`** — the duplicated definition is the split the owner approved (V1_0_33/35/36 copy a definition, they do not duplicate a sense); **159 `distinct-senses`** — one definition prose, answers disjoint in every language, i.e. the source's own polysemy (`co` = *which* and = *who*), kept apart and re-worded as a separate drafted effort; **45 `near-pair`** — answers byte-identical in ≥1 language while only one language words the same synonym differently (`knieć błotna` / `kaczeniec błotny`): one sense stated twice, merged by V1_0_50 into 37 pairs. The evidence that decides is the answer rows, never the definition prose — 0 groups are identical in all four languages (that class closed with V1_0_34) |
 
 ## The full restore point
 
