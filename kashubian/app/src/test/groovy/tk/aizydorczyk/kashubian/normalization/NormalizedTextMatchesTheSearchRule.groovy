@@ -22,20 +22,23 @@ import static tk.aizydorczyk.kashubian.shared.ExtensionsKt.normalize
  *
  * {@code V1_0_10__Backfill_word_forms} refused a second copy on the grounds that a second rule is a
  * second thing to keep in sync. P3 takes that risk deliberately and closes it by measurement: the SQL
- * copy is the same rule step by step (NFKD; the fifteen characters commons-lang3 folds that no
- * normalizer reaches; the marks NFKD separates; no whitespace; letters only; lower case; {@code ß} to
- * {@code ss}), and this spec is the proof.
+ * copy is the same rule step by step (lower case; the modifier apostrophe folded with the rest; the
+ * ten codepoints the shared fold-map names; NFKD; the marks NFKD separates from a Latin letter only;
+ * NFC; no whitespace; letters only; {@code ß} to {@code ss}), and this spec is the proof.
  *
  * What is proved is the scope the rule is written for: the alphabets this dictionary holds words in —
  * Kashubian, Polish, English, German, Ukrainian — and the words, fixture strings and oddities this
- * corpus and these specs actually write. Two properties of that scope are pinned, because without
+ * corpus and these specs actually write. Three properties of that scope are pinned, because without
  * them the rule would be no use to a reader:
  *
  * <ul>
  *   <li>a key is stable under its own rule, so the folded form a reader types reaches the entry filed
  *       under the spelling with diacritics;</li>
  *   <li>a Latin letter of those alphabets folds to plain ASCII, so an ordinary keyboard reaches every
- *       word of them; Cyrillic is read without its case and stays Cyrillic.</li>
+ *       word of them; Cyrillic is read without its case and stays Cyrillic in full — an accent is
+ *       only removed from a Latin letter, so `й` and `ї` stay letters of their own;</li>
+ *   <li>every apostrophe folds away whichever codepoint wrote it, so one Ukrainian word has one key
+ *       no matter which apostrophe the text or the keyboard carried.</li>
  * </ul>
  *
  * Nothing outside that scope is claimed. Over the rest of Unicode the two rules differ on 1 414
@@ -74,16 +77,21 @@ class NormalizedTextMatchesTheSearchRule extends Specification {
             'żółw', 'gęś', 'mały', 'węgorz',
             'Straße', 'STRASSE', 'straße', 'Müller', 'gross',
             'Крим', 'КРИМ', 'крим',
+            'йолка', 'Йолка', 'Алоїз', 'Алоїсій', 'Їжа', 'Ґедз',
+            'мʼясо', 'м’ясо', 'м\'ясо', 'мясо',
             'Lizbonaƒ', 'ǅ', 'ĸ', 'ı', 'ﬁ', 'ǆ',
             'test_pl', 'translation_pl_test_1',
             'dom, drëdżi',
             '123', '?', '   ',
     ]
 
+    /** The Ukrainian alphabet in both cases, as the corpus writes it and as its letters are read. */
+    private static final String UK_LETTERS =
+            'абвгдеежзіїийклмнопрстуфхцчшщьюяґ' +
+                    'АБВГДЕЕЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯҐ'
+
     private static final List<String> EVERY_LETTER =
-            ALPHABETS.values().collectMany { it.toList() } +
-                    ('абвгдеежзіїийклмнопрстуфхцчшщьюяґ' +
-                            'АБВГДЕЕЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯҐ').toList()
+            ALPHABETS.values().collectMany { it.toList() } + UK_LETTERS.toList()
 
     private static final List<String> EVERY_INPUT = EVERY_LETTER + CASES
 
@@ -133,6 +141,25 @@ class NormalizedTextMatchesTheSearchRule extends Specification {
         and: "it is not transliterated: the Latin spelling is another key, and says so"
         normalize('Krym') != normalize('Крим')
         writtenInSql('Krym') == normalize('Krym')
+
+        and: "every letter of it keeps its own identity: case is the only fold, and an accent" +
+             " leaves only a Latin letter, so й and ї never fall into и or і"
+        UK_LETTERS.toList().every { letter ->
+            def key = normalize(letter)
+            assert key == letter.toLowerCase() && writtenInSql(letter) == key:
+                    "Ukrainian '$letter' folded to '$key', which is another letter"
+        }
+        normalize('йолка') == 'йолка' && writtenInSql('йолка') == 'йолка'
+        normalize('Алоїз') == 'алоїз' && writtenInSql('Алоїз') == 'алоїз'
+    }
+
+    def "one word keeps one key whichever apostrophe its text or its keyboard wrote"() {
+        expect:
+        ['мʼясо', 'м’ясо', 'м\'ясо', 'мясо'].every { word ->
+            def key = normalize(word)
+            assert key == 'мясо' && writtenInSql(word) == 'мясо':
+                    "'$word' does not reach the key of 'мясо'"
+        }
     }
 
     def "the sharp s is read as the two letters a reader types"() {

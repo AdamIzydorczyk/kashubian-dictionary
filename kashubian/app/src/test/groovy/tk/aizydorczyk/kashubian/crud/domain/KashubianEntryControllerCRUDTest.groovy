@@ -186,7 +186,7 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         findResult.andExpect(jsonPath("${firstSense}.hyperonyms[0].word").value("test"))
         findResult.andExpect(jsonPath("${firstSense}.hyperonyms[0].entry_id").value(1))
         findResult.andExpect(jsonPath("${firstSense}.hyperonyms[0].definition.pl").value("meaning_test_1"))
-        findResult.andExpect(jsonPath("${firstSense}.hyperonyms[0].meaning_id").value(1))
+        findResult.andExpect(jsonPath("${firstSense}.hyperonyms[0].sense_id").value(1))
         // the rows the request's translations became, following this entry's own senses; the first
         // id is 9 because the seeded entry's eight rows came first — `clear.sql` rewinds every
         // sequence and this test's seed consumes eight ids before the create gets its own
@@ -229,7 +229,7 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         findResult.andExpect(jsonPath("${secondSense}.hyperonyms[0].word").value("test"))
         findResult.andExpect(jsonPath("${secondSense}.hyperonyms[0].entry_id").value(1))
         findResult.andExpect(jsonPath("${secondSense}.hyperonyms[0].definition.pl").value("meaning_test_2"))
-        findResult.andExpect(jsonPath("${secondSense}.hyperonyms[0].meaning_id").value(2))
+        findResult.andExpect(jsonPath("${secondSense}.hyperonyms[0].sense_id").value(2))
         translationRowsAreAnsweredInOrder(findResult, secondSense, 13)
         findResult.andExpect(jsonPath("${secondSense}.proverbs[0].id").value(4))
         findResult.andExpect(jsonPath("${secondSense}.proverbs[0].note.polish").value("proverb_note_2"))

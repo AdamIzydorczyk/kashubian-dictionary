@@ -1,5 +1,6 @@
 package tk.aizydorczyk.kashubian.persistence.out.entry.view
 
+import com.fasterxml.jackson.annotation.JsonAlias
 import com.fasterxml.jackson.annotation.JsonProperty
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
 
@@ -8,13 +9,13 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
  * reached it through and the word of that entry — what the cycle guards need to say which entry a
  * sense belongs to.
  *
- * The json key is `meaning_id`, the attribute name `meaning_hierarchy_element` has had since
- * V1_0_1, while the value has been a *sense* id since `V1_0_18__sense.sql` moved the walk to the
- * `sense` table. The property says what it holds; the SQL type's attribute name is left alone,
- * because a name nothing outside these two functions and their guards reads is not worth a
- * migration — and if P5 ever shows a hierarchy walk to a client, it will name the field there.
+ * The json key was `meaning_id`, the attribute name `meaning_hierarchy_element` having carried it
+ * since V1_0_1 while the value was a *sense* id from `V1_0_18__sense.sql` on. `V1_0_46__…`
+ * renamed the SQL element to `sense_hierarchy_element` and emits `sense_id`; `meaning_id` is still
+ * emitted beside it, equal in value, so a reader that has not moved keeps reading — the alias is
+ * the half that has not moved.
  */
-data class SenseHierarchyElement(@JsonProperty("meaning_id") val senseId: Long,
+data class SenseHierarchyElement(@JsonProperty("sense_id") @JsonAlias("meaning_id") val senseId: Long,
     // as the functions return it: the sense's definition in every language it has one, not one
     // language chosen in the database
     val definition: LocalizedText,
