@@ -13,14 +13,16 @@ Three kinds of file live here, and none of them is application data: they are re
 
 `kashubian_dictionary_database_audit.md` (root) audited the schema and the corpus at 1.0.42. Its
 structural findings became migrations V1_0_43 … V1_0_47; what is *data* stayed here as proposals —
-each class waits for the owner's per-class ruling (D9/D10). All four files were generated from a
+each class waits for the owner's per-class ruling (D9/D10). **Two classes are closed** (the targeted
+claims by V1_0_48, the case-forms class by V1_0_49); their sheets now carry the rulings, and both
+times the measured answer differed from what the audit asserted. All four files were generated from a
 scratch restore of the 1.0.42 dump with V1_0_43 … V1_0_47 applied, so their ids and texts are the
 state the migrated schema answers, not the audit's quoted event payloads.
 
 | file | rows | what it lists |
 |---|---|---|
 | `audit/audit-targeted-claims.csv` | 8 | **ruled and applied 2026-12-31 by `V1_0_48__the_owner_ruled_on_the_eight_named_claims_of_the_audit.sql`** — every individually-named claim of the audit's §5.1, re-verified against the corpus, with the owner's ruling for each recorded in the verdict column (`RULED` / `CLOSED` / `KEEP` / `FALSE POSITIVE`). Two claims turned out to be the audit's own errors seen again (the Ateńczik pair is a real modern/ancient distinction; aplikacjô's fingering is attested by the corpus's own example) — kept, with the sheet saying so |
-| `audit/case-forms-stored-as-lemmas.csv` | 106 rows (96 entries) | §6.3 with its filter corrected (`part_of_speech` stores `NOUN`, not `noun`): en glosses that name an oblique case, or nouns headworded with the Polish instrumental `ą`. Expect some legitimate rows (a preposition glossed "with dative" is about the case, not stored in one) — the owner ticks |
+| `audit/case-forms-stored-as-lemmas.csv` | 106 rows (101 entries) | **ruled and closed 2026-12-31 — the class claim did not survive measuring it, and every entry it names was kept.** Two new columns carry the result: `measured_verdict` says per row what the entry actually is (30 possessive adjectives — a real class with its own POS, 13 frozen instrumental adverbs, 6 the names of the grammatical cases themselves, 6 pronoun forms, 6 phrases, 33 separate lexemes; 19 of the headwords are *already* registered in `word_form` under their lemma, which is why the form search works), and `owner_ruling` records the owner's decision. The two sub-claims died on corpus evidence: the 47 `(genitive … of X)` notes name the **Polish pivot** word, not the Kashubian headword, and the "Polish instrumental `ą`" claim is the corpus's own convention (4023 feminine instrumental forms in `-ą`, 42 in `-ã`). What measuring found instead — six senses answering a homophonous word while defining another — was ruled sense by sense and applied by `V1_0_49__six_case_form_senses_answer_their_own_definition.sql` |
 | `audit/umbrella-bleed-groups.csv` | 6 272 groups (2 696 entries) | §6.5: one row per (entry, language, gloss) that more than one sense of the entry carries verbatim — the cross-sense bleed; valid isomorphic polysemy and the bleed look identical here, which is why it is a sheet, not a migration |
 | `audit/duplicate-definition-senses.csv` | 834 groups | §6.6: senses of one entry whose definitions are identical after `normalize_text()` — the sense-duplicate pile the audit counted; feeds the V1_0_28/V1_0_39 merge machinery, not automatic merges |
 
