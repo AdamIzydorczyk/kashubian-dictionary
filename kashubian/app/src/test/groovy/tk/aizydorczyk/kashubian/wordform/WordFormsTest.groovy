@@ -330,8 +330,8 @@ class WordFormsTest extends BaseTest {
                 "infinitive"                                         : "robic",
                 "aspectEquivalent"                                   : "pic",
         ].each { slot, form ->
-            jdbc.update("insert into word_form (kashubian_entry_id, slot, form, normalized_form) values (1, ?, ?, ?)",
-                    slot, form, form.toLowerCase())
+            jdbc.update("insert into word_form (kashubian_entry_id, slot, form, normalized_form) " +
+                    "values (1, ?, ?, public.normalize_text(?))", slot, form, form)
         }
 
         when: "the forms are read the way the read model answers them"

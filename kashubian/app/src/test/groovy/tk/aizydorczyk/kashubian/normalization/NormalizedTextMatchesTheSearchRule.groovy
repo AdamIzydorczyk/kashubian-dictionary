@@ -144,22 +144,21 @@ class NormalizedTextMatchesTheSearchRule extends Specification {
 
         and: "every letter of it keeps its own identity: case is the only fold, and an accent" +
              " leaves only a Latin letter, so й and ї never fall into и or і"
-        UK_LETTERS.toList().every { letter ->
+        def misreadLetters = UK_LETTERS.toList().findAll { letter ->
             def key = normalize(letter)
-            assert key == letter.toLowerCase() && writtenInSql(letter) == key:
-                    "Ukrainian '$letter' folded to '$key', which is another letter"
+            key != letter.toLowerCase() || writtenInSql(letter) != key
         }
+        misreadLetters.empty
         normalize('йолка') == 'йолка' && writtenInSql('йолка') == 'йолка'
         normalize('Алоїз') == 'алоїз' && writtenInSql('Алоїз') == 'алоїз'
     }
 
     def "one word keeps one key whichever apostrophe its text or its keyboard wrote"() {
-        expect:
-        ['мʼясо', 'м’ясо', 'м\'ясо', 'мясо'].every { word ->
-            def key = normalize(word)
-            assert key == 'мясо' && writtenInSql(word) == 'мясо':
-                    "'$word' does not reach the key of 'мясо'"
+        expect: "no apostrophe reaches the key, whichever one was typed"
+        def misreadWords = ['мʼясо', 'м’ясо', 'м\'ясо', 'мясо'].findAll { word ->
+            normalize(word) != 'мясо' || writtenInSql(word) != 'мясо'
         }
+        misreadWords.empty
     }
 
     def "the sharp s is read as the two letters a reader types"() {
