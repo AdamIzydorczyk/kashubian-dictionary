@@ -1,0 +1,5 @@
+# Corpus snapshots and dumps are binary records, not text to diff or re-encode.
+*.xz binary
+*.gz binary
+*.zip binary
+*.dump binary
