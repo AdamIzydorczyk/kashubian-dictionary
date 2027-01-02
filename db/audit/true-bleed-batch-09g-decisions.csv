@@ -1,0 +1,101 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+501,27711,szkelet,32386,36775,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) `Gerippe` covers wreck/remains of a structure (s1) and skeleton (s2).
+502,27711,szkelet,32386,36776,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) Umbrella gloss covers wreck (`Gerippe`) and framework (`Gerüst`).
+503,27803,iluminacjô,32501,32505,de=Illumination; Festbeleuchtung; Buchmalerei ;; en=illumination; festive lighting; manuscript illumination ;; uk=ілюмінація,4/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both festive lighting (s1) and manuscript illumination (s2).
+504,27813,rãkòpis,32521,41263,de=Manuskript; Handschrift ;; en=manuscript,4/4,KEEP-BOTH,(a) Both senses mean manuscript.
+505,27813,rãkòpis,32521,41264,de=Manuskript; Handschrift ;; en=manuscript,4/4,KEEP-BOTH,(a) Both senses mean manuscript prepared for print.
+506,27865,frëch,32588,32589,uk=нахабно; зухвало,4/4,KEEP-BOTH,(a) Both senses mean brazenly/impudently.
+507,27911,jubiler,32656,32657,de=Juwelier ;; en=jeweller ;; uk=ювелір,4/5,KEEP-BOTH,(a) Isomorphic: jewelry dealer and jewelry craftsman.
+508,28165,zwëskòwny,32963,39819,en=lucrative; profitable,4/4,KEEP-BOTH,(a) Near-identical definitions of profitable.
+509,28276,Italiô,33106,36149,uk=Італія,4/4,KEEP-BOTH,(a) Both historical/stylistic and modern country name.
+510,28525,jednoszlabizowi,33392,33420,de=einsilbig ;; en=monosyllabic ;; uk=односкладовий,4/4,KEEP-BOTH,(a) Near-identical definitions of monosyllabic.
+511,28629,jãzëkòznôwca,33523,39445,en=linguist,4/4,KEEP-BOTH,(a) Near-identical definitions of linguist.
+512,28630,jãzëkòznôwczi,33524,39446,en=linguistic,4/4,KEEP-BOTH,(a) Near-identical definitions of linguistic.
+513,28655,Jordan,33549,33550,uk=Йордан,4/4,KEEP-BOTH,(a) Isomorphic: Jordan River and Orthodox Epiphany water-blessing rite (*Йордан*).
+514,28655,Jordan,33550,33557,uk=Йордан,4/4,KEEP-BOTH,(a) Isomorphic: Epiphany rite and male given name.
+515,29059,kapka,34041,34464,uk=крапля; краплина; трішки,4/7,KEEP-BOTH,(a) Umbrella gloss covers both a tiny bit (s1) and a drop of liquid (s2).
+516,29223,karoseriô,34243,45297,en=car body; bodywork; coachwork ;; uk=кузов (автомобіля),4/4,KEEP-BOTH,(a) Both senses define vehicle body/bodywork.
+517,29262,kartoznôwstwò,34285,41272,de=Kartenkunde ;; uk=картознавство,4/4,KEEP-BOTH,(a) Near-identical definitions of map science.
+518,29502,kwaszony,34581,38507,uk=квашений,4/4,KEEP-BOTH,(a) Near-identical definitions of fermented/pickled.
+519,29529,òtrzimac,34614,34615,de=erhalten; bekommen ;; uk=отримати; одержати,6/4,KEEP-BOTH,(a) Both receiving a gift/due and receiving an order fit.
+520,29529,òtrzimac,34614,34616,de=erhalten; bekommen ;; uk=отримати; одержати,6/4,KEEP-BOTH,(a) Both receiving and obtaining from something fit.
+521,29650,kłopòtlëwie,34769,35404,de=peinlich; unangenehm; lästig ;; en=awkwardly; embarrassingly; troublesomely ;; uk=клопітно; незручно,5/4,KEEP-BOTH,(a) Umbrella glosses cover both troublesomely (s1) and embarrassingly (s2).
+522,29709,zastëdlëc,34857,34858,de=erstarren; fest werden; gerinnen,4/4,KEEP-BOTH,(a) `erstarren` covers both solidifying/freezing (s1) and a face/eyes freezing into an expression (s2).
+523,29710,przedërchac,34860,34861,uk=пережити; витримати; вціліти,7/4,KEEP-BOTH,(a) Both surviving a hard time and outlasting someone/something fit.
+524,29797,nieùdżibłosc,34975,35172,de=Unbeugsamkeit; Standhaftigkeit,4/4,KEEP-BOTH,(a) Near-identical definitions of steadfastness/inflexibility.
+525,29801,dulczëc,34981,34982,uk=чатувати; підстерігати,6/4,KEEP-BOTH,(a) Both waiting attentively and lying in wait/ambush fit.
+526,30036,kómbinowac,35325,35326,de=tüfteln; tricksen; kombinieren (umgangssprachlich) ;; en=to scheme; to hustle; to figure out; to improvise (colloquial) ;; uk=комбінувати; мудрувати; хитрувати (розм.),5/5,KEEP-BOTH,(a) Umbrella glosses cover tinkering/manipulating (s1) and figuring out/calculating (s2).
+527,30036,kómbinowac,35325,35327,de=tüfteln; tricksen; kombinieren (umgangssprachlich) ;; en=to scheme; to hustle; to figure out; to improvise (colloquial) ;; uk=комбінувати; мудрувати; хитрувати (розм.),5/5,KEEP-BOTH,(a) Umbrella glosses cover hustling/acquiring financially (s2).
+528,30036,kómbinowac,35325,35328,en=to scheme; to hustle; to figure out; to improvise (colloquial),5/7,KEEP-BOTH,(a) Umbrella gloss covers scheming/shady dealings (s2).
+529,30036,kómbinowac,35326,35327,de=tüfteln; tricksen; kombinieren (umgangssprachlich) ;; en=to scheme; to hustle; to figure out; to improvise (colloquial) ;; uk=комбінувати; мудрувати; хитрувати (розм.),5/5,KEEP-BOTH,(a) Same as #526–#527.
+530,30036,kómbinowac,35326,35328,en=to scheme; to hustle; to figure out; to improvise (colloquial),5/7,KEEP-BOTH,(a) Same as #528.
+531,30036,kómbinowac,35327,35328,en=to scheme; to hustle; to figure out; to improvise (colloquial),5/7,KEEP-BOTH,(a) Same as #528.
+532,30128,przëgłëszac,35446,35447,de=dämpfen (Geräusch),4/4,RE-GLOSS,"(b) s2 (35447) is ""to weaken feelings/sensations"", not `(Geräusch)`. Re-gloss s2: `de=dämpfen (Gefühle)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 183671]"
+533,30128,przëgłëszac,35446,35448,de=dämpfen (Geräusch),4/4,RE-GLOSS,"(b) s2 (35448) is ""of plants: to overshadow/choke smaller plants"". Re-gloss s2: `de=überwuchern; ersticken (Pflanzen)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 183676]"
+534,30293,òrtografiô,35685,35687,en=orthography; spelling ;; uk=орфографія; правопис,4/6,KEEP-BOTH,(a) Near-identical definitions of orthography.
+535,30365,szastac,35792,35793,pl=szastać,4/4,KEEP-BOTH,(a) Polish `szastać` covers squandering money and treating something carelessly.
+536,30413,nawrócenié,35861,35862,de=Bekehrung; Wendemanöver,4/7,KEEP-BOTH,(a) Umbrella gloss explicitly covers both religious conversion (s1) and turning back/U-turn (s2).
+537,30565,szmùgel,36056,44094,uk=контрабанда,4/4,KEEP-BOTH,(a) Near-identical definitions of smuggling.
+538,30719,kòpniãcé,36294,36295,de=Tritt; Fußtritt,4/4,KEEP-BOTH,(a) Both senses mean a kick.
+539,30826,nurogãs,36493,36494,"de=Gänsesäger (Mergus merganser) ;; en=common merganser / goosander (Mergus merganser, bird) ;; uk=крех великий (птах)",4/4,KEEP-BOTH,(a) Near-identical definitions of common merganser.
+540,30877,narost,36600,46082,uk=наріст,4/4,KEEP-BOTH,(a) Both biological growth and general accretion/deposit fit `наріст`.
+541,30877,narost,36600,46083,uk=наріст,4/4,RE-GLOSS,"(b) s2 (46083) is ""epiphyte (plant living on another plant)"". Re-gloss s2: `uk=епіфіт`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 155319]"
+542,30877,narost,36600,46084,uk=наріст,4/4,KEEP-BOTH,(a) Near-identical definitions of biological growth/outgrowth.
+543,30977,ùwenerowac,36802,36803,uk=вшанувати (когось),4/4,KEEP-BOTH,(a) Near-identical definitions of honoring someone.
+544,31056,szréj,36950,36951,de=schräg; diagonal ;; uk=навскоси; косо,4/4,KEEP-BOTH,(a) Near-identical definitions (diagonally/at an acute angle).
+545,31149,szôliństwò,37119,37120,en=madness; insanity; craze ;; uk=божевілля; шаленство,4/6,KEEP-BOTH,(a) Both reckless/wild behavior and frenzy/madness fit.
+546,31375,kruszarka,37522,42459,de=Brecher; Zerkleinerungsmaschine ;; uk=дробарка,4/4,KEEP-BOTH,(a) Near-identical definitions of crusher machine.
+547,31376,kruszarniô,37523,42460,de=Brechanlage ;; en=crushing plant ;; uk=дробильний цех,4/4,KEEP-BOTH,(a) Near-identical definitions of crushing plant.
+548,31531,krzewienié,37777,37778,de=Verbreiten; Fördern ;; en=propagating; disseminating; fostering ;; uk=поширення; плекання,4/5,RE-GLOSS,"(b) s1 (37777) is ""in botany: tillering / strong growth phase of a plant"". Re-gloss s1: `de=Bestockung (Botanik)`, `en=tillering; vigorous growth (botany)`, `uk=кущіння (ботаніка)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 125190,107461,116323]"
+549,31736,kùńsztownosc,38144,43046,uk=майстерність; витонченість,4/4,KEEP-BOTH,(a) Both senses mean craftsmanship/precision.
+550,31779,witanié,38236,38237,de=Begrüßung; Willkommen ;; en=greeting; welcome ;; uk=привітання,4/4,KEEP-BOTH,(a) Both senses mean greeting/welcome.
+551,31786,swiecczi,38263,38673,uk=світський,4/4,KEEP-BOTH,(a) Near-identical definitions of secular.
+552,31787,òdróżnic,38264,38269,de=unterscheiden ;; en=to distinguish; to tell apart (perfective),4/4,KEEP-BOTH,(a) Near-identical definitions of distinguishing/recognizing.
+553,31787,òdróżnic,38265,38269,de=unterscheiden ;; en=to distinguish; to tell apart (perfective),4/4,KEEP-BOTH,(a) Same as #552.
+554,31788,òdróżni(w)ac / rozróżni(w)ac,38266,38270,de=unterscheiden ;; en=to distinguish; to tell apart (imperfective),4/4,KEEP-BOTH,(a) Near-identical definitions of distinguishing (imperfective).
+555,31820,pòdzarti,38338,38339,de=zerrissen; zerlumpt ;; uk=подертий; порваний,4/3,KEEP-BOTH,(a) Both torn to pieces and worn/ragged fit.
+556,31864,kwadra,38429,38457,de=Mondviertel,4/4,RE-GLOSS,"(b) s1 (38429) is ""billiards shot hitting the cushion three times"". Re-gloss s1: `de=Dreibandstoß (Billard)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 125861]"
+557,31905,kwaskòw(at)i,38497,38498,de=säuerlich ;; uk=кислуватий,4/4,KEEP-BOTH,(a) Near-identical definitions of sourish.
+558,31936,sezam,38554,38555,de=Sesam ;; en=sesame (Sesamum),6/4,RE-GLOSS,"(b) s2 (38555) is ""fairytale treasure trove"". `de=Sesam` works, but `en=sesame (Sesamum)` has botanical qualifier. Re-gloss `en` on s2: `en=treasure trove; Sesame (fairytale)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 142633]"
+559,32092,zybac,38846,38847,de=schaukeln; wiegen ;; uk=гойдати; колисати,4/3,RE-GLOSS,"(b) s2 (38847) is ""to doze/nod off sitting up"". Re-gloss s2: `de=im Sitzen einnicken; dösen`, `uk=дрімати сидячи`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 197331,196436]"
+560,32212,letkawi,2506,44982,de=sanft; zart; feinfühlig ;; en=gentle; delicate; tactful ;; uk=делікатний; ніжний,5/4,RE-GLOSS,"(b) Same sense pair as #33 (`letczi`); resolved by #33. [no action — same sense pair as unit 33, already re-glossed by V1_0_81 (D61, batch 09b)]"
+561,32213,letëchny,39078,44994,uk=дуже легкий,4/4,KEEP-BOTH,(a) Isomorphic: very light (weight) and very easy (effortless).
+562,32288,trupk,39210,39211,uk=трупик,4/3,RE-GLOSS,"(b) s2 (39211) is ""dead, dry branch"". Re-gloss s2: `uk=суха, відмерла гілка`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 196448]"
+563,32585,lokòmòcjô,39704,39705,en=locomotion ;; uk=локомоція; пересування,4/3,KEEP-BOTH,(a) Both transport and ability to move fit `locomotion`/`пересування`.
+564,32751,piãkniec,40067,40128,uk=гарнішати,4/4,KEEP-BOTH,(a) Near-identical definitions (becoming prettier/more beautiful).
+565,32865,sromòtny,40313,40315,uk=ганебний,4/4,KEEP-BOTH,(a) Near-identical definitions of shameful/disgraceful.
+566,32867,wiatrôk,40322,40323,uk=вітряк; вентилятор,4/3,RE-GLOSS,"(b) s2 (40323) is ""gable/verge board running along the roof ridge"". Re-gloss s2: `uk=вітрова дошка (на даху)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 196486]"
+567,32872,sapérka,40330,40332,uk=саперна лопатка,4/7,HELD,"(c) `uk=саперна лопатка` (entrenching shovel) matches **neither** sense (`40330` = female sapper soldier; `40332` = sapper boots). Flag for owner (or re-gloss both: `40330` → `саперка (військова)`, `40332` → `саперні чоботи`). [HELD — owner data question: the uk gloss саперна лопатка (entrenching shovel) matches NEITHER sense 40330 (female sapper) nor 40332 (sapper boots) — possibly an undocumented third sense; rows untouched]"
+568,32985,procëmògniowi,40555,40556,uk=пожежний,4/4,KEEP-BOTH,(a) Near-identical definitions (related to firefighters/firefighting).
+569,32992,ògniowi,40565,40566,uk=пожежний,4/4,KEEP-BOTH,(a) Near-identical definitions (related to fire/firefighting).
+570,33036,witczi,40646,40649,"de=Kriech-Weide (Salix repens) ;; en=creeping willow (Salix repens, botany)",4/4,KEEP-BOTH,(a) Near-identical botanical definitions of creeping willow.
+571,33494,czwiczenié,15247,41528,de=Übung ;; uk=вправа,4/5,KEEP-BOTH,(a) Isomorphic: general practice/exercise and musical/physical exercise.
+572,33494,czwiczenié,41524,41528,de=Übung ;; uk=вправа,4/5,KEEP-BOTH,(a) Same as #571.
+573,33494,czwiczenié,41526,41527,de=Übungen ;; uk=вправи,4/4,KEEP-BOTH,(a) Isomorphic: school exercises/workbook and university practical classes.
+574,33494,czwiczenié,41528,46823,de=Übung ;; uk=вправа,5/4,KEEP-BOTH,(a) Same as #571.
+575,33494,czwiczenié,41528,46824,de=Übung ;; uk=вправа,5/4,KEEP-BOTH,(a) Same as #571.
+576,33795,dżingel,42046,42047,de=Jingle; Kennmelodie ;; uk=джингл,5/6,KEEP-BOTH,(a) Both radio/TV station jingle and musical interlude fit.
+577,33989,lësëc,42350,42351,de=ankommen; erreichen; gelangen ;; en=to arrive; to reach; to get to ;; uk=доходити; доїжджати,5/5,HELD,"(c) All 3 glosses mean ""to arrive/reach"", completely unrelated to `42350` (to sniff/sense) and `42351` (to stalk/tail). Flag for owner. [HELD — owner data question: every gloss says „to arrive/reach“, unrelated to sense 42350 (to sniff/sense) and 42351 (to stalk) — wrong-word bleed or a missing sense; rows untouched]"
+578,34050,miecznik,42489,42491,uk=риба-меч; мечник (іст.),4/10,KEEP-BOTH,(a) Umbrella gloss covers both armorer/sword-maker (hist.) and swordfish.
+579,34050,miecznik,42490,42491,uk=риба-меч; мечник (іст.),4/10,KEEP-BOTH,(a) Umbrella gloss covers both sword-bearer official (hist.) and swordfish.
+580,34109,miãtëchny,42619,42621,uk=м'якесенький,4/4,KEEP-BOTH,(a) Both senses mean very soft.
+581,34258,kraczëc,42852,42853,de=kritzeln; schmieren,4/4,KEEP-BOTH,(a) Near-identical definitions of scribbling.
+582,34302,minor,42931,43434,uk=мінор (муз.),4/4,RE-GLOSS,"(b) s1 (42931) is ""algebraic minor (matrix determinant)"", not `(муз.)`. Re-gloss s1: `uk=мінор (мат.)`. [verified against the definitions 2027-01-02; applied by V1_0_86: rows 152502]"
+583,34302,minor,42932,43434,uk=мінор (муз.),4/4,KEEP-BOTH,(a) Near-identical definitions of musical minor scale.
+584,34360,dowsladë*,43032,43033,de=rückwärts; nach hinten ;; en=backwards; rearwards ;; uk=назад; задом,5/5,KEEP-BOTH,"(a) Spatial and temporal ""backwards"" are covered."
+585,34413,mléczarsczi,43160,44821,en=dairy (adj.),4/4,KEEP-BOTH,(a) Both senses relate to dairy.
+586,34463,marcëpón,43252,43253,de=Marzipan ;; en=marzipan ;; uk=марципан,5/4,KEEP-BOTH,(a) Near-identical definitions of marzipan.
+587,34523,mnich,5733,43351,uk=чернець; монах,4/4,KEEP-BOTH,(a) Near-identical definitions of monk.
+588,34553,mòcowac sã,12296,43416,en=to wrestle; to grapple; to struggle,4/7,KEEP-BOTH,(a) Both physical wrestling and struggling against resistance/difficulties fit.
+589,34607,mònodramat,43504,43505,uk=монодрама,4/4,KEEP-BOTH,(a) Near-identical definitions of monodrama.
+590,34635,jednotematowi,43551,43552,en=single-topic; monothematic,4/3,KEEP-BOTH,"(a) Both neutral and pejorative ""single-topic"" fit."
+591,34786,mùskla,43813,46206,de=Muskel,4/4,KEEP-BOTH,(a) Both senses define muscle.
+592,34902,ùpamiãtni(w)ac / ùwdarzëwac,44053,44054,uk=увічнювати,4/4,KEEP-BOTH,(a) Both senses mean commemorating/immortalizing.
+593,34904,przëbór,12904,47021,pl=przybór,4/4,KEEP-BOTH,(a) Polish `przybór` covers both tool/utensil and rise of water level.
+594,34933,awòkado,44125,44126,de=Avocado,4/5,KEEP-BOTH,(a) Both avocado tree and fruit map to `Avocado`.
+595,34942,drogówc,44146,44147,de=Straßenbauer; Straßenarbeiter ;; en=roadworker; highway engineer ;; uk=дорожник; шляховик,5/4,KEEP-BOTH,(a) Umbrella glosses cover both roadworker (s1) and road/highway specialist (s2).
+596,35623,nadzôc,45312,45314,de=füllen (Küche); aufspießen,4/4,KEEP-BOTH,(a) Aspectual pair (stuff/fill); umbrella gloss covers both.
+597,35623,nadzôc,45312,45315,de=füllen (Küche); aufspießen,4/4,KEEP-BOTH,(a) Umbrella gloss explicitly covers filling (s1) and impaling (s2).
+598,35623,nadzôc,45313,45314,de=füllen (Küche); aufspießen,4/4,KEEP-BOTH,(a) Same as #597.
+599,35623,nadzôc,45313,45315,de=füllen (Küche); aufspießen,4/4,KEEP-BOTH,(a) Aspectual pair (impale).
+600,35624,nadzôc sã,45316,45317,de=sich aufspießen; auflaufen,4/4,KEEP-BOTH,(a) Aspectual pair (impale oneself).
