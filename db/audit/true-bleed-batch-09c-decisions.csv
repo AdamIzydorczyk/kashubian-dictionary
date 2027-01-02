@@ -1,0 +1,101 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+101,4481,nacéchòwac,5061,46116,de=zeichnen; skizzieren ;; uk=намалювати; накреслити,6/4,KEEP-BOTH,(a) Both senses cover vivid/graphic depiction.
+102,4491,naplesc / naplesk(òt)ac,5074,5075,de=viel Unsinn reden; faseln ;; uk=наверзти нісенітниць,6/4,KEEP-BOTH,(a) Both senses cover talking nonsense (awake or in sleep/fever).
+103,4536,zéńc sã,5124,18565,uk=зустрітися,4/7,KEEP-BOTH,(a) Both senses (meet / gather at an appointed time) fit `зустрітися`.
+104,4638,nadgrëzac,5234,45161,en=to nibble at; to bite into (imperfective),4/4,KEEP-BOTH,(a) Near-identical definitions (biting off a small piece).
+105,4638,nadgrëzac,5234,45415,de=anknabbern; anbeißen ;; en=to nibble at; to bite into (imperfective) ;; uk=надгризати,4/4,KEEP-BOTH,(a) Both senses (biting off / pressing with teeth) fit these glosses.
+106,4638,nadgrëzac,45161,45415,en=to nibble at; to bite into (imperfective),4/4,KEEP-BOTH,(a) Covered by #104–#105.
+107,4656,nadobnie,5255,45186,de=hübsch; stattlich (veraltet) ;; en=handsomely; finely (archaic),6/4,KEEP-BOTH,(a) Both senses mean beautifully/handsomely.
+108,4740,złodzéj,27255,34523,de=Taschendieb ;; en=pickpocket,4/4,KEEP-BOTH,(a) Both senses define pickpocket (*doliniarz*).
+109,4890,nagłodzëc sã,5512,45386,de=lange hungern ;; uk=наголодуватися,4/4,KEEP-BOTH,(a) Both senses mean starving/going hungry for a long time.
+110,5069,zófa,5698,32599,de=Sofa; Couch ;; en=sofa; couch,5/4,KEEP-BOTH,(a) Both senses describe a sofa/couch.
+111,5078,zamsz,5709,33033,uk=замша,4/4,KEEP-BOTH,(a) Both senses describe suede/chamois leather.
+112,5085,zôcãżny,5716,45468,uk=найманий,7/4,KEEP-BOTH,(a) Both senses relate to mercenary/hired service (*zaciąg*).
+113,5097,zôkònnica,5732,30136,uk=черниця; монахиня,4/4,KEEP-BOTH,(a) Near-identical definitions of nun.
+114,5098,zôkònnik,5733,43349,uk=чернець; монах,4/4,KEEP-BOTH,(a) Near-identical definitions of monk.
+115,5099,zôkònny,5734,43261,uk=чернечий; монаший,4/4,KEEP-BOTH,(a) Both senses mean monastic/relating to a religious order.
+116,5099,zôkònny,5734,43263,uk=чернечий; монаший,4/4,KEEP-BOTH,(a) Same as #115.
+117,5099,zôkònny,5734,43264,uk=чернечий; монаший,4/4,KEEP-BOTH,(a) Same as #115.
+118,5099,zôkònny,43261,43263,de=mönchisch; Mönchs- ;; en=monastic; monk's ;; uk=чернечий; монаший,4/4,KEEP-BOTH,(a) Near-identical definitions of monastic.
+119,5099,zôkònny,43261,43264,de=mönchisch; Mönchs- ;; en=monastic; monk's ;; uk=чернечий; монаший,4/4,KEEP-BOTH,(a) Both senses mean monastic/monk-like.
+120,5287,nakrajac,5937,45612,de=viel schneiden / aufschneiden ;; uk=нарізати,4/4,KEEP-BOTH,(a) Both senses mean cutting a large amount / cutting into many pieces.
+121,5287,nakrajac,5937,45613,de=viel schneiden / aufschneiden ;; uk=нарізати,4/4,RE-GLOSS,"(b) s2 (45613) is ""to make an incision on a surface"". Re-gloss s2: `de=einschneiden; einen Schnitt machen`, `uk=надрізати`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 176213,154741]"
+122,5317,zwònic,5969,18751,de=klingeln; läuten; anrufen; klirren ;; en=to ring; to phone; to call; to jingle; to clink ;; uk=дзвонити; телефонувати; брязкати,4/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both bell-ringing (s1) and phoning (s2).
+123,5425,wądół,6086,21991,de=Schlucht; Hohlweg,4/4,KEEP-BOTH,(a) Near-identical definitions of ravine/gorge.
+124,5428,nałgac,6089,45686,uk=набрехати,8/4,KEEP-BOTH,(a) Near-identical definitions (tell many lies).
+125,5447,namizdrzëc sã,6110,45741,en=to fawn/simper a lot ;; uk=напідлещуватися,6/4,KEEP-BOTH,(a) Both senses mean fawning/simpering extensively.
+126,5473,wãbórk,6136,24083,en=bucket; pail,4/4,KEEP-BOTH,(a) Both senses describe a bucket/tub.
+127,5473,wãbórk,24083,37977,de=Eimer; Kübel,4/4,KEEP-BOTH,(a) Both senses describe a bucket/tub (`Eimer; Kübel`).
+128,5476,wãda,6139,21989,uk=вудка,4/4,KEEP-BOTH,(a) Both senses describe fishing line/rod with hook.
+129,5482,wãdrówc,6145,46702,uk=мандрівник,4/4,KEEP-BOTH,(a) Both senses define a wanderer/wayfarer.
+130,5588,napasc sã,6252,6253,uk=напастися,7/4,RE-GLOSS,"(b) s1 (6252) is ""to fatten up"", s2 (6253) is ""to graze"". Re-gloss s1: `uk=відгодуватися; розжиріти`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 155027]"
+131,5600,napinac,6266,45984,uk=напружувати; натягувати,4/4,KEEP-BOTH,(a) Near-identical definitions (stretch tightly).
+132,5644,westrzód,6314,6315,uk=серед; поміж,4/6,KEEP-BOTH,"(a) Both senses (""in the interior"" / ""among, surrounded by"") fit `серед; поміж`."
+133,5668,naprzëòbiecac,6339,45786,uk=наобіцяти,4/4,KEEP-BOTH,(a) Both senses mean promising (a lot).
+134,5687,narëszac,6359,6360,de=verletzen; verstoßen gegen; antasten,4/4,KEEP-BOTH,"(a) Umbrella gloss covers `antasten` (take from a whole, s1) and `verletzen` (damage/disturb, s2)."
+135,5687,narëszac,6359,6361,de=verletzen; verstoßen gegen; antasten,4/4,KEEP-BOTH,"(a) Umbrella gloss covers `antasten` (s1) and `verstoßen gegen` (violate law/agreement, s2)."
+136,5703,narznąc,46145,46148,uk=нарізати,4/4,KEEP-BOTH,(a) Both senses (notch/incise and carve shallow pattern) fit `нарізати`.
+137,5703,narznąc,46146,46148,uk=нарізати,4/4,KEEP-BOTH,(a) Both senses (cut/prepare by cutting and carve) fit `нарізати`.
+138,5703,narznąc,46147,46148,uk=нарізати,4/4,RE-GLOSS,"(b) s1 (46147) is ""to slaughter/kill many animals or people with a blade"". Re-gloss s1: `uk=зарізати (багато тварин, людей)`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 155390]"
+139,6030,nen,6756,6757,de=jene (Femininum von ów),8/8,HELD,(c) `nen` is a general/masculine demonstrative pronoun; `jene (Femininum von ów)` is grammatically mismatched across 6756–6759. Flag for owner. [HELD — owner data question: the de row „jene (Femininum von ów)“ is feminine-only while senses 6756–6759 are general/masculine (6759 „dawniej: on“)]
+140,6030,nen,6756,6758,de=jene (Femininum von ów),8/8,HELD,(c) Same as #139. [HELD — owner data question: the de row „jene (Femininum von ów)“ is feminine-only while senses 6756–6759 are general/masculine (6759 „dawniej: on“)]
+141,6030,nen,6757,6759,de=jene (Femininum von ów),8/8,HELD,"(c) Same as #139 (6759 is explicitly ""dawniej: on"" = he!). [HELD — owner data question: the de row „jene (Femininum von ów)“ is feminine-only while senses 6756–6759 are general/masculine (6759 „dawniej: on“)]"
+142,6030,nen,6758,6759,de=jene (Femininum von ów),8/8,HELD,(c) Same as #139/#141. [HELD — owner data question: the de row „jene (Femininum von ów)“ is feminine-only while senses 6756–6759 are general/masculine (6759 „dawniej: on“)]
+143,6115,nipòcy,6851,37277,de=widerspenstig; aufsässig; trotzig,7/6,KEEP-BOTH,(a) Both senses mean unruly/stubborn/defiant.
+144,6115,nipòcy,6851,37278,de=widerspenstig; aufsässig; trotzig,7/6,KEEP-BOTH,(a) Both senses (unruly person / defiant behavior) fit `widerspenstig; trotzig`.
+145,6433,nieùtcëwi,7221,7222,pl=nieuczciwy ;; uk=нечесний,4/4,KEEP-BOTH,(a) Both senses mean dishonest/unfair.
+146,6445,wërzëgac,7238,41070,de=auskotzen; erbrechen (derb) ;; uk=виблювати (груб.),4/3,RE-GLOSS,"(b) s2 (41070) is ""to blurt out the truth to someone"". Re-gloss s2: `de=jemandem die Wahrheit ins Gesicht sagen`, `uk=різанути комусь правду`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 197402,196504]"
+147,6531,niezgòdny,7342,7357,pl=niezgodny,4/4,KEEP-BOTH,(a) Polish `niezgodny` covers both discordant and mismatched.
+148,6531,niezgòdny,7343,7357,pl=niezgodny,4/4,KEEP-BOTH,(a) Polish `niezgodny` covers both contradictory and mismatched.
+149,6640,niwa,7477,7478,pl=niwa ;; uk=нива (книжн.),6/4,KEEP-BOTH,(a) Isomorphic polysemy: both `niwa` and `нива` mean cultivated field and field of activity.
+150,6728,norzëc sã,7571,7572,en=to wallow; to immerse oneself; to bathe in ;; uk=занурюватися; купатися,4/6,KEEP-BOTH,(a) Umbrella glosses cover both physical immersion (s1) and figurative immersion/wallowing (s2).
+151,6967,òbezdrzec,7860,7861,uk=подивитися; оглянути,6/6,KEEP-BOTH,(a) Both senses mean looking closely / inspecting.
+152,7027,wierã,7931,23272,de=vielleicht; wenigstens,4/5,KEEP-BOTH,(a) Both senses express supposition/maybe.
+153,7033,wierzbòwi,7937,40471,de=Weiden-,4/4,KEEP-BOTH,(a) Both senses (willow / osier willow *łoza*) translate to `Weiden-`.
+154,7047,òbjawiac,7953,7954,de=offenbaren; zeigen,4/4,KEEP-BOTH,"(a) Both senses (manifest feeling / reveal, confess) fit `offenbaren; zeigen`."
+155,7054,òbjic,7963,7964,de=umarmen; umfassen; übernehmen (Amt),4/4,KEEP-BOTH,(a) Umbrella gloss covers embrace (s1) and take possession/office (s2).
+156,7054,òbjic,7963,7965,de=umarmen; umfassen; übernehmen (Amt),4/4,KEEP-BOTH,"(a) Umbrella gloss covers embrace (s1) and encompass/occupy an area (`umfassen`, s2)."
+157,7060,òbkładac,7973,7974,uk=обкладати,4/4,KEEP-BOTH,(a) Isomorphic polysemy: `обкладати` covers both surrounding with objects and putting a cover on a book.
+158,7062,òbkòpòwac,7978,7979,uk=обкопувати,3/7,KEEP-BOTH,(a) Isomorphic polysemy: `обкопувати` covers both digging around plants and surrounding with a trench.
+159,7068,òblegac,7985,7986,pl=oblegać,4/4,KEEP-BOTH,(a) Isomorphic polysemy: `oblegać` covers both military siege and crowding around.
+160,7074,òblezc,7996,7997,uk=облізти,4/3,RE-GLOSS,"(b) s2 (7997) is ""of insects: to crawl onto someone/something in large numbers"". `облізти` only means peel/shed (s1). Re-gloss s2: `uk=обліпити; обсісти (про комах)`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 196113]"
+161,7139,wikszi,8068,35821,de=größer ;; uk=більший,4/3,KEEP-BOTH,"(a) Both senses (comparative ""bigger"" and colloquial ""fairly large"") use `größer`/`більший`."
+162,7305,òbrëmic,8264,8266,uk=вмістити,5/4,KEEP-BOTH,(a) Both senses mean to fit/contain inside.
+163,7305,òbrëmic,8265,8266,uk=вмістити,5/4,KEEP-BOTH,(a) Same as #162.
+164,7380,òbszëwac,8343,8344,pl=obszywać ;; uk=обшивати,4/4,KEEP-BOTH,(a) Isomorphic polysemy: sewing around/along and hemming.
+165,7415,òchłodzenié,8391,8392,de=Abkühlung ;; pl=ochłodzenie,4/4,KEEP-BOTH,(a) Isomorphic polysemy: drop in temperature and cooling of relations.
+166,7509,òdbùdowac,8495,8496,de=wiederaufbauen; rekonstruieren ;; uk=відбудувати; відновити,6/6,KEEP-BOTH,(a) Both senses (rebuild physically / restore functioning) are covered.
+167,7509,òdbùdowac,8495,8497,de=wiederaufbauen; rekonstruieren ;; uk=відбудувати; відновити,6/6,KEEP-BOTH,(a) Both senses (rebuild / restore previous size) are covered.
+168,7510,òdcëgac,8498,8499,de=wegziehen; ablenken; abziehen ;; uk=відтягувати; відволікати,6/4,KEEP-BOTH,(a) Umbrella glosses cover dragging away (s1) and pulling someone away (s2).
+169,7510,òdcëgac,8498,8500,de=wegziehen; ablenken; abziehen ;; uk=відтягувати; відволікати,6/4,KEEP-BOTH,"(a) Umbrella glosses cover dragging away (s1) and dissuading/distracting (`ablenken`/`відволікати`, s2)."
+170,7570,wòniô,8563,22679,uk=запах; аромат,4/4,KEEP-BOTH,(a) Near-identical definitions of smell/odor.
+171,7587,òddzãkòwac sã,8582,8583,uk=попрощатися,7/4,KEEP-BOTH,(a) Both senses mean to say goodbye (to someone / mutually).
+172,7689,wracac,8731,41065,uk=повертатися,4/4,KEEP-BOTH,(a) Near-identical definitions of returning.
+173,7703,òdkôz,8746,35257,uk=повідомлення; сповіщення,4/4,KEEP-BOTH,(a) Near-identical definitions of written notice/notification.
+174,7770,òdłãczëc sã,8820,8821,de=sich abtrennen; sich abspalten,4/4,KEEP-BOTH,(a) Both senses (detach physically / separate from a group) fit.
+175,7878,òdprawiac,8962,8963,de=zelebrieren (Messe); fortschicken; abfertigen,4/4,KEEP-BOTH,"(a) Umbrella gloss covers sending away (s1) and dismissing (`fortschicken`, s2)."
+176,7878,òdprawiac,8962,8964,de=zelebrieren (Messe); fortschicken; abfertigen,4/4,KEEP-BOTH,"(a) Umbrella gloss covers sending away (s1) and dispatching/clearing formalities (`abfertigen`, s2)."
+177,7899,òdrechòwac,8991,8993,de=herunterzählen; abzählen; absetzen (Steuer),4/4,KEEP-BOTH,"(a) Umbrella gloss covers counting off (`abzählen`, s1 & s2)."
+178,7899,òdrechòwac,8992,8993,de=herunterzählen; abzählen; absetzen (Steuer),4/4,KEEP-BOTH,"(a) Umbrella gloss covers deducting (`absetzen`, s1) and counting off (`abzählen`, s2)."
+179,7901,òdrézowac,8667,8997,de=abfahren; wegfahren,4/4,KEEP-BOTH,(a) Both senses mean to depart (by vehicle / of a vehicle).
+180,8030,òdstãpstwò,9142,9143,uk=відступ; відступництво,4/3,KEEP-BOTH,(a) Both senses (apostasy/abandoning principles and deviating from norm) are covered.
+181,8068,òdzedzëczëc,9186,9187,uk=успадкувати,4/3,KEEP-BOTH,(a) Isomorphic polysemy: inheriting property and inheriting traits.
+182,8089,ògardowizna,9214,18099,de=Gemüse,4/4,KEEP-BOTH,(a) Both senses mean edible garden plant / vegetables.
+183,8170,ùchò,9319,9320,de=Ohr; Henkel (Tasse); Öhr (Nadel) ;; uk=вухо; вушко (чашки/голки),4/6,KEEP-BOTH,(a) Umbrella glosses explicitly cover both ear (s1) and cup handle/eye (s2).
+184,8403,òmana,9584,32536,de=Illusion; Täuschung ;; en=illusion; delusion ;; uk=ілюзія,5/4,KEEP-BOTH,(a) Near-identical definitions of optical illusion.
+185,8403,òmana,29915,31868,de=Halluzination; Sinnestäuschung ;; en=hallucination ;; uk=галюцинація,5/4,KEEP-BOTH,(a) Near-identical definitions of hallucination.
+186,8405,òmglec,9587,9588,uk=зомліти; знепритомніти,4/4,RE-GLOSS,"(b) s2 (9588) is ""to lose strength, grow weak after effort/emotion"" (not losing consciousness). Re-gloss s2: `uk=ослабнути; знесилитися`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 157639]"
+187,8409,òmiłka,9593,30563,uk=помилка,4/4,KEEP-BOTH,(a) Identical definitions (punctuation difference only).
+188,8421,òpalëc sã,9606,35858,en=to get a tan; to sunbathe (perfective) ;; uk=засмагнути,10/4,RE-GLOSS,"(b) s1 (9606) is ""to be singed/scorched/roasted by fire"", not sunbathing. Re-gloss s1: `en=to get singed; to be scorched (by fire)`, `uk=обпалитися; обсмалитися (вогнем)`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 198193,157667]"
+189,8430,léberka,9615,32752,de=Leberwurst ;; en=liverwurst; liver sausage,4/4,KEEP-BOTH,(a) Near-identical definitions of liverwurst.
+190,8431,òpasowac,9616,9617,de=wachen; Wache halten ;; en=to keep vigil; to watch over ;; uk=чувати; пильнувати,6/5,RE-GLOSS,"(b) s2 (9617) is ""to observe/abide by something; pay special attention"". `uk=пильнувати` fits, but `de`/`en` mean keeping vigil. Re-gloss s2: `de=beachten; einhalten`, `en=to observe; to pay special attention to`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 94301,58059]"
+191,8455,òplãtowac sã,9642,9643,uk=обплутуватися,4/4,KEEP-BOTH,(a) Both senses mean winding/entangling oneself.
+192,8570,ùprawic,46118,46119,de=reparieren; herrichten (regional),4/4,KEEP-BOTH,(a) Aspectual pair (imperfective/perfective) of the same meaning; German doesn't distinguish aspect here.
+193,8815,òslepiac,10044,10045,de=blenden ;; pl=oślepiać,4/4,KEEP-BOTH,(a) Isomorphic polysemy: both `blenden` and `oślepiać` cover blinding and dazzling.
+194,8853,gòspòdarzëc,10092,10093,uk=господарювати; хазяйнувати,7/4,KEEP-BOTH,(a) Isomorphic polysemy: farming and managing resources.
+195,9048,òtrzéc sã,10322,10323,uk=обтертися,6/4,KEEP-BOTH,(a) Both senses (wipe oneself / brush against) fit `обтертися`.
+196,9152,tajac,10451,43930,uk=танути,4/4,KEEP-BOTH,(a) Both senses mean to melt/thaw.
+197,9193,tãcza,10493,10494,de=Regenbogen ;; en=rainbow ;; uk=веселка; райдуга,4/3,RE-GLOSS,"(b) s2 (10494) is ""passing, torrential rain"". Re-gloss s2: `de=Platzregen; Regenschauer`, `en=passing downpour`, `uk=злива; проливний дощ`. [verified against the definitions 2027-01-02; applied by V1_0_82: rows 197036,195253,196142]"
+198,9246,pachtôrz,10552,21421,de=Pächter ;; uk=орендар,4/4,KEEP-BOTH,(a) Both senses mean leaseholder/tenant.
+199,9367,panownik,46576,46953,de=Herrscher ;; en=ruler; sovereign; monarch (male) ;; uk=правитель; володар,4/5,KEEP-BOTH,(a) Near-identical definitions of ruler.
+200,9373,bëka,34547,43786,uk=кирка; кайло,4/4,KEEP-BOTH,(a) Both senses define a pickaxe.
