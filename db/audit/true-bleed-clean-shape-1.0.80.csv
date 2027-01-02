@@ -1,0 +1,663 @@
+entry_id,sense_1,sense_2,shared_only_rows
+16,18,27651,uk=якраз; саме
+23,26,27,de=Amen ;; en=amen ;; uk=амінь
+98,110,111,en=here is; behold; lo (particle) ;; pl=oto ;; uk=ось; оце
+98,46398,46859,"de=gerade; eben; genau (genau so!) ;; en=precisely; just; exactly (właśnie tak!, that's right!) ;; uk=саме; якраз"
+101,117,119,uk=щоб; аби
+180,212,213,en=what; what kind of; which ;; uk=який
+180,213,214,en=what; what kind of; which ;; uk=який
+229,271,32814,de=Ei; Eizelle; Hoden (umgangssprachlich) ;; uk=яйце
+503,568,33480,de=seenreich ;; en=with many lakes (adverb) ;; uk=багато на озера
+559,635,35435,de=Vorname; Name ;; en=first name; given name; name ;; uk=ім'я
+613,696,22039,de=Fass; Tonne
+622,707,25700,de=Mensch; Mann ;; uk=людина; чоловік
+824,925,28973,uk=гармата
+930,28346,32465,de=kaschubisch aussprechen (Zischlaute) ;; en=to speak with Kashubian sibilant pronunciation (linguistics) ;; uk=вимовляти по-кашубськи (лінгв.)
+939,1057,34339,de=husten ;; uk=кашляти
+1026,1156,1157,de=Ecke; Winkel (Geometrie) ;; en=corner; angle (geometry); nook ;; uk=кут
+1054,1195,1196,de=Klappern (Storch); Geklapper; Rattern ;; pl=klekot ;; uk=клекіт (лелеки); торохтіння
+1054,1195,3699,en=bill-clattering (of a stork); clatter; rattle
+1058,1201,35179,de=Tenne; Lehmboden ;; en=threshing floor; packed-earth floor ;; uk=тік (для молотьби); глиняна долівка
+1134,1308,46167,de=Glucke; Bruthenne ;; uk=квочка
+1216,1401,35483,de=Spankorb; Beerenkorb
+1230,1417,1418,de=Versicherung; Sicherung ;; en=insurance; belaying; protection ;; uk=страхування; страхівка
+1310,1520,5455,de=Komödiantin ;; en=female comedian; play-actor; poseuse ;; uk=комедіантка
+1374,1591,1592,en=threescore (60); heap/pile; shock (of sheaves); a lot (kopa lat) ;; uk=копа (60 штук; стіг сіна)
+1398,1621,28860,de=Peitsche
+1433,1664,36778,de=Einwohnerin von Kościerzyna ;; uk=мешканка Косьцежини
+1434,1665,36777,de=Einwohner von Kościerzyna ;; uk=мешканець Косьцежини
+1459,1692,8020,de=Schiefheit; Verkrümmung ;; en=crookedness; lopsidedness; knock-knees ;; uk=викривленість; клишоногість
+1523,1760,30789,de=Pelz; Fell; Pelzmantel ;; en=fur; pelt; fur coat ;; uk=хутро; шуба
+1595,1839,36914,uk=краяти; різати
+1595,1839,36915,uk=краяти; різати
+1595,1839,36916,uk=краяти; різати
+1595,28044,36914,uk=краяти; різати
+1595,28044,36915,uk=краяти; різати
+1595,28044,36916,uk=краяти; різати
+1658,1910,11113,de=spröde; brüchig; Mürbe- (Teig) ;; en=brittle; fragile; crisp/shortcrust (ciasto kruche) ;; uk=крихкий; ламкий; пісочний (про тісто)
+1658,1910,24854,en=brittle; fragile; crisp/shortcrust (ciasto kruche)
+1658,11113,24854,en=brittle; fragile; crisp/shortcrust (ciasto kruche)
+1660,1912,24881,de=Sprödigkeit; Brüchigkeit; Mürbheit ;; en=fragility; brittleness; crumbliness ;; uk=крихкість; ламкість
+1800,2063,11586,de=Süßkirsche; Vogelkirsche ;; en=sweet cherry; wild cherry (tree) ;; uk=черешня
+1802,2065,37745,de=Strauch; Busch ;; uk=кущ
+1810,2073,12139,de=Schreihals; Meckerer; Krakeeler ;; uk=крикун
+1811,2074,12147,de=Schreihals (weiblich); Zeterin ;; uk=крикуха
+1818,2081,12181,de=sich verziehen; das Gesicht verziehen ;; en=to warp; to wince; to pull a face ;; uk=кривитися
+1881,2149,12364,"de=Form; Gestalt ;; en=shape; form; figure (plural: kształty, curves) ;; uk=форма; обрис"
+1902,21914,27779,uk=візник
+1928,2205,2206,de=rollen; kugeln (regional) ;; en=to roll (Greater Poland / Silesian / Kashubian regionalism) ;; uk=котити (діал.)
+1952,2235,13079,de=Ende; Schluss; Spitze ;; en=end; finish; tip ;; uk=кінець
+2089,2390,38604,uk=квитанція; розписка
+2121,2436,33463,de=nur; bloß (mundartlich/veraltet) ;; en=only; just (dialectal/archaic) ;; uk=лише; тільки (діал.)
+2183,2506,44982,de=sanft; zart; feinfühlig ;; en=gentle; delicate; tactful ;; uk=делікатний; ніжний
+2184,2507,2508,de=leicht; mühelos
+2188,2512,2513,uk=легкість
+2195,2524,39250,uk=лівий
+2195,2524,39251,uk=лівий
+2195,2524,39252,uk=лівий
+2195,2524,39253,uk=лівий
+2195,2524,39254,uk=лівий
+2206,2535,39046,de=trichterförmig
+2229,2560,44232,de=dürftig; erbärmlich; schäbig; schlecht ;; uk=поганий; убогий; мізерний
+2230,2561,28239,de=Teufel; Unheil; Pech ;; en=evil spirit; devil; misfortune (licho nie śpi) ;; uk=лихо; чорт
+2263,2603,42357,uk=лисиця
+2355,2710,2711,de=lockern; lösen; abschalten ;; en=to loosen; to slacken; to chill out (colloquial)
+2525,2902,40594,de=Bast- ;; en=bast (adj.)
+2536,2915,46872,pl=łyska
+2588,2972,2973,en=womb; bosom; lap (literary: na łonie natury) ;; uk=лоно
+2615,3001,40713,pl=macierzanka ;; uk=чебрець
+2673,3068,18913,de=Malerin ;; uk=художниця; малярка
+2977,3401,31455,de=Raub; Plünderung
+2981,3405,31456,uk=грабіжник
+2991,3415,42360,uk=мученик
+2999,3423,42361,uk=мучеництво
+3060,3492,41798,de=Moos- ;; en=moss (adj.) ;; uk=моховий
+3304,3767,42508,de=Schwert (Waffe; Segelboot)
+3304,3767,42509,de=Schwert (Waffe; Segelboot)
+3304,3767,42510,de=Schwert (Waffe; Segelboot)
+3304,3767,42511,de=Schwert (Waffe; Segelboot)
+3304,3767,42512,de=Schwert (Waffe; Segelboot)
+3304,3767,42513,de=Schwert (Waffe; Segelboot)
+3304,3768,42508,de=Schwert (Waffe; Segelboot)
+3304,3768,42509,de=Schwert (Waffe; Segelboot)
+3304,3768,42510,de=Schwert (Waffe; Segelboot)
+3304,3768,42511,de=Schwert (Waffe; Segelboot)
+3304,3768,42512,de=Schwert (Waffe; Segelboot)
+3304,3768,42513,de=Schwert (Waffe; Segelboot)
+3304,42508,42514,de=Schwert (Waffe; Segelboot)
+3304,42509,42514,de=Schwert (Waffe; Segelboot)
+3304,42510,42514,de=Schwert (Waffe; Segelboot)
+3304,42511,42514,de=Schwert (Waffe; Segelboot)
+3304,42512,42514,de=Schwert (Waffe; Segelboot)
+3304,42513,42514,de=Schwert (Waffe; Segelboot)
+3330,3797,3798,uk=місяць
+3530,4027,43876,uk=помилковий; хибний
+3586,4088,43352,uk=черниця; монахиня
+3732,4249,43355,uk=сила; міць; потужність
+3745,4267,43370,de=bläulich ;; uk=блакитнуватий; синюватий
+3746,4268,43368,de=bläulich ;; en=bluishly
+3747,4269,43369,de=Bläulichkeit ;; en=bluishness ;; uk=блакитнуватість
+3779,1401,35484,de=Spankorb; Beerenkorb
+3840,4369,37946,uk=вбивця
+4122,4678,43790,uk=мулярство
+4130,4686,4687,de=Maurer ;; uk=муляр
+4130,4686,4688,de=Maurer ;; uk=муляр
+4130,4686,4689,de=Maurer ;; uk=муляр
+4130,4687,43791,de=Maurer ;; uk=муляр
+4130,4688,43791,de=Maurer ;; uk=муляр
+4130,4689,43791,de=Maurer ;; uk=муляр
+4205,4773,43824,uk=мускатний
+4240,4809,22132,de=Spötterin
+4276,37538,37539,uk=кухоль; глечик (заст.)
+4280,4851,23487,de=Synagoge ;; en=synagogue ;; uk=синагога
+4306,46366,46843,de=vollstopfen; einpressen
+4306,46367,46843,de=vollstopfen; einpressen
+4306,46368,46843,de=vollstopfen; einpressen
+4357,36417,41296,uk=джерело
+4357,36417,41297,uk=джерело
+4414,4989,31201,uk=ґрунт
+4481,5061,46115,de=zeichnen; skizzieren ;; uk=намалювати; накреслити
+4481,5061,46116,de=zeichnen; skizzieren ;; uk=намалювати; накреслити
+4491,5074,5075,de=viel Unsinn reden; faseln ;; uk=наверзти нісенітниць
+4536,5124,18565,uk=зустрітися
+4638,5234,45161,en=to nibble at; to bite into (imperfective)
+4638,5234,45415,de=anknabbern; anbeißen ;; en=to nibble at; to bite into (imperfective) ;; uk=надгризати
+4638,45161,45415,en=to nibble at; to bite into (imperfective)
+4656,5255,45186,de=hübsch; stattlich (veraltet) ;; en=handsomely; finely (archaic)
+4740,27255,34523,de=Taschendieb ;; en=pickpocket
+4890,5512,45386,de=lange hungern ;; uk=наголодуватися
+5069,5698,32599,de=Sofa; Couch ;; en=sofa; couch
+5078,5709,33033,uk=замша
+5085,5716,45468,uk=найманий
+5097,5732,30136,uk=черниця; монахиня
+5098,5733,43349,uk=чернець; монах
+5099,5734,43261,uk=чернечий; монаший
+5099,5734,43263,uk=чернечий; монаший
+5099,5734,43264,uk=чернечий; монаший
+5099,43261,43263,de=mönchisch; Mönchs- ;; en=monastic; monk's ;; uk=чернечий; монаший
+5099,43261,43264,de=mönchisch; Mönchs- ;; en=monastic; monk's ;; uk=чернечий; монаший
+5287,5937,45612,de=viel schneiden / aufschneiden ;; uk=нарізати
+5287,5937,45613,de=viel schneiden / aufschneiden ;; uk=нарізати
+5317,5969,18751,de=klingeln; läuten; anrufen; klirren ;; en=to ring; to phone; to call; to jingle; to clink ;; uk=дзвонити; телефонувати; брязкати
+5425,6086,21991,de=Schlucht; Hohlweg
+5428,6089,45686,uk=набрехати
+5447,6110,45741,en=to fawn/simper a lot ;; uk=напідлещуватися
+5473,6136,24083,en=bucket; pail
+5473,24083,37977,de=Eimer; Kübel
+5476,6139,21989,uk=вудка
+5482,6145,46702,uk=мандрівник
+5588,6252,6253,uk=напастися
+5600,6266,45984,uk=напружувати; натягувати
+5644,6314,6315,uk=серед; поміж
+5668,6339,45786,uk=наобіцяти
+5687,6359,6360,de=verletzen; verstoßen gegen; antasten
+5687,6359,6361,de=verletzen; verstoßen gegen; antasten
+5703,46145,46148,uk=нарізати
+5703,46146,46148,uk=нарізати
+5703,46147,46148,uk=нарізати
+6030,6756,6757,de=jene (Femininum von ów)
+6030,6756,6758,de=jene (Femininum von ów)
+6030,6757,6759,de=jene (Femininum von ów)
+6030,6758,6759,de=jene (Femininum von ów)
+6115,6851,37277,de=widerspenstig; aufsässig; trotzig
+6115,6851,37278,de=widerspenstig; aufsässig; trotzig
+6433,7221,7222,pl=nieuczciwy ;; uk=нечесний
+6445,7238,41070,de=auskotzen; erbrechen (derb) ;; uk=виблювати (груб.)
+6531,7342,7357,pl=niezgodny
+6531,7343,7357,pl=niezgodny
+6640,7477,7478,pl=niwa ;; uk=нива (книжн.)
+6728,7571,7572,en=to wallow; to immerse oneself; to bathe in ;; uk=занурюватися; купатися
+6967,7860,7861,uk=подивитися; оглянути
+7027,7931,23272,de=vielleicht; wenigstens
+7033,7937,40471,de=Weiden-
+7047,7953,7954,de=offenbaren; zeigen
+7054,7963,7964,de=umarmen; umfassen; übernehmen (Amt)
+7054,7963,7965,de=umarmen; umfassen; übernehmen (Amt)
+7060,7973,7974,uk=обкладати
+7062,7978,7979,uk=обкопувати
+7068,7985,7986,pl=oblegać
+7074,7996,7997,uk=облізти
+7139,8068,35821,de=größer ;; uk=більший
+7305,8264,8266,uk=вмістити
+7305,8265,8266,uk=вмістити
+7380,8343,8344,pl=obszywać ;; uk=обшивати
+7415,8391,8392,de=Abkühlung ;; pl=ochłodzenie
+7509,8495,8496,de=wiederaufbauen; rekonstruieren ;; uk=відбудувати; відновити
+7509,8495,8497,de=wiederaufbauen; rekonstruieren ;; uk=відбудувати; відновити
+7510,8498,8499,de=wegziehen; ablenken; abziehen ;; uk=відтягувати; відволікати
+7510,8498,8500,de=wegziehen; ablenken; abziehen ;; uk=відтягувати; відволікати
+7570,8563,22679,uk=запах; аромат
+7587,8582,8583,uk=попрощатися
+7689,8731,41065,uk=повертатися
+7703,8746,35257,uk=повідомлення; сповіщення
+7770,8820,8821,de=sich abtrennen; sich abspalten
+7878,8962,8963,de=zelebrieren (Messe); fortschicken; abfertigen
+7878,8962,8964,de=zelebrieren (Messe); fortschicken; abfertigen
+7899,8991,8993,de=herunterzählen; abzählen; absetzen (Steuer)
+7899,8992,8993,de=herunterzählen; abzählen; absetzen (Steuer)
+7901,8667,8997,de=abfahren; wegfahren
+8030,9142,9143,uk=відступ; відступництво
+8068,9186,9187,uk=успадкувати
+8089,9214,18099,de=Gemüse
+8170,9319,9320,de=Ohr; Henkel (Tasse); Öhr (Nadel) ;; uk=вухо; вушко (чашки/голки)
+8403,9584,32536,de=Illusion; Täuschung ;; en=illusion; delusion ;; uk=ілюзія
+8403,29915,31868,de=Halluzination; Sinnestäuschung ;; en=hallucination ;; uk=галюцинація
+8405,9587,9588,uk=зомліти; знепритомніти
+8409,9593,30563,uk=помилка
+8421,9606,35858,en=to get a tan; to sunbathe (perfective) ;; uk=засмагнути
+8430,9615,32752,de=Leberwurst ;; en=liverwurst; liver sausage
+8431,9616,9617,de=wachen; Wache halten ;; en=to keep vigil; to watch over ;; uk=чувати; пильнувати
+8455,9642,9643,uk=обплутуватися
+8570,46118,46119,de=reparieren; herrichten (regional)
+8815,10044,10045,de=blenden ;; pl=oślepiać
+8853,10092,10093,uk=господарювати; хазяйнувати
+9048,10322,10323,uk=обтертися
+9152,10451,43930,uk=танути
+9193,10493,10494,de=Regenbogen ;; en=rainbow ;; uk=веселка; райдуга
+9246,10552,21421,de=Pächter ;; uk=орендар
+9367,46576,46953,de=Herrscher ;; en=ruler; sovereign; monarch (male) ;; uk=правитель; володар
+9373,34547,43786,uk=кирка; кайло
+9418,10759,44009,de=tausendster ;; uk=тисячний
+9451,10794,10795,de=klug; aufgeweckt; schnell ;; en=smart; bright; shrewd; swift ;; uk=кмітливий; бистрий
+9480,10828,10829,de=plappern; quasseln; schwatzen ;; uk=базікати; торочити
+9492,10844,10845,uk=паршивий
+9577,14259,27123,uk=сходинка
+9720,11125,39849,uk=кіготь; пазур
+9814,11242,39832,de=Festung ;; en=fortress; stronghold ;; uk=фортеця
+9855,37781,37808,uk=крихта; дрібка
+9982,11426,22201,de=Schwägerin
+10026,11477,11478,pl=piątka ;; uk=п'ятірка
+10046,11499,11500,de=weißen; bleichen ;; en=to whitewash; to bleach ;; uk=білити
+10069,11528,11529,de=Schönheit (Eigenschaft; schöne Frau) ;; uk=краса; красуня
+10150,11623,36953,de=schräg; diagonal ;; uk=навскоси; косо
+10230,11710,11711,pl=pierworództwo ;; uk=первородство
+10236,11717,11718,uk=пір'ястий; перистий
+10352,11843,36611,de=Schule ;; en=school ;; uk=школа
+10446,11947,11948,de=Armer; Bettelarmer; armer Kerl ;; en=poor man; pauper; poor thing ;; uk=бідняк; бідолаха
+10566,12086,32196,de=großzügig; freigebig; reichlich ;; uk=щедрий
+10649,12193,30828,de=Lunge; Lungenflügel
+10672,7933,27012,de=sich drehen; herumzappeln; herumlungern ;; en=to spin; to revolve; to fidget; to hang around ;; uk=крутитися; обертатися; вештатися
+10782,12351,35082,de=der Reihe nach; nacheinander
+10923,12508,12509,uk=середина; засіб
+10923,12509,21547,uk=середина; засіб
+10932,12518,35682,de=blöken; heulen ;; en=to bleat; to snivel ;; uk=бекати; рюмсати
+10932,12518,36867,de=blöken; heulen ;; en=to bleat; to snivel ;; uk=бекати; рюмсати
+10932,35682,36867,de=blöken; heulen ;; en=to bleat; to snivel ;; uk=бекати; рюмсати
+11003,12597,12598,de=sich erstrecken; sich dehnen ;; uk=розтягуватися; простягатися
+11019,7647,44890,en=piety; devoutness ;; uk=побожність
+11019,7647,44891,en=piety; devoutness ;; uk=побожність
+11164,12774,38249,de=gewebter Gürtel (Volkstracht); Webkante ;; en=woven folk sash/belt; selvedge (of fabric) ;; uk=крайка (тканий пояс); пруг (тканини)
+11192,12803,12804,uk=поховати
+11195,12807,13722,en=vagina (anatomy); scabbard / sheath (for a sword)
+11501,13164,23232,uk=блаженство
+11513,13179,13180,uk=підгледіти
+11634,13314,21468,uk=запах; аромат
+11642,13322,13323,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.)
+11680,13369,41058,de=aufschlecken; schlürfen ;; en=to lap up; to slurp ;; uk=хлебтати; сьорбати
+11680,41057,41059,de=schlürfen ;; uk=сьорбати
+11680,41057,41060,de=schlürfen ;; uk=сьорбати
+11693,32761,32762,en=parasol mushroom (Macrolepiota procera)
+11744,13435,20918,de=weil; denn ;; en=because; for
+11767,13460,29882,uk=сморід
+11791,13486,13489,de=Seite; Flanke ;; en=side; flank ;; uk=бік
+11791,13487,13489,de=Seite; Flanke ;; en=side; flank ;; uk=бік
+11791,13488,13489,de=Seite; Flanke ;; en=side; flank ;; uk=бік
+11805,13507,13508,de=Kichern; Spaßvogel (umgangssprachlich) ;; uk=смішок; жартівник
+11826,13532,13533,de=wehtun; schmerzen ;; en=to hurt; to ache ;; uk=боліти
+11840,13548,31377,uk=босий
+11840,13548,37298,uk=босий
+11840,13548,37299,uk=босий
+11840,13548,37300,uk=босий
+11840,13548,37301,uk=босий
+11840,31377,37298,de=barfuß ;; en=barefoot ;; uk=босий
+11840,31377,37299,de=barfuß ;; en=barefoot ;; uk=босий
+11840,31377,37300,de=barfuß ;; en=barefoot ;; uk=босий
+11840,31377,37301,de=barfuß ;; en=barefoot ;; uk=босий
+11884,13597,13598,de=nacheinander hineingelangen
+11884,13597,13599,de=nacheinander hineingelangen
+11916,13634,25289,de=stinken ;; uk=смердіти
+12384,14169,14170,de=Ostsee ;; en=Baltic Sea ;; uk=Балтійське море
+12577,14407,23998,de=ganz; heil ;; uk=цілісінький
+12657,14498,24105,en=colander; strainer
+12661,14502,24109,en=brickmaking (adj.)
+12662,14503,24108,de=Ziegelherstellung ;; en=brickmaking ;; uk=цегельництво
+12775,14622,23617,de=klumpig; schollig ;; en=lumpy
+12799,14649,14653,de=picken; anpicken ;; uk=поклювати
+12839,8175,40317,uk=погода
+12873,14740,25048,de=Stille; Ruhe; Windstille ;; en=silence; calm; quiet ;; uk=тиша
+12927,14798,22731,de=gehaubt; mit Schopf ;; en=crested; tufted ;; uk=чубатий
+13018,14920,14921,uk=пивоваріння
+13039,24744,30064,uk=бажання; охота
+13064,30372,30373,de=Krankheit ;; en=disease; illness; sickness ;; uk=хвороба
+13087,14994,23633,uk=брязкати
+13088,14995,36737,de=Ufer; Rand; Küste ;; en=bank; shore; edge ;; uk=берег; край
+13134,36896,43879,uk=нишпорити; порпатися
+13206,46123,46857,de=jammern; klagen; nörgeln ;; en=to grumble; to complain; to moan (utyskiwać na) ;; uk=нарікати; ремствувати
+13257,15185,32362,de=gehen; laufen; besuchen; tragen ;; en=to go; to walk; to attend; to wear ;; uk=ходити
+13275,15203,24505,de=kränklich
+13275,24505,24507,uk=хирлявий
+13276,15204,24506,de=Kränklichkeit ;; en=sickliness
+13280,15210,15212,de=verstecken; begraben; aufziehen ;; en=to hide; to stash; to bury; to raise ;; uk=ховати; хоронити
+13299,15233,24887,de=Reisig- ;; en=brushwood (adj.)
+13354,15292,30669,uk=швидкість
+13397,15336,40337,de=Tochter ;; en=daughter ;; uk=дочка; донька
+13444,15387,29584,de=Zeit; Wetter ;; uk=час
+13452,15395,25685,uk=часто
+13465,15408,27998,de=wenn; falls (Konjunktiv)
+13507,15450,41523,de=bauen; errichten ;; en=to build; to construct ;; uk=будувати
+13508,15451,15452,de=Bau; Aufbau
+13508,15451,30897,de=Bau; Aufbau
+13508,15452,30897,de=Bau; Aufbau ;; en=construction; building; structure ;; uk=будівництво; будова
+13559,15510,15511,de=Spiel ;; uk=гра
+13598,15557,15559,de=Kartoffel ;; uk=картопля; картоплина
+13601,15561,15562,uk=картопляний
+13613,15576,36483,uk=покірно; смиренно
+13615,15578,36486,en=humble; meek; submissive ;; uk=покірний; смиренний
+13667,15635,45937,de=Kleinigkeit; Bagatelle; Kleinkram ;; uk=дрібниця; дрібнота
+13679,15647,40423,de=Boots- ;; uk=човновий
+13712,15680,23842,uk=буряковий
+13737,15707,25879,de=Dachdecker ;; uk=покрівельник
+14135,16128,27515,uk=наздогнати; догнати
+14135,16128,28106,en=to catch up with; to overtake (perfective) ;; uk=наздогнати; догнати
+14135,27515,28106,uk=наздогнати; догнати
+14321,16329,22058,de=genug; ziemlich; recht; Schluss! ;; en=enough; quite; fairly; stop! ;; uk=досить; доволі
+14556,16574,18697,uk=пронос; діарея
+14876,16906,23133,de=flott; rüstig; schneidig ;; en=briskly; spryly; dashingly ;; uk=бадьоро; браво; жваво
+14896,16928,31152,uk=гнучкість
+14929,16964,25351,de=galoppieren
+15068,17109,19009,en=to roast (nuts/seeds); to scorch/bake (sun: słońce praży) ;; uk=смажити (насіння); пекти (про сонце)
+15144,17205,44760,uk=глухий
+15144,17205,44761,uk=глухий
+15144,17205,44762,uk=глухий
+15144,17205,44763,uk=глухий
+15146,17207,44764,uk=глухо
+15149,17210,31292,uk=дурнуватий; придуркуватий
+15150,17211,31290,de=dümmlich; albern ;; uk=дурнувато; придуркувато
+15151,17212,31291,de=Dümmlichkeit; Albernheit ;; uk=дурнуватість; придуркуватість
+15340,17425,30967,de=einander jagen; Fangen spielen ;; uk=ганятися одне за одним
+15449,19640,30855,de=Reden; Gerede; Geschwätz ;; en=talking; chatting; idle talk (colloquial) ;; uk=балакання; балачки
+15653,17807,17808,de=Spieler ;; en=player; gamer; gambler ;; uk=гравець
+15659,17814,32289,en=young count; count's child (diminutive)
+15669,17826,17827,de=Ergebnis; Resultat ;; uk=результат
+15721,17892,40624,de=Pilz ;; uk=гриб
+15768,17955,36601,de=Beule; Knoten; Tumor; großer Knopf ;; en=bump; lump; tumour; large button (dated) ;; uk=гуля; пухлина; великий ґудзик
+15768,36601,36602,de=Beule; Knoten; Tumor; großer Knopf ;; en=bump; lump; tumour; large button (dated) ;; uk=гуля; пухлина; великий ґудзик
+15805,18003,31796,de=Pfeife; Trillerpfeife ;; uk=свисток; свистулька
+15827,18038,18039,de=Schriftstellerin ;; uk=письменниця
+15993,18214,18215,uk=цикорій
+15993,18214,29909,de=Zichorie ;; en=chicory ;; uk=цикорій
+15993,18215,29909,uk=цикорій
+16056,18286,18287,de=Schießsport
+16067,18299,18300,en=female cyclist ;; uk=велосипедистка
+16098,18342,33596,de=Judoka (weiblich) ;; uk=дзюдоїстка
+16249,18527,20675,de=Gegner; Widersacher ;; uk=противник; суперник
+16249,18528,20675,de=Gegner; Widersacher ;; uk=противник; суперник
+16352,18667,18668,pl=parytet ;; uk=паритет
+16352,18667,18669,pl=parytet ;; uk=паритет
+16558,18911,40986,uk=картина; малюнок
+17219,19620,42916,uk=минулий
+17224,19626,19627,de=Belletristik ;; en=fiction; belles-lettres ;; uk=белетристика
+17346,19768,33642,de=sich erkälten ;; en=to catch a cold (perfective) ;; uk=застудитися
+17566,20006,31814,de=Punkt
+17566,20006,33312,de=Punkt
+17599,20040,32911,uk=цікавий
+17671,20113,41883,de=Chor ;; uk=хор
+17671,20117,41883,de=Chor ;; uk=хор
+17671,41883,41884,de=Chor ;; uk=хор
+17876,20328,33933,de=Kanon ;; uk=канон
+17877,20329,33944,de=Kantate ;; uk=кантата
+17881,20334,35647,de=Konzert ;; uk=концерт
+18016,20481,20482,en=ancestor; forefather
+18171,20638,30950,de=beitreten; beginnen / antreten ;; uk=приєднуватися; приступати
+18173,20638,30952,de=beitreten; beginnen / antreten ;; uk=приєднуватися; приступати
+18200,20668,22728,de=Adressatin; Empfängerin ;; en=female addressee; female recipient ;; uk=адресатка; одержувачка
+18212,20681,26400,de=Affäre; Skandal ;; en=scandal; affair ;; uk=афера; скандал
+18232,20702,27477,en=agency ;; uk=агентство
+18234,20704,27478,de=Abteilung; Dienststelle; Agenda ;; uk=відділ; агенда
+18242,20712,27494,uk=агломерація
+18328,27530,27531,de=Beschleuniger; Teilchenbeschleuniger ;; en=accelerator; particle accelerator ;; uk=прискорювач; акселератор
+18407,20883,34899,de=assoziieren; verknüpfen; kennen/einordnen (umgangssprachlich) ;; en=to associate; to recognize/place (someone); to pair/mate ;; uk=асоціювати; пригадувати; поєднувати
+18409,20885,27656,uk=акушер
+18410,20886,27657,en=obstetrics; midwifery ;; uk=акушерство
+18508,20988,31213,de=Aluminium ;; uk=алюміній
+18509,20989,27753,de=Seminarist; Zögling ;; en=seminarian; boarding student ;; uk=алумн; семінарист
+18587,21070,26789,de=Kanzel ;; en=pulpit ;; uk=амвон; кафедра
+18592,21075,27808,de=Amerika ;; en=America; the Americas ;; uk=Америка
+18676,21165,27994,de=Engagement; Einbeziehung ;; en=engagement; involvement ;; uk=ангажування; залучення
+18748,21247,28248,de=Gegengift; Antidot ;; uk=протиотрута; антидот
+18766,21265,28247,de=antik; altertümlich ;; en=ancient; antique ;; uk=античний; стародавній
+18770,21269,28342,de=Antike; Antiquität ;; en=antiquity; antique ;; uk=античність; антикваріат
+18775,21274,28482,de=Antiquariat
+18793,21292,28652,de=regierungsfeindlich ;; en=antigovernment ;; uk=антиурядовий
+18813,21313,28706,de=appellieren; aufrufen ;; en=to appeal; to call upon ;; uk=апелювати; закликати
+18818,21318,28707,de=Referendariat; Ausbildung ;; en=articles; legal apprenticeship ;; uk=юридичне стажування; аплікація
+18818,28707,28709,de=Referendariat; Ausbildung ;; en=articles; legal apprenticeship ;; uk=юридичне стажування; аплікація
+18838,21342,28786,de=Appretur; Ausrüstung ;; uk=апретура; обробка тканини
+18914,21424,28910,de=Arrest; Haft ;; en=arrest; detention; jail ;; uk=арешт; ув’язнення
+18914,27297,28910,de=Arrest; Haft ;; en=arrest; detention; jail ;; uk=арешт; ув’язнення
+18955,13314,21468,uk=запах; аромат
+19008,21523,29192,de=Asphalt ;; en=asphalt ;; uk=асфальт
+19093,21611,37388,de=hallo; tschüss; Ehre ;; en=hi; bye; hello; honour; respect ;; uk=привіт; честь
+19095,21613,21614,de=Athener ;; en=Athenian man
+19122,21642,29379,de=athletisch ;; en=athletic ;; uk=атлетичний
+19122,29378,29379,de=athletisch ;; en=athletic ;; uk=атлетичний
+19151,21673,29695,de=augustinisch ;; en=Augustinian ;; uk=августинський
+19192,21717,29800,de=automatisch ;; en=automatically ;; uk=автоматично
+19208,21734,29809,de=Selbstregulation ;; en=self-regulation ;; uk=саморегуляція
+19273,21811,42009,uk=багажник
+19448,22007,22036,uk=плечі
+19482,22046,22054,de=Baskenland ;; en=Basque Country ;; uk=Країна Басків
+19524,22098,27900,uk=вкритий пухирями
+19597,22184,37582,de=Einmachglas; Weckglas ;; uk=банка для консервації
+19755,22367,27359,de=Geschenk ;; en=gift; present ;; uk=подарунок
+19917,45333,45334,uk=надзвичайно
+19982,42821,42824,uk=мимовільний
+20054,22706,46710,uk=хребетний
+20136,22806,43164,de=milchweiß ;; uk=молочно-білий
+20304,22986,43958,uk=змова
+20352,23038,32075,en=heroic ;; uk=героїчний
+20355,23041,32078,en=heroism ;; uk=героїзм
+20382,23068,30816,uk=битка; бійка
+20405,23096,23119,de=Bleichsucht; Chlorose ;; en=chlorosis ;; uk=хлороз
+20486,23186,41016,uk=дрібниця
+20565,23282,38803,de=stäbchenförmig ;; en=rod-shaped; bacilliform ;; uk=паличкоподібний
+20948,23706,37902,de=Buchhalterin ;; uk=бухгалтерка
+20975,23734,38421,de=Besatzung; Okkupation ;; uk=окупація
+21029,23797,32503,uk=ілюмінатор
+21071,23846,37482,uk=бурчання
+21115,23897,30389,uk=пляшковий
+21453,24271,34537,de=mehrtägig ;; en=several-day; multi-day ;; uk=кількаденний
+21517,24338,34546,de=mehrbändig ;; uk=кількатомний
+21572,24396,24397,de=Würstchen; Wiener Würstchen ;; uk=сосиска
+21616,24441,24746,uk=хрипкий
+21750,24599,39421,uk=лімфа
+21820,24689,30765,uk=халтурити; партачити
+21888,24767,29196,de=egoistisch; selbstsüchtig
+21897,24776,24777,de=Partisanenkrieg; Partisanin ;; uk=партизанка; партизанський рух
+22060,24955,44096,uk=спекулянт
+22162,25093,36525,uk=огрядний; повний
+22179,25112,31480,uk=темно-синій
+22322,25283,34995,uk=коктейль
+22367,25336,28324,de=Quälen; Peinigen ;; en=tormenting; torturing; harassing ;; uk=мучення; катування; гнічення
+22685,25686,25688,uk=частота
+22732,25741,25757,de=viermal; vierfach ;; en=four times; fourfold
+22887,25907,33777,uk=страва
+22936,25964,28210,uk=дозувати
+22937,25965,28211,uk=дозування
+23161,26212,44791,de=Niedergeschlagenheit; Depression ;; en=dejection; depression; despondency ;; uk=депресія; пригніченість
+23348,26424,36927,en=landscape; scenery
+23348,26424,36928,en=landscape; scenery
+23380,42717,42720,uk=мерехтливий; миготливий
+23428,26526,26527,uk=проникати; досліджувати
+23540,26655,43489,de=Heuchelei; Scheinheiligkeit
+23568,26685,26693,uk=тимчасовість
+23569,26687,26688,en=menstrual ;; uk=менструальний
+23614,26685,26693,uk=тимчасовість
+23658,26796,40457,de=Jäger ;; en=hunter; huntsman
+23761,26944,26945,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.)
+23761,26944,26946,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.)
+23761,26945,26946,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.)
+23768,26962,31766,de=Weihnachts- ;; uk=різдвяний
+23769,26966,26967,de=Vorabend; Heiligabend (Wigilia) ;; uk=переддень; Святвечір
+23817,27045,27046,de=Kosmos; Weltraum; Weltall ;; en=cosmos; outer space; universe ;; uk=космос
+23817,27045,27047,de=Kosmos; Weltraum; Weltall ;; en=cosmos; outer space; universe ;; uk=космос
+23817,27046,27047,de=Kosmos; Weltraum; Weltall ;; en=cosmos; outer space; universe ;; uk=космос
+23826,27184,27188,de=Weiterbildung ;; en=further education; supplementary training
+23848,27105,27106,de=Snowboard ;; uk=сноуборд
+23871,27627,28087,uk=достукатися
+23996,27292,31899,de=Thron
+24013,27316,27318,de=Hausmeister; Aufseher; Wärter ;; en=caretaker; janitor; custodian; overseer; warden ;; uk=наглядач; доглядач; двірник
+24218,27644,27645,de=Kokosnuss; Kokospalme; großes Geld (Plural: kokosy) ;; uk=кокос; великі гроші (мн.)
+24222,27654,27655,de=Hebamme ;; en=midwife ;; uk=акушерка
+24290,27748,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.)
+24290,27749,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.)
+24541,28162,28163,uk=виправдовуватися
+24728,28429,28433,uk=мотлох; старі меблі; руїна (про авто)
+24736,28440,28441,de=Wahrsagung; Prophezeiung; Vorzeichen ;; uk=ворожіння; пророцтво; прикмета
+24884,28627,28683,de=Zweijähriger; Zweijähriges
+24982,28752,28753,en=bigamy
+25137,28948,34809,uk=килимовий
+25294,29141,33555,de=Joule ;; en=joule (unit of energy) ;; uk=джоуль
+25303,29162,30776,de=Edition; Ausgabe; Auflage ;; en=edition; issue; publication ;; uk=видання; випуск
+25324,29194,29195,de=Egoistin
+25562,29504,45922,uk=згадка
+25780,29792,29799,de=in Bereitschaft
+25781,29793,46996,"de=Dienst (Gesundheitswesen; Militärdienst); Dienerschaft ;; en=service (służba zdrowia, healthcare; służba wojskowa); domestic servants (collective) ;; uk=служба; прислуга"
+25781,29794,46996,"de=Dienst (Gesundheitswesen; Militärdienst); Dienerschaft ;; en=service (służba zdrowia, healthcare; służba wojskowa); domestic servants (collective) ;; uk=служба; прислуга"
+25831,29875,29876,"de=Backröhre; Bratofen ;; en=oven (in a stove, regional/dated) ;; uk=духовка; духова шафа"
+25872,29929,29930,de=gesund ;; uk=здоровий
+25872,29930,29931,de=gesund ;; uk=здоровий
+25872,29930,29933,de=gesund ;; uk=здоровий
+25928,30007,38322,uk=лікування
+25936,44932,44933,de=anschwellen; aufquellen
+25938,30020,46024,de=anschwellen
+25971,30065,30070,de=Ferien; Winterferien ;; en=winter holidays; school break ;; uk=канікули (зимові)
+26032,30138,30139,de=Waldmeister (Galium odoratum) ;; uk=маренка запашна (Galium odoratum)
+26306,30506,37962,uk=формування
+26476,30772,30773,de=surren; schwirren; flattern ;; en=to whirr; to flutter; to flap ;; uk=хурчати; тріпотіти; шуміти
+26476,30772,46779,de=surren; schwirren; flattern ;; en=to whirr; to flutter; to flap ;; uk=хурчати; тріпотіти; шуміти
+26511,30832,30833,uk=лоскотати
+26512,30834,30835,uk=лоскотання
+26522,30856,30862,de=Geschwätzigkeit; Redseligkeit ;; uk=балакучість
+26533,30872,30878,de=Gala; Festveranstaltung
+26541,13355,30889,de=verbrennen; einen Sonnenbrand bekommen ;; en=to burn down; to get sunburnt; to burn out (perfective) ;; uk=згоріти; спалитися
+26544,30898,44149,de=Bau; Aufbau
+26665,31069,34141,uk=карбюратор
+26947,31416,38001,de=Puma; Berglöwe ;; en=cougar; puma; mountain lion ;; uk=пума; кугуар
+27102,31608,31614,uk=грудкуватий; вузлуватий
+27144,31658,31659,uk=свобода; воля
+27438,32030,32031,de=weit weg; dort hinten ;; uk=ген; ген-ген (далеко)
+27465,32063,32672,uk=спільнота; громада
+27465,32670,32672,uk=спільнота; громада
+27705,36529,36530,"de=Korps; Rumpf; Korpus ;; en=corps (military, diplomatic); torso; body (of a machine); text corpus ;; uk=корпус"
+27705,36530,36531,"de=Korps; Rumpf; Korpus ;; en=corps (military, diplomatic); torso; body (of a machine); text corpus ;; uk=корпус"
+27711,32383,36775,de=Skelett; Gerippe; Gerüst
+27711,32383,36776,de=Skelett; Gerippe; Gerüst
+27711,32384,36775,de=Skelett; Gerippe; Gerüst
+27711,32384,36776,de=Skelett; Gerippe; Gerüst
+27711,32385,36775,de=Skelett; Gerippe; Gerüst
+27711,32385,36776,de=Skelett; Gerippe; Gerüst
+27711,32386,36775,de=Skelett; Gerippe; Gerüst
+27711,32386,36776,de=Skelett; Gerippe; Gerüst
+27803,32501,32505,de=Illumination; Festbeleuchtung; Buchmalerei ;; en=illumination; festive lighting; manuscript illumination ;; uk=ілюмінація
+27813,32521,41263,de=Manuskript; Handschrift ;; en=manuscript
+27813,32521,41264,de=Manuskript; Handschrift ;; en=manuscript
+27865,32588,32589,uk=нахабно; зухвало
+27911,32656,32657,de=Juwelier ;; en=jeweller ;; uk=ювелір
+28165,32963,39819,en=lucrative; profitable
+28276,33106,36149,uk=Італія
+28525,33392,33420,de=einsilbig ;; en=monosyllabic ;; uk=односкладовий
+28629,33523,39445,en=linguist
+28630,33524,39446,en=linguistic
+28655,33549,33550,uk=Йордан
+28655,33550,33557,uk=Йордан
+29059,34041,34464,uk=крапля; краплина; трішки
+29223,34243,45297,en=car body; bodywork; coachwork ;; uk=кузов (автомобіля)
+29262,34285,41272,de=Kartenkunde ;; uk=картознавство
+29502,34581,38507,uk=квашений
+29529,34614,34615,de=erhalten; bekommen ;; uk=отримати; одержати
+29529,34614,34616,de=erhalten; bekommen ;; uk=отримати; одержати
+29650,34769,35404,de=peinlich; unangenehm; lästig ;; en=awkwardly; embarrassingly; troublesomely ;; uk=клопітно; незручно
+29709,34857,34858,de=erstarren; fest werden; gerinnen
+29710,34860,34861,uk=пережити; витримати; вціліти
+29797,34975,35172,de=Unbeugsamkeit; Standhaftigkeit
+29801,34981,34982,uk=чатувати; підстерігати
+30036,35325,35326,de=tüfteln; tricksen; kombinieren (umgangssprachlich) ;; en=to scheme; to hustle; to figure out; to improvise (colloquial) ;; uk=комбінувати; мудрувати; хитрувати (розм.)
+30036,35325,35327,de=tüfteln; tricksen; kombinieren (umgangssprachlich) ;; en=to scheme; to hustle; to figure out; to improvise (colloquial) ;; uk=комбінувати; мудрувати; хитрувати (розм.)
+30036,35325,35328,en=to scheme; to hustle; to figure out; to improvise (colloquial)
+30036,35326,35327,de=tüfteln; tricksen; kombinieren (umgangssprachlich) ;; en=to scheme; to hustle; to figure out; to improvise (colloquial) ;; uk=комбінувати; мудрувати; хитрувати (розм.)
+30036,35326,35328,en=to scheme; to hustle; to figure out; to improvise (colloquial)
+30036,35327,35328,en=to scheme; to hustle; to figure out; to improvise (colloquial)
+30128,35446,35447,de=dämpfen (Geräusch)
+30128,35446,35448,de=dämpfen (Geräusch)
+30293,35685,35687,en=orthography; spelling ;; uk=орфографія; правопис
+30365,35792,35793,pl=szastać
+30413,35861,35862,de=Bekehrung; Wendemanöver
+30565,36056,44094,uk=контрабанда
+30719,36294,36295,de=Tritt; Fußtritt
+30826,36493,36494,"de=Gänsesäger (Mergus merganser) ;; en=common merganser / goosander (Mergus merganser, bird) ;; uk=крех великий (птах)"
+30877,36600,46082,uk=наріст
+30877,36600,46083,uk=наріст
+30877,36600,46084,uk=наріст
+30977,36802,36803,uk=вшанувати (когось)
+31056,36950,36951,de=schräg; diagonal ;; uk=навскоси; косо
+31149,37119,37120,en=madness; insanity; craze ;; uk=божевілля; шаленство
+31375,37522,42459,de=Brecher; Zerkleinerungsmaschine ;; uk=дробарка
+31376,37523,42460,de=Brechanlage ;; en=crushing plant ;; uk=дробильний цех
+31531,37777,37778,de=Verbreiten; Fördern ;; en=propagating; disseminating; fostering ;; uk=поширення; плекання
+31736,38144,43046,uk=майстерність; витонченість
+31779,38236,38237,de=Begrüßung; Willkommen ;; en=greeting; welcome ;; uk=привітання
+31786,38263,38673,uk=світський
+31787,38264,38269,de=unterscheiden ;; en=to distinguish; to tell apart (perfective)
+31787,38265,38269,de=unterscheiden ;; en=to distinguish; to tell apart (perfective)
+31788,38266,38270,de=unterscheiden ;; en=to distinguish; to tell apart (imperfective)
+31820,38338,38339,de=zerrissen; zerlumpt ;; uk=подертий; порваний
+31864,38429,38457,de=Mondviertel
+31905,38497,38498,de=säuerlich ;; uk=кислуватий
+31936,38554,38555,de=Sesam ;; en=sesame (Sesamum)
+32092,38846,38847,de=schaukeln; wiegen ;; uk=гойдати; колисати
+32212,2506,44982,de=sanft; zart; feinfühlig ;; en=gentle; delicate; tactful ;; uk=делікатний; ніжний
+32213,39078,44994,uk=дуже легкий
+32288,39210,39211,uk=трупик
+32585,39704,39705,en=locomotion ;; uk=локомоція; пересування
+32751,40067,40128,uk=гарнішати
+32865,40313,40315,uk=ганебний
+32867,40322,40323,uk=вітряк; вентилятор
+32872,40330,40332,uk=саперна лопатка
+32985,40555,40556,uk=пожежний
+32992,40565,40566,uk=пожежний
+33036,40646,40649,"de=Kriech-Weide (Salix repens) ;; en=creeping willow (Salix repens, botany)"
+33494,15247,41528,de=Übung ;; uk=вправа
+33494,41524,41528,de=Übung ;; uk=вправа
+33494,41526,41527,de=Übungen ;; uk=вправи
+33494,41528,46823,de=Übung ;; uk=вправа
+33494,41528,46824,de=Übung ;; uk=вправа
+33795,42046,42047,de=Jingle; Kennmelodie ;; uk=джингл
+33989,42350,42351,de=ankommen; erreichen; gelangen ;; en=to arrive; to reach; to get to ;; uk=доходити; доїжджати
+34050,42489,42491,uk=риба-меч; мечник (іст.)
+34050,42490,42491,uk=риба-меч; мечник (іст.)
+34109,42619,42621,uk=м'якесенький
+34258,42852,42853,de=kritzeln; schmieren
+34302,42931,43434,uk=мінор (муз.)
+34302,42932,43434,uk=мінор (муз.)
+34360,43032,43033,de=rückwärts; nach hinten ;; en=backwards; rearwards ;; uk=назад; задом
+34413,43160,44821,en=dairy (adj.)
+34463,43252,43253,de=Marzipan ;; en=marzipan ;; uk=марципан
+34523,5733,43351,uk=чернець; монах
+34553,12296,43416,en=to wrestle; to grapple; to struggle
+34607,43504,43505,uk=монодрама
+34635,43551,43552,en=single-topic; monothematic
+34786,43813,46206,de=Muskel
+34902,44053,44054,uk=увічнювати
+34904,12904,47021,pl=przybór
+34933,44125,44126,de=Avocado
+34942,44146,44147,de=Straßenbauer; Straßenarbeiter ;; en=roadworker; highway engineer ;; uk=дорожник; шляховик
+35623,45312,45314,de=füllen (Küche); aufspießen
+35623,45312,45315,de=füllen (Küche); aufspießen
+35623,45313,45314,de=füllen (Küche); aufspießen
+35623,45313,45315,de=füllen (Küche); aufspießen
+35624,45316,45317,de=sich aufspießen; auflaufen
+35741,45512,45558,uk=найзручніше
+35742,45513,45559,uk=найзручніший
+35815,45623,46294,en=sketching; outlining
+35815,45623,46295,en=sketching; outlining
+35842,45671,45672,de=Waffeleisen ;; uk=вафельниця
+35902,45776,45778,de=verschlammen; anschwemmen
+35940,45841,45842,de=vollstopfen
+35941,45843,45845,de=sich vollstopfen
+35941,45844,45845,de=sich vollstopfen
+35956,45878,45993,uk=напружений; натягнутий
+35956,45879,45993,uk=напружений; натягнутий
+35956,45880,45993,uk=напружений; натягнутий
+36140,46240,46241,de=nachkommen; genug beschaffen
+36180,46325,46326,en=grievance; resentment (mieć pretensje do kogoś); claim/pretension
+36181,46327,46328,"en=claims; demands (law, plural of roszczenie) ;; uk=претензії; вимоги (юр.)"
+36185,46334,46336,de=Nachahmung; Imitation ;; uk=наслідування
+36185,46335,46336,de=Nachahmung; Imitation ;; uk=наслідування
+36264,30898,44149,de=Bau; Aufbau
+36295,21611,37388,de=hallo; tschüss; Ehre ;; en=hi; bye; hello; honour; respect ;; uk=привіт; честь
+36328,16574,18697,uk=пронос; діарея
+36353,30832,30833,uk=лоскотати
+36354,30834,30835,uk=лоскотання
+36367,36056,44094,uk=контрабанда
+36399,1201,35179,de=Tenne; Lehmboden ;; en=threshing floor; packed-earth floor ;; uk=тік (для молотьби); глиняна долівка
+36401,5732,30136,uk=черниця; монахиня
+36402,5733,43349,uk=чернець; монах
+36417,1664,36778,de=Einwohnerin von Kościerzyna ;; uk=мешканка Косьцежини
+36492,3423,42361,uk=мучеництво
+36495,43252,43253,de=Marzipan ;; en=marzipan ;; uk=марципан
+36499,30138,30139,de=Waldmeister (Galium odoratum) ;; uk=маренка запашна (Galium odoratum)
+36587,40565,40566,uk=пожежний
+36595,9214,18099,de=Gemüse
+36630,35685,35687,en=orthography; spelling ;; uk=орфографія; правопис
+36660,46327,46328,"en=claims; demands (law, plural of roszczenie) ;; uk=претензії; вимоги (юр.)"
+36687,19768,33642,de=sich erkälten ;; en=to catch a cold (perfective) ;; uk=застудитися
+36737,27748,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.)
+36737,27749,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.)
+36759,29194,29195,de=Egoistin
+36760,24767,29196,de=egoistisch; selbstsüchtig
+36766,22986,43958,uk=змова
+36801,36896,43879,uk=нишпорити; порпатися
+36874,32063,32672,uk=спільнота; громада
+36874,32670,32672,uk=спільнота; громада
+36979,42350,42351,de=ankommen; erreichen; gelangen ;; en=to arrive; to reach; to get to ;; uk=доходити; доїжджати
