@@ -1,0 +1,101 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+401,20382,bitka,23068,30816,uk=битка; бійка,5/4,RE-GLOSS,"(b) s1 (23068) is ""trick in card games"" (wziątka/sztych), s2 (30816) is ""meat cutlet"". Neither is `бійка` (fight). Re-gloss s1: `uk=взятка (у картярстві)`; s2: `uk=биток (м'ясна страва)`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 66891,66892]"
+402,20405,bladnica,23096,23119,de=Bleichsucht; Chlorose ;; en=chlorosis ;; uk=хлороз,4/4,KEEP-BOTH,(a) Near-identical definitions of chlorosis.
+403,20486,drobnostka,23186,41016,uk=дрібниця,4/4,KEEP-BOTH,(a) Near-identical definitions of trifle.
+404,20565,pôłeczkòwati,23282,38803,de=stäbchenförmig ;; en=rod-shaped; bacilliform ;; uk=паличкоподібний,4/4,KEEP-BOTH,(a) Near-identical definitions of rod-shaped.
+405,20948,ksãgòwô,23706,37902,de=Buchhalterin ;; uk=бухгалтерка,4/4,KEEP-BOTH,(a) Near-identical definitions of female accountant.
+406,20975,òkùpacjô,23734,38421,de=Besatzung; Okkupation ;; uk=окупація,4/6,KEEP-BOTH,(a) Isomorphic polysemy: military occupation and sit-in/occupation of a building.
+407,21029,bùlaj,23797,32503,uk=ілюмінатор,4/4,KEEP-BOTH,(a) Near-identical definitions of porthole.
+408,21071,bùrczenie,23846,37482,uk=бурчання,4/4,KEEP-BOTH,(a) Isomorphic polysemy: growling sound and stomach rumbling.
+409,21115,bùdlowi,23897,30389,uk=пляшковий,4/4,KEEP-BOTH,(a) Near-identical definitions (related to bottle).
+410,21453,pôrãdniowi,24271,34537,de=mehrtägig ;; en=several-day; multi-day ;; uk=кількаденний,4/4,KEEP-BOTH,(a) Near-identical definitions (lasting several days).
+411,21517,pôrãtomòwi,24338,34546,de=mehrbändig ;; uk=кількатомний,4/4,KEEP-BOTH,(a) Near-identical definitions (multi-volume).
+412,21572,parówka,24396,24397,de=Würstchen; Wiener Würstchen ;; uk=сосиска,6/4,RE-GLOSS,"(b) s2 (24397) is ""steam bath / facial steam / muggy air"". Re-gloss s2: `de=Dampfbad; Dampfbehandlung`, `uk=парова лазня; парова процедура`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 180252,158776]"
+413,21616,chraplëwi,24441,24746,uk=хрипкий,4/4,KEEP-BOTH,(a) Both senses mean hoarse/raspy.
+414,21750,chłonka,24599,39421,uk=лімфа,4/4,KEEP-BOTH,(a) Near-identical definitions of lymph.
+415,21820,fùchrowac,24689,30765,uk=халтурити; партачити,4/4,KEEP-BOTH,(a) Near-identical definitions of botching/doing sloppy work.
+416,21888,samòlubny,24767,29196,de=egoistisch; selbstsüchtig,4/4,KEEP-BOTH,(a) Near-identical definitions of selfish.
+417,21897,partizantka,24776,24777,de=Partisanenkrieg; Partisanin ;; uk=партизанка; партизанський рух,4/6,KEEP-BOTH,(a) Umbrella glosses explicitly cover both female partisan (s1) and guerrilla warfare (s2).
+418,22060,hamstrownik,24955,44096,uk=спекулянт,4/4,KEEP-BOTH,(a) Both senses describe a profiteer/speculator.
+419,22162,celësti,25093,36525,uk=огрядний; повний,4/4,KEEP-BOTH,(a) Near-identical definitions of overweight/obese.
+420,22179,granatowi,25112,31480,uk=темно-синій,4/4,KEEP-BOTH,(a) Both senses include navy blue (s2 is an umbrella definition).
+421,22322,kòktajl,25283,34995,uk=коктейль,4/4,KEEP-BOTH,(a) Near-identical definitions of cocktail/cocktail party.
+422,22367,drãczenié,25336,28324,de=Quälen; Peinigen ;; en=tormenting; torturing; harassing ;; uk=мучення; катування; гнічення,5/4,KEEP-BOTH,(a) Near-identical definitions of tormenting.
+423,22685,czãstosc,25686,25688,uk=частота,4/4,KEEP-BOTH,(a) Both senses mean frequency.
+424,22732,sztërë razë,25741,25757,de=viermal; vierfach ;; en=four times; fourfold,4/4,KEEP-BOTH,(a) Near-identical definitions of four times.
+425,22887,danié,25907,33777,uk=страва,4/4,KEEP-BOTH,(a) Near-identical definitions of dish/course.
+426,22936,dôwkòwac,25964,28210,uk=дозувати,4/4,KEEP-BOTH,(a) Near-identical definitions of dosing.
+427,22937,dôwkòwanié,25965,28211,uk=дозування,4/4,KEEP-BOTH,(a) Near-identical definitions of dosage/dosing.
+428,23161,depresjô,26212,44791,de=Niedergeschlagenheit; Depression ;; en=dejection; depression; despondency ;; uk=депресія; пригніченість,4/5,RE-GLOSS,"(b) s1 (26212) is ""geographic depression (area below sea level)"". Re-gloss s1: `de=Senke; Depression (Geografie)`, `en=depression (geography)`, `uk=депресія; западина (геогр.)`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 94824,58573,76632]"
+429,23348,krôjòbrôz,26424,36927,en=landscape; scenery,4/4,KEEP-BOTH,(a) Both senses mean landscape/view.
+430,23348,krôjòbrôz,26424,36928,en=landscape; scenery,4/4,KEEP-BOTH,(a) Both landscape and landscape painting fit `landscape`.
+431,23380,mërgający,42717,42720,uk=мерехтливий; миготливий,4/4,KEEP-BOTH,(a) Both senses mean flickering/shimmering.
+432,23428,penetrowac,26526,26527,uk=проникати; досліджувати,4/3,KEEP-BOTH,(a) Umbrella gloss explicitly covers both investigating (s1) and penetrating (s2).
+433,23540,òbłuda,26655,43489,de=Heuchelei; Scheinheiligkeit,4/4,KEEP-BOTH,(a) Near-identical definitions of hypocrisy.
+434,23568,czasowòsc,26685,26693,uk=тимчасовість,4/4,KEEP-BOTH,(a) Both senses mean temporality/temporary nature.
+435,23569,miesączkòwi,26687,26688,en=menstrual ;; uk=менструальний,4/4,KEEP-BOTH,(a) Near-identical definitions of menstrual.
+436,23614,cządowòsc,26685,26693,uk=тимчасовість,4/4,KEEP-BOTH,(a) Same sense pair as #434.
+437,23658,jachtôrz,26796,40457,de=Jäger ;; en=hunter; huntsman,4/4,KEEP-BOTH,(a) Near-identical definitions of hunter.
+438,23761,dupa,26944,26945,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.),5/5,RE-GLOSS,"(b) s2 (26945) is ""vulgar: female external genitalia"". Re-gloss s2: `de=weibliche Geschlechtsorgane (vulgär)`, `en=female genitalia (vulgar)`, `uk=жіночі статеві органи (вульг.)`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 96570,60295,78382]"
+439,23761,dupa,26944,26946,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.),5/5,KEEP-BOTH,"(a) Umbrella glosses cover buttocks (s1) and clumsy/inept person (`Idiot`/`ass`, s2)."
+440,23761,dupa,26945,26946,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.),5/5,RE-GLOSS,"(b) s1 (26945) resolved by #438; s2 keeps. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 96570,60295,78382]"
+441,23768,gwiôzdkòwi,26962,31766,de=Weihnachts- ;; uk=різдвяний,5/4,RE-GLOSS,"(b) s2 (31766) is ""related to a small star/asterisk"". Re-gloss s2: `de=Stern-; Sternchen-`, `uk=зірковий; зірочковий`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 118581,109714]"
+442,23769,wilia,26966,26967,de=Vorabend; Heiligabend (Wigilia) ;; uk=переддень; Святвечір,4/6,KEEP-BOTH,(a) Umbrella glosses cover both eve of a feast (s1) and Christmas Eve supper (s2).
+443,23817,kòsmòs,27045,27046,de=Kosmos; Weltraum; Weltall ;; en=cosmos; outer space; universe ;; uk=космос,5/5,KEEP-BOTH,(a) Umbrella glosses cover universe and outer space.
+444,23817,kòsmòs,27045,27047,de=Kosmos; Weltraum; Weltall ;; en=cosmos; outer space; universe ;; uk=космос,5/4,KEEP-BOTH,(a) `Kosmos`/`cosmos`/`космос` cover philosophical cosmos as well.
+445,23817,kòsmòs,27046,27047,de=Kosmos; Weltraum; Weltall ;; en=cosmos; outer space; universe ;; uk=космос,5/4,KEEP-BOTH,(a) Same as #443–#444.
+446,23826,doùczba,27184,27188,de=Weiterbildung ;; en=further education; supplementary training,4/4,KEEP-BOTH,(a) Near-identical definitions (imperfective/perfective verbal noun).
+447,23848,snoùbòrd,27105,27106,de=Snowboard ;; uk=сноуборд,4/6,KEEP-BOTH,(a) Isomorphic polysemy: the board and the sport.
+448,23871,doklepac sã,27627,28087,uk=достукатися,4/4,KEEP-BOTH,(a) Both senses mean to knock until answered / get through to someone.
+449,23996,trón,27292,31899,de=Thron,4/4,RE-GLOSS,"(b) s2 (31899) is ""evil spirit, destroyer in Kashubian demonology"". Re-gloss s2: `de=böser Geist; Zerstörer (kaschubische Dämonologie)`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 187950]"
+450,24013,dozérca,27316,27318,de=Hausmeister; Aufseher; Wärter ;; en=caretaker; janitor; custodian; overseer; warden ;; uk=наглядач; доглядач; двірник,5/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both caretaker/janitor (s1) and overseer/zookeeper (s2).
+451,24218,kòkòs,27644,27645,de=Kokosnuss; Kokospalme; großes Geld (Plural: kokosy) ;; uk=кокос; великі гроші (мн.),6/4,KEEP-BOTH,(a) Umbrella glosses cover both coconut palm (s1) and coconut fruit (s2).
+452,24222,akùszerka,27654,27655,de=Hebamme ;; en=midwife ;; uk=акушерка,4/4,KEEP-BOTH,(a) Both historical/lay midwife and certified midwife map to `Hebamme`/`midwife`/`акушерка`.
+453,24290,semieniowi,27748,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.),6/4,KEEP-BOTH,(a) Both senses relate to seed.
+454,24290,semieniowi,27749,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.),6/4,KEEP-BOTH,(a) Umbrella glosses cover both seminal fluid (s1) and general seed/semen (s2).
+455,24541,tłómaczëc sã,28162,28163,uk=виправдовуватися,4/4,KEEP-BOTH,(a) Near-identical definitions of justifying/excusing oneself.
+456,24728,tërlëka,28429,28433,uk=мотлох; старі меблі; руїна (про авто),4/7,KEEP-BOTH,(a) Umbrella gloss explicitly covers both old furniture (s1) and jalopy/wreck of a vehicle (s2).
+457,24736,wróżba,28440,28441,de=Wahrsagung; Prophezeiung; Vorzeichen ;; uk=ворожіння; пророцтво; прикмета,4/6,KEEP-BOTH,(a) Umbrella glosses cover both prophecy/omen (s1) and act of fortune-telling (s2).
+458,24884,dwùlatk,28627,28683,de=Zweijähriger; Zweijähriges,4/4,KEEP-BOTH,(a) Near-identical definitions of a two-year-old.
+459,24982,dëbeltżeniałosc,28752,28753,en=bigamy,4/4,KEEP-BOTH,(a) Near-identical definitions of bigamy.
+460,25137,tëpichòwi,28948,34809,uk=килимовий,4/4,KEEP-BOTH,(a) Both senses mean relating to a carpet/rug.
+461,25294,dżul,29141,33555,de=Joule ;; en=joule (unit of energy) ;; uk=джоуль,4/4,KEEP-BOTH,(a) Near-identical definitions of joule.
+462,25303,edicjô,29162,30776,de=Edition; Ausgabe; Auflage ;; en=edition; issue; publication ;; uk=видання; випуск,5/4,KEEP-BOTH,(a) Both publishing/edition and text-editing/preparation fit `Edition`/`edition`/`видання`.
+463,25324,samòlubka,29194,29195,de=Egoistin,4/4,KEEP-BOTH,(a) Near-identical definitions of selfish woman.
+464,25562,nadczidka,29504,45922,uk=згадка,4/4,KEEP-BOTH,(a) Near-identical definitions of a mention.
+465,25780,na pòszëkù,29792,29799,de=in Bereitschaft,4/4,KEEP-BOTH,"(a) Near-identical definitions (""at the ready"")."
+466,25781,służba,29793,46996,"de=Dienst (Gesundheitswesen; Militärdienst); Dienerschaft ;; en=service (służba zdrowia, healthcare; służba wojskowa); domestic servants (collective) ;; uk=служба; прислуга",4/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both service (s1) and domestic service/servants (s2).
+467,25781,służba,29794,46996,"de=Dienst (Gesundheitswesen; Militärdienst); Dienerschaft ;; en=service (służba zdrowia, healthcare; służba wojskowa); domestic servants (collective) ;; uk=служба; прислуга",4/5,KEEP-BOTH,(a) Same as #466.
+468,25831,rérka,29875,29876,"de=Backröhre; Bratofen ;; en=oven (in a stove, regional/dated) ;; uk=духовка; духова шафа",4/5,KEEP-BOTH,(a) Both senses describe a stove oven/warming compartment.
+469,25872,zdrowi,29929,29930,de=gesund ;; uk=здоровий,4/6,KEEP-BOTH,(a) Isomorphic: healthy (person) and sound/wholesome (food).
+470,25872,zdrowi,29930,29931,de=gesund ;; uk=здоровий,6/4,KEEP-BOTH,(a) Isomorphic: wholesome and beneficial to health.
+471,25872,zdrowi,29930,29933,de=gesund ;; uk=здоровий,6/4,KEEP-BOTH,(a) Isomorphic: sound/reasonable (gesunder Menschenverstand / здоровий глузд).
+472,25928,lékarzenié,30007,38322,uk=лікування,4/4,KEEP-BOTH,(a) Both senses mean healing/medical treatment.
+473,25936,pùchnąc,44932,44933,de=anschwellen; aufquellen,4/4,KEEP-BOTH,(a) Aspectual pair (perfective/imperfective) of swelling.
+474,25938,napùchnąc,30020,46024,de=anschwellen,4/4,KEEP-BOTH,(a) Near-identical definitions of swelling up.
+475,25971,ferie,30065,30070,de=Ferien; Winterferien ;; en=winter holidays; school break ;; uk=канікули (зимові),5/4,KEEP-BOTH,(a) Both senses mean school break/holidays.
+476,26032,prząszczka,30138,30139,de=Waldmeister (Galium odoratum) ;; uk=маренка запашна (Galium odoratum),4/4,KEEP-BOTH,(a) Near-identical botanical definitions of sweet woodruff.
+477,26306,fòrmòwanié,30506,37962,uk=формування,4/4,KEEP-BOTH,(a) Near-identical definitions of forming/shaping.
+478,26476,fërkòtac,30772,30773,de=surren; schwirren; flattern ;; en=to whirr; to flutter; to flap ;; uk=хурчати; тріпотіти; шуміти,5/4,KEEP-BOTH,(a) Umbrella glosses cover both flags fluttering in wind (s1) and birds flapping/whirring (s2).
+479,26476,fërkòtac,30772,46779,de=surren; schwirren; flattern ;; en=to whirr; to flutter; to flap ;; uk=хурчати; тріпотіти; шуміти,5/4,KEEP-BOTH,(a) Umbrella glosses cover fluttering (s1) and whirring/buzzing (s2).
+480,26511,gëldzëc,30832,30833,uk=лоскотати,4/4,KEEP-BOTH,(a) Near-identical definitions of tickling.
+481,26512,gëldzenié,30834,30835,uk=лоскотання,4/4,KEEP-BOTH,(a) Near-identical definitions of tickling (noun).
+482,26522,gôdajnosc,30856,30862,de=Geschwätzigkeit; Redseligkeit ;; uk=балакучість,4/4,KEEP-BOTH,(a) Both senses mean talkativeness/loquacity.
+483,26533,gala,30872,30878,de=Gala; Festveranstaltung,4/7,KEEP-BOTH,(a) `Gala` covers both gala event and gala dress.
+484,26541,wëpôlec,13355,30889,de=verbrennen; einen Sonnenbrand bekommen ;; en=to burn down; to get sunburnt; to burn out (perfective) ;; uk=згоріти; спалитися,4/5,KEEP-BOTH,(a) Umbrella glosses cover both burning down (s1) and getting scorched/sunburnt (s2).
+485,26544,bùdowniô,30898,44149,de=Bau; Aufbau,7/4,KEEP-BOTH,(a) `Bau` covers both construction work (s1) and building under construction (s2).
+486,26665,gaznik,31069,34141,uk=карбюратор,4/4,KEEP-BOTH,(a) Near-identical definitions of carburetor.
+487,26947,pùma,31416,38001,de=Puma; Berglöwe ;; en=cougar; puma; mountain lion ;; uk=пума; кугуар,7/4,KEEP-BOTH,(a) Near-identical definitions of puma/cougar.
+488,27102,grużlowati,31608,31614,uk=грудкуватий; вузлуватий,4/4,KEEP-BOTH,(a) Both senses mean lumpy/nodular.
+489,27144,wòlnosc,31658,31659,uk=свобода; воля,4/4,KEEP-BOTH,(a) Near-identical definitions of freedom.
+490,27438,het,32030,32031,de=weit weg; dort hinten ;; uk=ген; ген-ген (далеко),4/4,RE-GLOSS,"(b) s2 (32031) is ""very long ago"" (temporal, not spatial). Re-gloss s2: `de=vor langer Zeit; längst`, `uk=дуже давно`. [verified against the definitions 2027-01-02; applied by V1_0_85: rows 118911,110055]"
+491,27465,wspólnota,32063,32672,uk=спільнота; громада,4/4,KEEP-BOTH,(a) Both senses mean community/commonality.
+492,27465,wspólnota,32670,32672,uk=спільнота; громада,4/4,KEEP-BOTH,(a) Both senses mean community.
+493,27705,srąb,36529,36530,"de=Korps; Rumpf; Korpus ;; en=corps (military, diplomatic); torso; body (of a machine); text corpus ;; uk=корпус",4/5,KEEP-BOTH,(a) Umbrella glosses cover torso (s1) and main body of a building (s2).
+494,27705,srąb,36530,36531,"de=Korps; Rumpf; Korpus ;; en=corps (military, diplomatic); torso; body (of a machine); text corpus ;; uk=корпус",5/4,KEEP-BOTH,(a) Umbrella glosses cover main body of a building (s1) and machine casing/body (s2).
+495,27711,szkelet,32383,36775,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) Near-identical definitions of anatomical skeleton.
+496,27711,szkelet,32383,36776,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,"(a) Umbrella gloss covers skeleton (s1) and framework/outline (`Gerüst`, s2)."
+497,27711,szkelet,32384,36775,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) `Gerippe` covers very thin person (s1) and skeleton (s2).
+498,27711,szkelet,32384,36776,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) Umbrella gloss covers thin person (`Gerippe`) and framework (`Gerüst`).
+499,27711,szkelet,32385,36775,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) Umbrella gloss covers building framework (`Gerüst`) and skeleton.
+500,27711,szkelet,32385,36776,de=Skelett; Gerippe; Gerüst,4/4,KEEP-BOTH,(a) Both senses mean structural framework.
