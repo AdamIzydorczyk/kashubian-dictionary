@@ -1,0 +1,44 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+601,35741,nôwëgòdni,45512,45558,uk=найзручніше,4/4,KEEP-BOTH,(a) Isomorphic: most handily and most comfortably.
+602,35742,nôwëgòdniészi,45513,45559,uk=найзручніший,4/4,KEEP-BOTH,(a) Isomorphic: handiest and most comfortable.
+603,35815,nacéchòwanié,45623,46294,en=sketching; outlining,4/4,KEEP-BOTH,(a) Both senses mean sketching/outlining.
+604,35815,nacéchòwanié,45623,46295,en=sketching; outlining,4/4,KEEP-BOTH,(a) Both outlining a plan and presenting cursorily fit.
+605,35842,wafelnica,45671,45672,de=Waffeleisen ;; uk=вафельниця,4/4,KEEP-BOTH,(a) Both wafer iron and waffle maker map to `Waffeleisen`/`вафельниця`.
+606,35902,naszlamòwac,45776,45778,de=verschlammen; anschwemmen,4/4,KEEP-BOTH,(a) Aspectual pair (silt up).
+607,35940,nasztopac,45841,45842,de=vollstopfen,4/4,KEEP-BOTH,(a) Aspectual pair (stuff full).
+608,35941,nasztopac sã,45843,45845,de=sich vollstopfen,4/4,RE-GLOSS,"(b) s1 (45843) is ""to arrive in huge numbers so it is crowded"". Re-gloss s1: `de=sich dicht drängen; sich vollpacken (Menge)`. [verified against the definitions 2027-01-02; applied by V1_0_87: rows 176515]"
+609,35941,nasztopac sã,45844,45845,de=sich vollstopfen,4/4,KEEP-BOTH,(a) Aspectual pair (stuff oneself with food).
+610,35956,napiãti,45878,45993,uk=напружений; натягнутий,4/4,KEEP-BOTH,(a) Both senses mean tense/anxious.
+611,35956,napiãti,45879,45993,uk=напружений; натягнутий,4/4,KEEP-BOTH,(a) Both tense/conflict-prone and anxious fit `напружений`.
+612,35956,napiãti,45880,45993,uk=напружений; натягнутий,4/4,KEEP-BOTH,(a) Tight/demanding schedule (`напружений графік`) and anxious fit.
+613,36140,nastarczëc,46240,46241,de=nachkommen; genug beschaffen,4/4,KEEP-BOTH,(a) Aspectual pair (keep up with supplying).
+614,36180,pretensjô,46325,46326,en=grievance; resentment (mieć pretensje do kogoś); claim/pretension,4/7,KEEP-BOTH,(a) Umbrella gloss explicitly covers both grievance (s1) and claim/demand (s2).
+615,36181,żądania,46327,46328,"en=claims; demands (law, plural of roszczenie) ;; uk=претензії; вимоги (юр.)",4/6,KEEP-BOTH,(a) Both general and civil-law claims/demands fit.
+616,36185,nasladowanié,46334,46336,de=Nachahmung; Imitation ;; uk=наслідування,4/4,KEEP-BOTH,(a) Both senses mean imitation/modeling after.
+617,36185,nasladowanié,46335,46336,de=Nachahmung; Imitation ;; uk=наслідування,4/4,KEEP-BOTH,(a) Same as #616.
+618,36264,bùdacjô,30898,44149,de=Bau; Aufbau,7/4,KEEP-BOTH,(a) Same sense pair as #485 (`bùdowniô`).
+619,36295,czesc,21611,37388,de=hallo; tschüss; Ehre ;; en=hi; bye; hello; honour; respect ;; uk=привіт; честь,4/5,HELD,"(c) Same sense pair as #381 (`tcza`); greeting glosses do not match either definition. [HELD — same sense pair as unit 381 (tcza 21611/37388), already an owner data question via V1_0_84 (D64); rows untouched]"
+620,36328,drzistawica,16574,18697,uk=пронос; діарея,4/4,KEEP-BOTH,(a) Same sense pair as #305 (`drzistówka`).
+621,36353,gëdlac,30832,30833,uk=лоскотати,4/4,KEEP-BOTH,(a) Same sense pair as #480 (`gëldzëc`).
+622,36354,gëdlanié,30834,30835,uk=лоскотання,4/4,KEEP-BOTH,(a) Same sense pair as #481 (`gëldzenié`).
+623,36367,hamster,36056,44094,uk=контрабанда,4/4,KEEP-BOTH,(a) Same sense pair as #537 (`szmùgel`).
+624,36401,klôsztornica,5732,30136,uk=черниця; монахиня,4/4,KEEP-BOTH,(a) Same sense pair as #113 (`zôkònnica`).
+625,36402,klôsztornik,5733,43349,uk=чернець; монах,4/4,KEEP-BOTH,(a) Same sense pair as #114 (`zôkònnik`).
+626,36417,kòscérzónka,1664,36778,de=Einwohnerin von Kościerzyna ;; uk=мешканка Косьцежини,4/4,KEEP-BOTH,(a) Same sense pair as #8 (`kòscérzniôczka`).
+627,36492,mãczelnictwò,3423,42361,uk=мучеництво,4/4,KEEP-BOTH,(a) Same sense pair as #54 (`mãczeństwò`).
+628,36495,mãdlanik,43252,43253,de=Marzipan ;; en=marzipan ;; uk=марципан,5/4,KEEP-BOTH,(a) Same sense pair as #586 (`marcëpón`).
+629,36499,marzónka,30138,30139,de=Waldmeister (Galium odoratum) ;; uk=маренка запашна (Galium odoratum),4/4,KEEP-BOTH,(a) Same sense pair as #476 (`prząszczka`).
+630,36587,òd ògnia,40565,40566,uk=пожежний,4/4,KEEP-BOTH,(a) Same sense pair as #569 (`ògniowi`).
+631,36595,ògrodzëzna,9214,18099,de=Gemüse,4/4,KEEP-BOTH,(a) Same sense pair as #182 (`ògardowizna`).
+632,36630,pisowniô,35685,35687,en=orthography; spelling ;; uk=орфографія; правопис,4/6,KEEP-BOTH,(a) Same sense pair as #534 (`òrtografiô`).
+633,36660,pretensje,46327,46328,"en=claims; demands (law, plural of roszczenie) ;; uk=претензії; вимоги (юр.)",4/6,KEEP-BOTH,(a) Same sense pair as #615 (`żądania`).
+634,36687,przeznobic sã,19768,33642,de=sich erkälten ;; en=to catch a cold (perfective) ;; uk=застудитися,4/4,KEEP-BOTH,(a) Same sense pair as #341 (`zaznobic sã`).
+635,36737,semiénny,27748,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.),6/4,KEEP-BOTH,(a) Same sense pair as #453 (`semieniowi`).
+636,36737,semiénny,27749,46188,de=Samen-; Saatgut- ;; en=seed; seminal (adj.),6/4,KEEP-BOTH,(a) Same sense pair as #454 (`semieniowi`).
+637,36759,sobiszka,29194,29195,de=Egoistin,4/4,KEEP-BOTH,(a) Same sense pair as #463 (`samòlubka`).
+638,36760,sobiszowati,24767,29196,de=egoistisch; selbstsüchtig,4/4,KEEP-BOTH,(a) Same sense pair as #416 (`samòlubny`).
+639,36766,sprzësëga,22986,43958,uk=змова,4/4,KEEP-BOTH,(a) Same sense pair as #398 (`zmòwa`).
+640,36801,sznëpòrzëc,36896,43879,uk=нишпорити; порпатися,7/4,KEEP-BOTH,(a) Same sense pair as #275 (`sznëkrowac`).
+641,36874,wespòlëzna,32063,32672,uk=спільнота; громада,4/4,KEEP-BOTH,(a) Same sense pair as #491 (`wspólnota`).
+642,36874,wespòlëzna,32670,32672,uk=спільнота; громада,4/4,KEEP-BOTH,(a) Same sense pair as #492 (`wspólnota`).
+643,36979,lësowac*,42350,42351,de=ankommen; erreichen; gelangen ;; en=to arrive; to reach; to get to ;; uk=доходити; доїжджати,5/5,HELD,"(c) Same sense pair as #577 (`lësëc`); glosses mean ""to arrive/reach"" and match neither definition. [HELD — same sense pair as unit 577 (lësëc 42350/42351), already an owner data question via V1_0_86 (D66); rows untouched]"
