@@ -1,0 +1,101 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+1,1054,klekòt,1195,1196,de=Klappern (Storch); Geklapper; Rattern ;; pl=klekot ;; uk=клекіт (лелеки); торохтіння,4/4,RE-GLOSS,"(b) s1=clattering sound, s2=stork (colloquial). `pl=klekot` KEEP-BOTH; re-gloss s2 (1196): `de=Storch (umgangssprachlich)`, `uk=лелека (розм.)` (completes 09a §3c note)."
+2,1134,kluka,1308,46167,de=Glucke; Bruthenne ;; uk=квочка,4/4,KEEP-BOTH,(a) Both senses refer to a brooding hen/female bird; `Glucke`/`квочка` cover both.
+3,1216,*kòbiela,1401,35483,de=Spankorb; Beerenkorb,4/4,RE-GLOSS,"(b) s1=berry/mushroom chip basket, s2=lidded basket of splints/wicker. Re-gloss s2 (35483): `de=Deckelkorb (aus Span oder Weide)`."
+4,1230,asekùracjô,1417,1418,de=Versicherung; Sicherung ;; en=insurance; belaying; protection ;; uk=страхування; страхівка,4/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both safety/belaying (s1) and financial insurance (s2).
+5,1310,kòmédiantka,1520,5455,de=Komödiantin ;; en=female comedian; play-actor; poseuse ;; uk=комедіантка,4/5,KEEP-BOTH,(a) Both senses (pretender/poseuse and jokester/unserious person) are covered by the umbrella glosses.
+6,1374,kòpa,1591,1592,en=threescore (60); heap/pile; shock (of sheaves); a lot (kopa lat) ;; uk=копа (60 штук; стіг сіна),4/7,KEEP-BOTH,(a) Umbrella glosses explicitly list both 60 units (s1) and heap/pile/stack (s2).
+7,1398,kòrbôcz,1621,28860,de=Peitsche,5/4,KEEP-BOTH,(a) Both senses are types of whips; `Peitsche` translates both.
+8,1433,kòscérzniôczka,1664,36778,de=Einwohnerin von Kościerzyna ;; uk=мешканка Косьцежини,4/4,KEEP-BOTH,(a) Near-identical definitions (female resident of Kościerzyna); glosses fit both.
+9,1434,kòscérzôk,1665,36777,de=Einwohner von Kościerzyna ;; uk=мешканець Косьцежини,4/4,KEEP-BOTH,(a) Near-identical definitions (male resident of Kościerzyna); glosses fit both.
+10,1459,kòszlawòsc,1692,8020,de=Schiefheit; Verkrümmung ;; en=crookedness; lopsidedness; knock-knees ;; uk=викривленість; клишоногість,5/4,KEEP-BOTH,(a) Umbrella glosses cover both crookedness of objects (s1) and limb deformity (s2).
+11,1523,kòżëch,1760,30789,de=Pelz; Fell; Pelzmantel ;; en=fur; pelt; fur coat ;; uk=хутро; шуба,5/4,KEEP-BOTH,(a) Both senses describe warm winter outerwear of animal fur/imitation fur; glosses fit both.
+12,1595,krajac,1839,36914,uk=краяти; різати,4/4,KEEP-BOTH,(a) Both senses mean cutting into parts/pieces.
+13,1595,krajac,1839,36915,uk=краяти; різати,4/4,KEEP-BOTH,(a) `різати` covers cutting/scoring a surface as well as cutting into pieces.
+14,1595,krajac,1839,36916,uk=краяти; різати,4/4,RE-GLOSS,"(b) s2 (36916) is ""to perform a surgical operation"". Re-gloss s2: `uk=оперувати (хірургічно)`."
+15,1595,krajac,28044,36914,uk=краяти; різати,4/4,KEEP-BOTH,(a) Both senses (tailoring cut / cutting into parts) are covered by `краяти; різати`.
+16,1595,krajac,28044,36915,uk=краяти; різати,4/4,KEEP-BOTH,(a) Covered by `різати` (see #13).
+17,1595,krajac,28044,36916,uk=краяти; різати,4/4,RE-GLOSS,(b) Same s2 (36916) as #14; re-gloss s2: `uk=оперувати (хірургічно)`.
+18,1658,krëchi,1910,11113,de=spröde; brüchig; Mürbe- (Teig) ;; en=brittle; fragile; crisp/shortcrust (ciasto kruche) ;; uk=крихкий; ламкий; пісочний (про тісто),5/5,RE-GLOSS,"(b) Neither wood sense is pastry/dough. Re-gloss 1910 & 11113 to remove pastry qualifiers (`de=spröde; brüchig`, `en=brittle; fragile`, `uk=крихкий; ламкий`) or `11113` as `morsch; brüchig` / `decaying; crumbling`."
+19,1658,krëchi,1910,24854,en=brittle; fragile; crisp/shortcrust (ciasto kruche),5/5,RE-GLOSS,(b) s2 (24854) is edible/easy to chew. Re-gloss 24854: `en=crisp; tender (easy to chew)`.
+20,1658,krëchi,11113,24854,en=brittle; fragile; crisp/shortcrust (ciasto kruche),5/5,RE-GLOSS,(b) Resolved by #18 and #19.
+21,1660,krëchòsc,1912,24881,de=Sprödigkeit; Brüchigkeit; Mürbheit ;; en=fragility; brittleness; crumbliness ;; uk=крихкість; ламкість,5/4,RE-GLOSS,"(b) s2 (24881) is figurative human delicacy/vulnerability. Re-gloss s2: `de=Zerbrechlichkeit; Empfindlichkeit`, `en=fragility; delicacy; sensitivity`, `uk=крихкість; вразливість; делікатність`."
+22,1800,krzesznia,2063,11586,de=Süßkirsche; Vogelkirsche ;; en=sweet cherry; wild cherry (tree) ;; uk=черешня,5/4,RE-GLOSS,"(b) `de` and `uk` KEEP-BOTH (isomorphic tree/fruit). Re-gloss `en` on s2 (11586, fruit): `en=sweet cherry; wild cherry (fruit)`."
+23,1802,czerz,2065,37745,de=Strauch; Busch ;; uk=кущ,4/4,KEEP-BOTH,(a) Both senses define shrub/bush.
+24,1810,krzikôcz,2073,12139,de=Schreihals; Meckerer; Krakeeler ;; uk=крикун,6/4,KEEP-BOTH,(a) Both senses (noisy person / loud talker) fit `Schreihals`/`крикун`.
+25,1811,krzikôczka,2074,12147,de=Schreihals (weiblich); Zeterin ;; uk=крикуха,6/4,KEEP-BOTH,(a) Female equivalent of #24; glosses fit both senses.
+26,1818,krzëwic sã,2081,12181,de=sich verziehen; das Gesicht verziehen ;; en=to warp; to wince; to pull a face ;; uk=кривитися,6/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both warping (s1) and grimacing/disapproval (s2).
+27,1881,sztôłt,2149,12364,"de=Form; Gestalt ;; en=shape; form; figure (plural: kształty, curves) ;; uk=форма; обрис",5/4,KEEP-BOTH,"(a) Both senses (external appearance / outline, figure) are covered by these glosses."
+28,1902,kùczer,21914,27779,uk=візник,4/4,KEEP-BOTH,(a) Both senses (coachman / cab driver) translate to `візник`.
+29,1928,kùlac,2205,2206,de=rollen; kugeln (regional) ;; en=to roll (Greater Poland / Silesian / Kashubian regionalism) ;; uk=котити (діал.),5/4,RE-GLOSS,"(b) s2 (2206) is ""to steal escaping caught fish"". Re-gloss s2: `de=entwischende gefangene Fische stehlen`, `en=to steal escaping caught fish`, `uk=красти спійману рибу, що вислизає`."
+30,1952,kùńc,2235,13079,de=Ende; Schluss; Spitze ;; en=end; finish; tip ;; uk=кінець,4/5,KEEP-BOTH,(a) Isomorphic polysemy (temporal end + spatial end/tip) covered by all three glosses.
+31,2089,kwit,2390,38604,uk=квитанція; розписка,4/4,KEEP-BOTH,(a) Both senses are written confirmation/receipt.
+32,2121,le,2436,33463,de=nur; bloß (mundartlich/veraltet) ;; en=only; just (dialectal/archaic) ;; uk=лише; тільки (діал.),5/4,KEEP-BOTH,"(a) Both senses are the restrictive particle ""only/just""."
+33,2183,letczi,2506,44982,de=sanft; zart; feinfühlig ;; en=gentle; delicate; tactful ;; uk=делікатний; ніжний,5/4,RE-GLOSS,"(b) s1 (2506) is ""having quick, precise, light movements"". Glosses fit s2 (low intensity) better, though `tactful`/`feinfühlig` don't fit either. Re-gloss s1 (2506): `de=leicht; geschmeidig; flink`, `en=light; nimble; agile`, `uk=легкий; вправний`."
+34,2184,letkò,2507,2508,de=leicht; mühelos,4/4,KEEP-BOTH,"(a) Isomorphic polysemy: `leicht` covers both ""lightly/not heavily"" and ""easily/effortlessly""."
+35,2188,letkòsc,2512,2513,uk=легкість,4/4,KEEP-BOTH,(a) Isomorphic polysemy: `легкість` covers both low weight and simplicity.
+36,2195,lewi,2524,39250,uk=лівий,4/3,KEEP-BOTH,(a) `лівий` covers both left-side and counterfeit/fake (colloquial).
+37,2195,lewi,2524,39251,uk=лівий,4/3,KEEP-BOTH,(a) `лівий` covers both left-side and illegal/shady.
+38,2195,lewi,2524,39252,uk=лівий,4/3,RE-GLOSS,"(b) s2 (39252) is ""of a voice: low, bass"". Re-gloss s2: `uk=низький; басовий (про голос)`."
+39,2195,lewi,2524,39253,uk=лівий,4/3,KEEP-BOTH,(a) Left-hand door = `лівий` (ліві двері).
+40,2195,lewi,2524,39254,uk=лівий,4/3,KEEP-BOTH,(a) Reverse/wrong side of fabric = `лівий` (лівий бік тканини).
+41,2206,léjkòwati,2535,39046,de=trichterförmig,4/4,KEEP-BOTH,(a) Both senses relate to funnel / funnel-shaped.
+42,2229,lëchi,2560,44232,de=dürftig; erbärmlich; schäbig; schlecht ;; uk=поганий; убогий; мізерний,7/4,RE-GLOSS,"(b) s2 (44232) is ""of eyes casting an evil eye/spell"". Re-gloss s2: `de=einen bösen Blick werfend`, `uk=зурочливий (про очі)`."
+43,2230,lëchò*,2561,28239,de=Teufel; Unheil; Pech ;; en=evil spirit; devil; misfortune (licho nie śpi) ;; uk=лихо; чорт,5/4,RE-GLOSS,"(b) s2 (28239) is ""odd number (in the game cetno i licho)"". Re-gloss s2: `de=ungerade Zahl`, `en=odd number`, `uk=непарне число`."
+44,2263,lësëca,2603,42357,uk=лисиця,7/4,KEEP-BOTH,(a) Isomorphic polysemy: `лисиця` covers both vixen and sly woman.
+45,2355,lózowac,2710,2711,de=lockern; lösen; abschalten ;; en=to loosen; to slacken; to chill out (colloquial),8/4,RE-GLOSS,"(b) s2 (2711) is ""to shift a vehicle into neutral"". Re-gloss s2: `de=in den Leerlauf schalten`, `en=to shift into neutral`."
+46,2525,łëkòwi,2902,40594,de=Bast- ;; en=bast (adj.),4/4,KEEP-BOTH,"(a) Both senses (""related to bast"" / ""made of bast"") map to `Bast-` / `bast (adj.)`."
+47,2536,łëska,2915,46872,pl=łyska,7/4,KEEP-BOTH,(a) Polish `łyska` covers both the blazed mare/cow and the coot bird.
+48,2588,łóno,2972,2973,en=womb; bosom; lap (literary: na łonie natury) ;; uk=лоно,5/6,KEEP-BOTH,(a) Umbrella glosses cover both womb (s1) and lap (s2).
+49,2615,macerzónka,3001,40713,pl=macierzanka ;; uk=чебрець,4/4,KEEP-BOTH,(a) Near-identical botanical definitions of wild thyme.
+50,2673,malôrka,3068,18913,de=Malerin ;; uk=художниця; малярка,4/3,KEEP-BOTH,(a) `Malerin` is isomorphic; `uk` umbrella covers both artist (`художниця`) and house painter (`малярка`).
+51,2977,rabùnk,3401,31455,de=Raub; Plünderung,4/4,KEEP-BOTH,(a) Near-identical definitions of robbery/plunder.
+52,2981,rabùsznik,3405,31456,uk=грабіжник,4/4,KEEP-BOTH,(a) Near-identical definitions of robber/plunderer.
+53,2991,mãcze(n)nik / mãczelnik,3415,42360,uk=мученик,4/4,KEEP-BOTH,(a) `мученик` covers both religious martyr and pejorative self-proclaimed martyr.
+54,2999,mãczeństwò,3423,42361,uk=мучеництво,4/4,KEEP-BOTH,(a) Same isomorphic polysemy as #53.
+55,3060,mechòwi,3492,41798,de=Moos- ;; en=moss (adj.) ;; uk=моховий,4/4,KEEP-BOTH,"(a) Near-identical definitions (""related to moss"")."
+56,3304,miecz,3767,42508,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s2 (42508) is ""flat rung of a ladder"". Re-gloss s2: `de=flache Leitersprosse`."
+57,3304,miecz,3767,42509,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s2 (42509) is ""flat spoke of a wheelbarrow wheel"". Re-gloss s2: `de=flache Speiche (eines Schubkarrenrades)`."
+58,3304,miecz,3767,42510,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s2 (42510) is ""vertical slat in the middle of a yoke"". Re-gloss s2: `de=senkrechtes Brettchen im Joch`."
+59,3304,miecz,3767,42511,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s2 (42511) is ""sword-shaped tool for scutching flax"". Re-gloss s2: `de=Schwingmesser (zur Flachsreinigung)`."
+60,3304,miecz,3767,42512,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s2 (42512) is ""horizontal rail in a fence"". Re-gloss s2: `de=Querlatte im Zaun`."
+61,3304,miecz,3767,42513,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s2 (42513) is ""board holding the wind-board on a thatched roof"". Re-gloss s2: `de=Brettchen am Windbrett des Strohdachs`."
+62,3304,miecz,3768,42508,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,"(b) s1 (3768) is ""upper crossbar of a harrow"". Re-gloss s1: `de=oberer Querbalken einer Egge`; s2 resolved by #56."
+63,3304,miecz,3768,42509,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,(b) Resolved by #62 and #57.
+64,3304,miecz,3768,42510,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,(b) Resolved by #62 and #58.
+65,3304,miecz,3768,42511,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,(b) Resolved by #62 and #59.
+66,3304,miecz,3768,42512,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,(b) Resolved by #62 and #60.
+67,3304,miecz,3768,42513,de=Schwert (Waffe; Segelboot),4/3,RE-GLOSS,(b) Resolved by #62 and #61.
+68,3304,miecz,42508,42514,de=Schwert (Waffe; Segelboot),3/4,RE-GLOSS,(b) s2 (42514) is centerboard of a sailboat (`Schwert (Segelboot)` fits); s1 resolved by #56.
+69,3304,miecz,42509,42514,de=Schwert (Waffe; Segelboot),3/4,RE-GLOSS,(b) s2 keeps; s1 resolved by #57.
+70,3304,miecz,42510,42514,de=Schwert (Waffe; Segelboot),3/4,RE-GLOSS,(b) s2 keeps; s1 resolved by #58.
+71,3304,miecz,42511,42514,de=Schwert (Waffe; Segelboot),3/4,RE-GLOSS,(b) s2 keeps; s1 resolved by #59.
+72,3304,miecz,42512,42514,de=Schwert (Waffe; Segelboot),3/4,RE-GLOSS,(b) s2 keeps; s1 resolved by #60.
+73,3304,miecz,42513,42514,de=Schwert (Waffe; Segelboot),3/4,RE-GLOSS,(b) s2 keeps; s1 resolved by #61.
+74,3330,miesąc,3797,3798,uk=місяць,4/4,KEEP-BOTH,(a) Isomorphic polysemy: `місяць` means both moon and month.
+75,3530,milny,4027,43876,uk=помилковий; хибний,6/4,KEEP-BOTH,(a) Both senses (deceptive/false and erroneous) fit `помилковий; хибний`.
+76,3586,mniszka,4088,43352,uk=черниця; монахиня,4/4,KEEP-BOTH,(a) Near-identical definitions of nun.
+77,3732,mòc,4249,43355,uk=сила; міць; потужність,7/4,KEEP-BOTH,"(a) Umbrella gloss explicitly covers both physical/spiritual strength (s1) and physics power (`потужність`, s2)."
+78,3745,mòdrawi,4267,43370,de=bläulich ;; uk=блакитнуватий; синюватий,5/4,KEEP-BOTH,(a) Both senses relate to bluish/blue color.
+79,3746,mòdrawò,4268,43368,de=bläulich ;; en=bluishly,5/4,KEEP-BOTH,"(a) Both senses mean ""bluishly""."
+80,3747,mòdrawòsc,4269,43369,de=Bläulichkeit ;; en=bluishness ;; uk=блакитнуватість,5/4,KEEP-BOTH,(a) Both senses denote bluishness/blue-gray color.
+81,3779,kòbiôłka,1401,35484,de=Spankorb; Beerenkorb,4/4,RE-GLOSS,(b) s2 (35484) is lidded splint/wicker basket. Re-gloss s2: `de=Deckelkorb (aus Span oder Weide)`.
+82,3840,mòrdôrz,4369,37946,uk=вбивця,4/4,KEEP-BOTH,(a) Both senses mean murderer/killer.
+83,4122,mùlarstwò,4678,43790,uk=мулярство,4/4,HELD,"(c) `4678` definition is corrupted: contains pasted `dekarstwo [niem.], technika krycia dachów...` inside a masonry definition. Flag for owner."
+84,4130,mùlôrz,4686,4687,de=Maurer ;; uk=муляр,4/4,RE-GLOSS,"(b) s2 (4687) is Freemason. Re-gloss s2: `de=Freimaurer`, `uk=масон`."
+85,4130,mùlôrz,4686,4688,de=Maurer ;; uk=муляр,4/4,RE-GLOSS,"(b) s2 (4688) is muleteer. Re-gloss s2: `de=Maultiertreiber`, `uk=погонич мулів`."
+86,4130,mùlôrz,4686,4689,de=Maurer ;; uk=муляр,4/4,RE-GLOSS,"(b) s2 (4689) is coal-slurry miner. Re-gloss s2: `de=Kohlenschlamm-Arbeiter`, `uk=робітник з видобутку вугільного мулу`."
+87,4130,mùlôrz,4687,43791,de=Maurer ;; uk=муляр,4/4,RE-GLOSS,"(b) s2 (43791, bricklayer) keeps; s1 (4687) resolved by #84."
+88,4130,mùlôrz,4688,43791,de=Maurer ;; uk=муляр,4/4,RE-GLOSS,(b) s2 keeps; s1 (4688) resolved by #85.
+89,4130,mùlôrz,4689,43791,de=Maurer ;; uk=муляр,4/4,RE-GLOSS,(b) s2 keeps; s1 (4689) resolved by #86.
+90,4205,mùszkatowi,4773,43824,uk=мускатний,4/4,KEEP-BOTH,(a) Near-identical definitions (related to nutmeg tree).
+91,4240,zãbòlka,4809,22132,de=Spötterin,4/4,KEEP-BOTH,(a) Both senses describe a mocking/derisive woman.
+92,4276,zbón,37538,37539,uk=кухоль; глечик (заст.),4/4,KEEP-BOTH,(a) Near-identical definitions (pitcher/jug).
+93,4280,bóżnica,4851,23487,de=Synagoge ;; en=synagogue ;; uk=синагога,4/4,KEEP-BOTH,(a) Near-identical definitions of synagogue.
+94,4306,nabijac,46366,46843,de=vollstopfen; einpressen,4/4,RE-GLOSS,"(b) s2 (46843) is ""to stamp/imprint data/info by striking/pressing"". Re-gloss s2: `de=einprägen; einstempeln (Daten)`."
+95,4306,nabijac,46367,46843,de=vollstopfen; einpressen,4/4,RE-GLOSS,"(b) s1 (46367) is ""to emboss a 3D pattern"". Re-gloss s1: `de=prägen; einprägen (Muster)`; s2 resolved by #94."
+96,4306,nabijac,46368,46843,de=vollstopfen; einpressen,4/4,RE-GLOSS,"(b) s1 (46368) is ""to crowd persistently into one's mind"". Re-gloss s1: `de=sich aufdrängen (Gedanken)`; s2 resolved by #94."
+97,4357,zdrój,36417,41296,uk=джерело,4/3,RE-GLOSS,"(b) s2 (41296) is ""pus accumulating in wounds"". Re-gloss s2: `uk=гній (у ранах)`."
+98,4357,zdrój,36417,41297,uk=джерело,4/3,RE-GLOSS,"(b) s2 (41297) is ""whirlpool in a lake"". Re-gloss s2: `uk=вир (в озері)`."
+99,4414,zemia,4989,31201,uk=ґрунт,8/4,KEEP-BOTH,(a) Both senses define soil / top layer of lithosphere.
+100,4481,nacéchòwac,5061,46115,de=zeichnen; skizzieren ;; uk=намалювати; накреслити,6/4,KEEP-BOTH,(a) Both senses include sketching/drawing contours.
