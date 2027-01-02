@@ -9,5 +9,6 @@ data class LocalizedTextGraphQL(
     val polish: String?,
     val english: String?,
     val german: String?,
-    val ukrainian: String?
+    val ukrainian: String?,
+    val kashubian: String?
 )

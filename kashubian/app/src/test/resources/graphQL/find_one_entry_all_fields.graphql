@@ -16,6 +16,7 @@
             english
             german
             ukrainian
+            kashubian
         }
         partOfSpeech
         partOfSpeechSubType
@@ -45,6 +46,7 @@
                 english
                 german
                 ukrainian
+                kashubian
             }
         }
         meanings {
@@ -59,6 +61,7 @@
                     english
                     german
                     ukrainian
+                    kashubian
                 }
                 translations {
                     id
@@ -73,6 +76,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     kashubianEntry {
                         id
@@ -90,6 +94,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     synonym {
                         id
@@ -98,6 +103,7 @@
                             english
                             german
                             ukrainian
+                            kashubian
                         }
                         kashubianEntry {
                             id
@@ -114,6 +120,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     proverb
                 }
@@ -124,6 +131,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     quote
                 }
@@ -134,6 +142,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     antonym {
                         id
@@ -142,6 +151,7 @@
                             english
                             german
                             ukrainian
+                            kashubian
                         }
                         kashubianEntry {
                             id
@@ -158,6 +168,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     example
                 }
@@ -168,6 +179,7 @@
                         english
                         german
                         ukrainian
+                        kashubian
                     }
                     idiom
                 }

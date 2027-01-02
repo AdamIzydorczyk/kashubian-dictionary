@@ -12,4 +12,5 @@ data class LocalizedTextCriteriaExpression(
     val polish: StringCriteria?,
     val english: StringCriteria?,
     val german: StringCriteria?,
-    val ukrainian: StringCriteria?)
+    val ukrainian: StringCriteria?,
+    val kashubian: StringCriteria?)

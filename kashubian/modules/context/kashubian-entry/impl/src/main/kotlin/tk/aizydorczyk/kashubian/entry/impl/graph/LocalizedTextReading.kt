@@ -6,6 +6,7 @@ import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLangu
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.LocalizedText
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage.ENGLISH
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage.GERMAN
+import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage.KASHUBIAN
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage.POLISH
 import tk.aizydorczyk.kashubian.persistence.out.entry.values.DictionaryTextLanguage.UKRAINIAN
 
@@ -27,7 +28,8 @@ fun Record.localizedText(aliasPrefix: String): LocalizedTextGraphQL? {
             polish = inLanguages[POLISH],
             english = inLanguages[ENGLISH],
             german = inLanguages[GERMAN],
-            ukrainian = inLanguages[UKRAINIAN])
+            ukrainian = inLanguages[UKRAINIAN],
+            kashubian = inLanguages[KASHUBIAN])
 }
 
 /**
@@ -38,4 +40,5 @@ fun LocalizedText.toGraph(): LocalizedTextGraphQL = LocalizedTextGraphQL(
         polish = text(POLISH),
         english = text(ENGLISH),
         german = text(GERMAN),
-        ukrainian = text(UKRAINIAN))
+        ukrainian = text(UKRAINIAN),
+        kashubian = text(KASHUBIAN))

@@ -187,6 +187,7 @@ input LocalizedTextCriteriaExpression{
     english: StringCriteria
     german: StringCriteria
     ukrainian: StringCriteria
+    kashubian: StringCriteria
 }
 
 #-------------------------------------
@@ -346,12 +347,15 @@ type LocalizedText {
     english: String
     german: String
     ukrainian: String
+    kashubian: String
 }
 
 # One translation of one sense: a single word, in one language (D4). The four wide columns this
 # used to be are gone: they packed several words into one cell and left the question the API asks
 # unindexed. `language` is the code `localized_text` and the write path use for a language — `pl`,
-# `en`, `de`, `uk` — the same value the index is keyed on.
+# `en`, `de`, `uk` — the same value the index is keyed on. A translation is an answer WORD, and
+# Kashubian (`csb`) is not one: the entry word already is Kashubian (V1_0_8's note, D4); `csb`
+# opens the texts of `LocalizedText` only (Q13, V1_0_71).
 type Translation {
     id(orderBy: OrderBy): Int
     language(orderBy: OrderBy): String

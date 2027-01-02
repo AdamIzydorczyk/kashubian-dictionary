@@ -72,7 +72,9 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         // a text written in two languages answers both; one written in one answers the other as
         // absent, not as an empty string
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].sense.definition.english').value("definition_1_in_english"))
+        findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].sense.definition.kashubian').value("definition_1_in_kashubian"))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].sense.definition.ukrainian').value(null))
+        findResult.andExpect(jsonPath('$.data.findKashubianEntry.note.kashubian').value(null))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.note.english').value(null))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].sense.hyperonym').value(null))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[0].sense.hyperonyms').isArray())
@@ -103,6 +105,7 @@ class KashubianEntryControllerCRUDTest extends BaseTest {
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].position').value(2))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].sense.origin').value("origin_2"))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].sense.definition.polish').value("definition_2"))
+        findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].sense.definition.kashubian').value(null))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].sense.hyperonym').value(null))
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].sense.hyperonyms').isArray())
         findResult.andExpect(jsonPath('$.data.findKashubianEntry.meanings[1].sense.hyperonyms').isEmpty())

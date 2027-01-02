@@ -6,7 +6,8 @@ import com.fasterxml.jackson.annotation.JsonCreator
  * One dictionary text — a meaning's definition, or a note about an entry, a relation, an example —
  * in every language it is written in.
  *
- * This is not one string. The dictionary is written in four languages and the same text may exist
+ * This is not one string. The dictionary is written in five languages - the four of its readers
+ * plus, since Q13 (D47, `V1_0_71`), its own — and the same text may exist
  * in any of them, in one of them, or in none: what a reader of the entry page sees is chosen
  * from that, by the client, per its own interface language. So the write model carries the whole
  * set (one `localized_text` row per language), never a single language's text.
