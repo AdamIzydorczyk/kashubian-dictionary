@@ -1,0 +1,101 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+201,9418,tësączny,10759,44009,de=tausendster ;; uk=тисячний,4/4,RE-GLOSS,"(b) s2 (44009) is ""very numerous"". `uk=тисячний` can work, `de=tausendster` is strictly ordinal. Re-gloss s2: `de=tausendfach; sehr zahlreich`, `uk=численний; багатотисячний`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 188194,166724]"
+202,9451,bëstri,10794,10795,de=klug; aufgeweckt; schnell ;; en=smart; bright; shrewd; swift ;; uk=кмітливий; бистрий,5/4,KEEP-BOTH,(a) Umbrella glosses cover both swift water (s1) and sharp/intelligent (s2).
+203,9480,paprotac,10828,10829,de=plappern; quasseln; schwatzen ;; uk=базікати; торочити,4/6,RE-GLOSS,"(b) s2 (10829) is ""not to keep a secret"". Re-gloss s2: `de=ausplaudern`, `uk=вибовкувати (таємницю)`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 180063,158600]"
+204,9492,parchati,10844,10845,uk=паршивий,4/4,KEEP-BOTH,(a) Isomorphic polysemy: scabby and wretched/vile.
+205,9577,trapa,14259,27123,uk=сходинка,9/4,KEEP-BOTH,(a) Near-identical definitions of a stair step.
+206,9720,pazura,11125,39849,uk=кіготь; пазур,7/6,KEEP-BOTH,(a) Both animal claw and long human fingernail (colloquial) fit `пазур`.
+207,9814,cwierdza,11242,39832,de=Festung ;; en=fortress; stronghold ;; uk=фортеця,4/4,KEEP-BOTH,(a) Near-identical definitions of fortress/stronghold.
+208,9855,përzna,37781,37808,uk=крихта; дрібка,4/4,KEEP-BOTH,(a) Near-identical definitions of a tiny amount/pinch.
+209,9982,szwagerka,11426,22201,de=Schwägerin,4/4,KEEP-BOTH,(a) Isomorphic: `Schwägerin` covers both spouse's sister and brother's wife.
+210,10026,piątka,11477,11478,pl=piątka ;; uk=п'ятірка,4/4,KEEP-BOTH,(a) Isomorphic polysemy: digit 5 and group of five.
+211,10046,bielëc,11499,11500,de=weißen; bleichen ;; en=to whitewash; to bleach ;; uk=білити,5/4,KEEP-BOTH,(a) Umbrella glosses explicitly cover both whitewashing (s1) and bleaching (s2).
+212,10069,piãknosc,11528,11529,de=Schönheit (Eigenschaft; schöne Frau) ;; uk=краса; красуня,4/6,KEEP-BOTH,(a) Umbrella glosses explicitly cover both beauty (s1) and a beautiful woman (s2).
+213,10150,szrôc,11623,36953,de=schräg; diagonal ;; uk=навскоси; косо,4/4,KEEP-BOTH,(a) Near-identical definitions (diagonally/at an acute angle).
+214,10230,pierwòrództwò,11710,11711,pl=pierworództwo ;; uk=первородство,4/4,KEEP-BOTH,(a) Isomorphic polysemy: being firstborn and birthright/primogeniture.
+215,10236,pierzati,11717,11718,uk=пір'ястий; перистий,7/4,KEEP-BOTH,(a) Both senses (feathered / made of or decorated with feathers) fit.
+216,10352,szkòła,11843,36611,de=Schule ;; en=school ;; uk=школа,4/4,KEEP-BOTH,(a) Isomorphic polysemy: educational institution and place/circumstances of learning.
+217,10446,biédôk,11947,11948,de=Armer; Bettelarmer; armer Kerl ;; en=poor man; pauper; poor thing ;; uk=бідняк; бідолаха,5/5,KEEP-BOTH,(a) Umbrella glosses cover both poor man (s1) and pitiable creature (s2).
+218,10566,szczeri,12086,32196,de=großzügig; freigebig; reichlich ;; uk=щедрий,4/4,KEEP-BOTH,(a) Near-identical definitions of generous.
+219,10649,płëc,12193,30828,de=Lunge; Lungenflügel,4/4,KEEP-BOTH,(a) Both senses define lung / one of the paired lungs.
+220,10672,szãtolëc sã,7933,27012,de=sich drehen; herumzappeln; herumlungern ;; en=to spin; to revolve; to fidget; to hang around ;; uk=крутитися; обертатися; вештатися,5/6,RE-GLOSS,"(b) s2 (27012) is ""to move violently trying to break free; to wrestle/struggle"". Re-gloss s2: `de=sich sträuben; sich winden; ringen`, `en=to struggle; to wrestle`, `uk=вириватися; боротися`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 124620,106893,115754]"
+221,10782,pòsobicą,12351,35082,de=der Reihe nach; nacheinander,4/4,HELD,"(c) s1 (12351) definition ""W określonym przypadku"" (""in a specific case"") is stubby/unclear and doesn't match `der Reihe nach`. Flag for owner. [HELD — owner data question: the definition of 12351 is a stub („W określonym przypadku“) that does not match the gloss der Reihe nach]"
+222,10923,strzódk,12508,12509,uk=середина; засіб,4/3,RE-GLOSS,"(b) s2 (12509) is ""a piece of colored silk fabric worn by women under a bodice"". Re-gloss s2: `uk=шматок кольорової (шовкової) тканини під корсетом`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 196155]"
+223,10923,strzódk,12509,21547,uk=середина; засіб,3/4,RE-GLOSS,"(b) s2 (21547, means/instrument) keeps; s1 (12509) resolved by #222. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 196155]"
+224,10932,bleczec,12518,35682,de=blöken; heulen ;; en=to bleat; to snivel ;; uk=бекати; рюмсати,5/4,KEEP-BOTH,(a) Umbrella glosses explicitly cover both animal bleating (s1) and whining/sniveling (s2).
+225,10932,bleczec,12518,36867,de=blöken; heulen ;; en=to bleat; to snivel ;; uk=бекати; рюмсати,5/5,RE-GLOSS,"(b) s2 (36867) is ""to sing badly, out of tune, drawlingly"". Re-gloss s2: `de=falsch singen; leiern`, `en=to sing out of tune; to drawl`, `uk=фальшиво співати; тягнути спів`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 84163,50915,66066]"
+226,10932,bleczec,35682,36867,de=blöken; heulen ;; en=to bleat; to snivel ;; uk=бекати; рюмсати,4/5,RE-GLOSS,"(b) Resolved by #225. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 84163,50915,66066]"
+227,11003,rozcëgac sã,12597,12598,de=sich erstrecken; sich dehnen ;; uk=розтягуватися; простягатися,4/4,KEEP-BOTH,(a) Umbrella glosses cover both extending over an area (s1) and stretching one's body (s2).
+228,11019,pòbòżnosc,7647,44890,en=piety; devoutness ;; uk=побожність,4/4,KEEP-BOTH,(a) Near-identical definitions of religious piety.
+229,11019,pòbòżnosc,7647,44891,en=piety; devoutness ;; uk=побожність,4/4,RE-GLOSS,"(b) s2 (44891) is ""showing seriousness and respect toward something"". Re-gloss s2: `en=reverence; respect`, `uk=шанобливість; повага`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 132514,153848]"
+230,11164,*storneczka,12774,38249,de=gewebter Gürtel (Volkstracht); Webkante ;; en=woven folk sash/belt; selvedge (of fabric) ;; uk=крайка (тканий пояс); пруг (тканини),5/4,KEEP-BOTH,(a) Umbrella glosses explicitly cover both woven belt (s1) and fabric selvedge (s2).
+231,11192,pòchòwac,12803,12804,uk=поховати,4/7,KEEP-BOTH,(a) Isomorphic polysemy: `поховати` covers both hiding many things and burying the dead.
+232,11195,pòchwa,12807,13722,en=vagina (anatomy); scabbard / sheath (for a sword),4/7,KEEP-BOTH,(a) Umbrella gloss explicitly covers both scabbard (s1) and vagina (s2).
+233,11501,błogòsc,13164,23232,uk=блаженство,5/4,KEEP-BOTH,(a) Both senses describe bliss/contentment.
+234,11513,pòdezdrzec,13179,13180,uk=підгледіти,4/4,KEEP-BOTH,(a) Both senses mean spying/observing secretly.
+235,11634,pôcha,13314,21468,uk=запах; аромат,4/4,KEEP-BOTH,(a) Near-identical definitions of smell/aroma.
+236,11642,rzëc,13322,13323,de=Arsch; Hintern; Idiot (vulgär) ;; en=arse; ass; buttocks; idiot (vulgar) ;; uk=дупа; срака (вульг.),4/5,RE-GLOSS,"(b) s2 (13323) is ""vulgar: female genitalia"". Re-gloss s2: `de=weibliche Geschlechtsorgane (vulgär)`, `en=female genitalia (vulgar)`, `uk=жіночі статеві органи (вульг.)`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 96573,60293,78381]"
+237,11680,sôrbac,13369,41058,de=aufschlecken; schlürfen ;; en=to lap up; to slurp ;; uk=хлебтати; сьорбати,5/5,KEEP-BOTH,(a) Umbrella glosses cover sipping/slurping slowly (s1) and loudly (s2).
+238,11680,sôrbac,41057,41059,de=schlürfen ;; uk=сьорбати,4/3,RE-GLOSS,"(b) s2 (41059) is ""to draw air loudly through the mouth"". Re-gloss s2: `de=hörbar Luft einziehen`, `uk=голосно втягувати повітря ротом`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 197398,196502]"
+239,11680,sôrbac,41057,41060,de=schlürfen ;; uk=сьорбати,4/3,RE-GLOSS,"(b) s2 (41060) is ""figuratively: to worry/tremble for someone's fate while breathing loudly"". Re-gloss s2: `de=sich ängstigen; bangen`, `uk=непокоїтися; тремтіти за чиюсь долю`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 197399,196505]"
+240,11693,sowa,32761,32762,en=parasol mushroom (Macrolepiota procera),4/5,KEEP-BOTH,(a) Near-identical definitions of parasol mushroom.
+241,11744,bò,13435,20918,de=weil; denn ;; en=because; for,4/4,KEEP-BOTH,(a) Near-identical definitions of causal conjunction.
+242,11767,smród,13460,29882,uk=сморід,7/4,RE-GLOSS,"(b) s2 (29882) is ""contemptuously of a rude young person; brat"". Re-gloss s2: `uk=шмаркач; шкет (зневажл.)`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 164542]"
+243,11791,bòk,13486,13489,de=Seite; Flanke ;; en=side; flank ;; uk=бік,5/4,KEEP-BOTH,(a) Isomorphic polysemy: `Seite`/`side`/`бік` cover both body side and polygon side.
+244,11791,bòk,13487,13489,de=Seite; Flanke ;; en=side; flank ;; uk=бік,5/4,KEEP-BOTH,(a) Same as #243.
+245,11791,bòk,13488,13489,de=Seite; Flanke ;; en=side; flank ;; uk=бік,5/4,KEEP-BOTH,(a) Same as #243.
+246,11805,smiészk,13507,13508,de=Kichern; Spaßvogel (umgangssprachlich) ;; uk=смішок; жартівник,6/4,KEEP-BOTH,(a) Umbrella glosses cover both giggle/chuckle (s1) and person who laughs easily (s2).
+247,11826,bòlec,13532,13533,de=wehtun; schmerzen ;; en=to hurt; to ache ;; uk=боліти,4/5,KEEP-BOTH,(a) Both physical/mental pain and grieving/worrying are covered by these glosses.
+248,11840,bòsy,13548,31377,uk=босий,4/4,RE-GLOSS,"(b) s2 (31377) is ""originating from / located in central Poland"". Re-gloss s2: `de=aus Zentralpolen stammend`, `en=from central Poland`, `uk=з центральної Польщі`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 85456,55182,67355]"
+249,11840,bòsy,13548,37298,uk=босий,4/3,RE-GLOSS,"(b) s2 (37298) is ""unshod (horse without horseshoes, cart without iron rims)"". Re-gloss s2: `de=unbeschlagen`, `en=unshod`, `uk=непідкований; неокований`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 197303,195510,196411]"
+250,11840,bòsy,13548,37299,uk=босий,4/3,RE-GLOSS,"(b) s2 (37299) is ""foolish, devoid of reason"". Re-gloss s2: `de=dümmlich; unvernünftig`, `en=foolish; dim-witted`, `uk=придуркуватий; нерозумний`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 197307,195509,196409]"
+251,11840,bòsy,13548,37300,uk=босий,4/3,RE-GLOSS,"(b) s2 (37300) is ""bald"". Re-gloss s2: `de=kahl; glatzköpfig`, `en=bald`, `uk=лисий`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 197306,195513,196408]"
+252,11840,bòsy,13548,37301,uk=босий,4/3,RE-GLOSS,"(b) s2 (37301) is ""barren, overgrown with nothing"". Re-gloss s2: `de=unbewachsen; kahl`, `en=barren; bare`, `uk=непорослий; голий`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 197304,195514,196410]"
+253,11840,bòsy,31377,37298,de=barfuß ;; en=barefoot ;; uk=босий,4/3,RE-GLOSS,"(b) Resolved by #248 and #249. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 85456,55182,67355,197303,195510,196411]"
+254,11840,bòsy,31377,37299,de=barfuß ;; en=barefoot ;; uk=босий,4/3,RE-GLOSS,"(b) Resolved by #248 and #250. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 85456,55182,67355,197307,195509,196409]"
+255,11840,bòsy,31377,37300,de=barfuß ;; en=barefoot ;; uk=босий,4/3,RE-GLOSS,"(b) Resolved by #248 and #251. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 85456,55182,67355,197306,195513,196408]"
+256,11840,bòsy,31377,37301,de=barfuß ;; en=barefoot ;; uk=босий,4/3,RE-GLOSS,"(b) Resolved by #248 and #252. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 85456,55182,67355,197304,195514,196410]"
+257,11884,pòdostac sã,13597,13598,de=nacheinander hineingelangen,4/4,RE-GLOSS,"(b) s1 (13597) is ""to fall to someone's lot one after another"". Re-gloss s1: `de=nacheinander zuteilwerden`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 122655]"
+258,11884,pòdostac sã,13597,13599,de=nacheinander hineingelangen,4/4,RE-GLOSS,"(b) s1 resolved by #257; s2 (13599) is ""to be admitted one after another"" → `de=nacheinander aufgenommen werden`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 122655,122656]"
+259,11916,smierdzec,13634,25289,de=stinken ;; uk=смердіти,4/4,KEEP-BOTH,(a) Both senses mean to stink.
+260,12384,Bôłt,14169,14170,de=Ostsee ;; en=Baltic Sea ;; uk=Балтійське море,4/4,KEEP-BOTH,(a) Near-identical definitions of the Baltic Sea.
+261,12577,calëchny,14407,23998,de=ganz; heil ;; uk=цілісінький,4/6,KEEP-BOTH,"(a) Both senses are diminutives/intensives of ""whole""."
+262,12657,cedzëdło,14498,24105,en=colander; strainer,4/4,KEEP-BOTH,(a) Near-identical definitions of strainer.
+263,12661,ceglarsczi,14502,24109,en=brickmaking (adj.),4/4,KEEP-BOTH,(a) Near-identical definitions (relating to brickmaking).
+264,12662,ceglarstwò,14503,24108,de=Ziegelherstellung ;; en=brickmaking ;; uk=цегельництво,4/4,KEEP-BOTH,(a) Near-identical definitions of brickmaking.
+265,12775,brëlasti,14622,23617,de=klumpig; schollig ;; en=lumpy,4/4,KEEP-BOTH,(a) Near-identical definitions of lumpy/cloddy.
+266,12799,pòdzobac,14649,14653,de=picken; anpicken ;; uk=поклювати,4/4,KEEP-BOTH,(a) Both pecking and striking repeatedly with something sharp fit.
+267,12839,pògòda,8175,40317,uk=погода,4/3,KEEP-BOTH,(a) Both general weather and fine/sunny weather map to `погода`.
+268,12873,cëchòsc,14740,25048,de=Stille; Ruhe; Windstille ;; en=silence; calm; quiet ;; uk=тиша,4/5,KEEP-BOTH,(a) Both senses mean silence/quietness.
+269,12927,czubati,14798,22731,de=gehaubt; mit Schopf ;; en=crested; tufted ;; uk=чубатий,5/4,RE-GLOSS,"(b) s1 (14798) is ""heaping/filled to overflowing"". Re-gloss s1: `de=gehäuft (voll)`, `en=heaping; heaped`, `uk=повний з верхом`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 94260,58021,76067]"
+270,13018,browarstwò,14920,14921,uk=пивоваріння,4/4,KEEP-BOTH,(a) Near-identical definitions of brewing beer.
+271,13039,chãc,24744,30064,uk=бажання; охота,4/4,KEEP-BOTH,(a) Near-identical definitions of desire/willingness.
+272,13064,chëra,30372,30373,de=Krankheit ;; en=disease; illness; sickness ;; uk=хвороба,4/5,KEEP-BOTH,(a) Both senses define illness/disease.
+273,13087,brzãkac,14994,23633,uk=брязкати,7/4,KEEP-BOTH,(a) Both senses relate to clinking/strumming sounds.
+274,13088,brzég,14995,36737,de=Ufer; Rand; Küste ;; en=bank; shore; edge ;; uk=берег; край,4/5,KEEP-BOTH,(a) Umbrella glosses cover both shore/bank (s1) and edge/margin (s2).
+275,13134,sznëkrowac,36896,43879,uk=нишпорити; порпатися,7/4,KEEP-BOTH,(a) Near-identical definitions of rummaging/snooping.
+276,13206,chlëchac,46123,46857,de=jammern; klagen; nörgeln ;; en=to grumble; to complain; to moan (utyskiwać na) ;; uk=нарікати; ремствувати,4/6,RE-GLOSS,"(b) s2 (46857) is ""to sob/cry with short broken sounds"". Re-gloss s2: `de=schluchzen`, `en=to sob`, `uk=схлипувати; ридати`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 194555,192830,193673]"
+277,13257,chòdzëc,15185,32362,de=gehen; laufen; besuchen; tragen ;; en=to go; to walk; to attend; to wear ;; uk=ходити,7/4,KEEP-BOTH,"(a) Isomorphic polysemy: `gehen`/`laufen`/`ходити` cover both walking and functioning/running (e.g., of a clock/machine)."
+278,13275,chòrowiti,15203,24505,de=kränklich,4/4,KEEP-BOTH,(a) Both senses mean sickly.
+279,13275,chòrowiti,24505,24507,uk=хирлявий,4/4,KEEP-BOTH,(a) Both senses mean sickly/weakly.
+280,13276,chòrowitosc,15204,24506,de=Kränklichkeit ;; en=sickliness,4/4,KEEP-BOTH,(a) Both senses mean sickliness.
+281,13280,chòwac,15210,15212,de=verstecken; begraben; aufziehen ;; en=to hide; to stash; to bury; to raise ;; uk=ховати; хоронити,4/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both hiding (s1) and burying (s2).
+282,13299,chróstowi,15233,24887,de=Reisig- ;; en=brushwood (adj.),4/4,KEEP-BOTH,(a) Near-identical definitions (related to/made of brushwood).
+283,13354,chùtkòsc,15292,30669,uk=швидкість,7/4,KEEP-BOTH,(a) Isomorphic polysemy: speed (general and physics).
+284,13397,córa,15336,40337,de=Tochter ;; en=daughter ;; uk=дочка; донька,5/4,KEEP-BOTH,(a) Both senses mean daughter.
+285,13444,czas,15387,29584,de=Zeit; Wetter ;; uk=час,4/5,RE-GLOSS,"(b) `de` KEEP-BOTH (umbrella `Zeit; Wetter`); s2 (29584) is ""weather"", so re-gloss `uk` on s2: `uk=погода`. [verified against the definitions 2027-01-02; applied by V1_0_83: rows 75756]"
+286,13452,czãsto,15395,25685,uk=часто,4/4,KEEP-BOTH,"(a) Near-identical definitions of ""often""."
+287,13465,czejbë,15408,27998,de=wenn; falls (Konjunktiv),4/4,KEEP-BOTH,(a) Both conditional conjunction and optative/possibility particle fit `wenn`.
+288,13507,bùdowac,15450,41523,de=bauen; errichten ;; en=to build; to construct ;; uk=будувати,4/5,KEEP-BOTH,(a) Isomorphic polysemy: physical and figurative building.
+289,13508,bùdowa,15451,15452,de=Bau; Aufbau,7/5,KEEP-BOTH,(a) `Bau; Aufbau` covers both construction (s1) and structure (s2).
+290,13508,bùdowa,15451,30897,de=Bau; Aufbau,7/4,KEEP-BOTH,(a) `Bau` covers build/form/shape (s2) as well as construction (s1).
+291,13508,bùdowa,15452,30897,de=Bau; Aufbau ;; en=construction; building; structure ;; uk=будівництво; будова,5/4,KEEP-BOTH,(a) Structure and form/build are covered by `Bau`/`structure`/`будова`.
+292,13559,gra,15510,15511,de=Spiel ;; uk=гра,6/4,KEEP-BOTH,(a) Isomorphic polysemy: game and sports match.
+293,13598,bùlwa,15557,15559,de=Kartoffel ;; uk=картопля; картоплина,4/4,KEEP-BOTH,(a) Near-identical definitions of potato.
+294,13601,bùlwòwi,15561,15562,uk=картопляний,4/6,KEEP-BOTH,(a) Near-identical definitions (related to potato).
+295,13613,pòkórno,15576,36483,uk=покірно; смиренно,4/4,KEEP-BOTH,(a) Near-identical definitions of humbly.
+296,13615,pòkórny,15578,36486,en=humble; meek; submissive ;; uk=покірний; смиренний,4/4,KEEP-BOTH,(a) Near-identical definitions of humble (minor encoding typo `Ãwiadomy` in s1).
+297,13667,czmir,15635,45937,de=Kleinigkeit; Bagatelle; Kleinkram ;; uk=дрібниця; дрібнота,6/4,KEEP-BOTH,(a) Both senses mean trifle/small things.
+298,13679,czôłnowi,15647,40423,de=Boots- ;; uk=човновий,4/4,KEEP-BOTH,(a) Both senses mean relating to a boat/canoe.
+299,13712,czwikłowi,15680,23842,uk=буряковий,4/4,KEEP-BOTH,(a) Both senses mean relating to beetroot.
+300,13737,dakôrz,15707,25879,de=Dachdecker ;; uk=покрівельник,4/4,KEEP-BOTH,(a) Both senses mean roofer.
