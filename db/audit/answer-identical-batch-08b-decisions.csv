@@ -1,0 +1,275 @@
+entry,headword,sense_1,sense_2,n_answers,overlap,analysis_ruling,analysis_text_action,verified_ruling,verification_note
+2639,majãtnosc,3029,40843,6,0.80,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,One referent (wealth/affluence); s1 is fuller (adds „stan posiadania“).
+3242,klekòtac,3700,3701,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents: stork bill clattering vs machines/engines rattling.
+3304,miecz,42509,42510,3,0.50,KEEP,—,"CONFIRMED KEEP — distinct referents; NOTE: already self-resolved, already separated by V1_0_81 (09b: the miecz tool senses now gloss apart)",Distinct referents (wheelbarrow spoke vs yoke slat). Answer-quality note: answers are for sword/centreboard.
+3305,mieczk,36405,36406,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents: heavy sabre vs knight's belt dagger.
+3396,mieszczaństwò,3875,42612,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: medieval legal estate vs general collective of townspeople.
+3405,miewac,3887,3888,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: possessing vs having traits/experiencing.
+4076,mroczëc sã,43694,43695,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Literal (growing dark) vs figurative/mood (growing gloomy).
+4482,nacëgac,45028,45029,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: persuading an unwilling person vs conning someone to their loss.
+5230,nakapac,5873,5874,4,0.78,KEEP,—,CONFIRMED KEEP — distinct referents,Transitive/agentive (pour drops) vs intransitive (of liquid: drip down).
+5691,narodzëc sã,6365,6366,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Figurative (emerge/arise) vs literal biological (be born).
+5871,wëgódny,6575,44841,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct orientations: person liking comfort vs thing providing comfort.
+5903,natoczëc,6611,6613,4,0.57,MERGE,ADOPT s2,CONFIRMED MERGE (ADOPT s2) — one referent; rows carried/dropped as measured at 1.0.87,s1 is completely subsumed in s2's third clause; adopting s2 preserves the full sense.
+5904,natoczëc sã,6614,6615,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents (roll in vs vehicle moving slowly). Answer-quality note: answers are for non-reflexive *natoczyć*.
+6196,niechãtnie,6938,6939,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: reluctant/unwilling vs unfriendly/hostile.
+6215,niedołãga,6962,6963,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: physically clumsy/infirm vs inept in life.
+6526,niezgòda,7339,7340,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: discord between people vs lack of consent to something.
+6527,niezgòdlëwi,7343,7344,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: contradictory vs mismatched.
+6528,niezgòdlëwòsc,7347,7348,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses (contradictory vs mismatched). Data note: adjectival definitions on a noun entry.
+6635,niszczotny,7470,41446,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: spendthrift/wasteful vs moral/biblical prodigal.
+6749,nowòsc,7598,7599,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Concrete (a new thing/novelty) vs abstract quality (newness).
+6761,nócëc,7618,7619,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents/subjects: birds singing vs insects buzzing.
+6874,nôwicy,40958,40959,4,0.64,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct WSJP senses: degree of a quality vs magnitude/quantity on a scale.
+6905,wiara,7790,44064,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: religion/faith in God vs general belief in existence.
+6905,wiara,44064,44065,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: belief in existence vs trust.
+7055,òbjimac,7963,7967,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,Literal (embrace with arms) vs figurative (surround with care).
+7282,òbrocëc,8229,8230,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: turn/rotate vs transform into something else.
+7305,òbrëmic,8264,8265,5,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Agentive (accommodate/fit) vs stative container (hold/contain).
+7409,òchładzac sã,8381,8382,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Literal temperature vs figurative relations/emotions.
+7594,òde,8592,8594,4,0.58,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: movement away from place vs separation from object.
+7594,òde,8592,8596,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: spatial origin vs lower bound.
+7594,òde,8592,8597,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: spatial origin vs cause.
+7594,òde,8593,8594,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: relative position vs separation.
+7594,òde,8593,8597,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: relative position vs cause.
+7594,òde,8595,8596,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: temporal start vs lower bound.
+7594,òde,8595,8597,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: temporal start vs cause.
+7594,òde,8596,8597,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct prepositional functions: lower bound vs cause.
+7623,òdgradzac,8638,8639,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Agentive fencing vs acting as a physical barrier.
+7623,òdgradzac,8639,8640,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Acting as a physical barrier vs isolating.
+7624,òdgradzac sã,8641,8642,6,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical separation of property vs social/general isolation.
+7626,òdgreńczac sã,8645,8647,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Distinguishing oneself from vs isolating oneself from.
+7628,òdgrëńczec sã,8650,8652,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Distinguishing oneself from vs isolating oneself from.
+7628,òdgrëńczec sã,8651,8652,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical separation of property vs general isolation.
+7631,òdgrodzëc,8657,8658,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Agentive fencing vs acting as a physical barrier.
+7632,òdgrodzëc sã,8659,8660,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical separation of property vs social/general isolation.
+7633,òdgrzebac,8661,8662,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Unearthing something buried vs pushing aside by digging.
+7634,òdgrzebòwac,8664,8665,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Unearthing something buried vs pushing aside by digging (imperfective).
+7896,czëtińc,8987,8988,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,General reader vs library patron.
+8038,òdtąd,9151,9152,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Spatial („from here“) vs temporal („from now on“).
+8218,ùderzëc sã,40538,40539,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses (breakable vs shellable). Answer-quality note: answers mean „to bang into / łupnąć się“.
+8230,òkrãcëc sã,9347,9388,8,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Wrapping oneself around something vs wrapping oneself in something.
+8457,òplesc,9646,9647,7,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Transitive (wrap something long around) vs intransitive/reflexive (wrap oneself around).
+8483,òprócz,9678,9679,4,0.86,DATA QUESTION,—,"CONFIRMED — owner data question (same shape as òkróm 1988/1989, D59); no DB action","Opposite functions („wyłączający“ vs „włączający“), exact 08a precedent (`òkróm` 1988/1989); raise to owner."
+8698,òskòma,9923,9924,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Appetite for food vs general desire/craving.
+8905,òstri,10154,10155,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: very clear/sharp vs strict/harsh.
+8906,òstro,10156,10157,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct senses: clearly/sharply vs prickly/rough.
+9075,òwinąc sã,9347,9388,8,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 8230 (`òkrãcëc sã`).
+9234,palecznik,36795,36796,3,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents: fingerstall for sore finger vs rubber tip of a walking stick.
+9482,paradiz,10831,10833,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Biblical Garden of Eden vs figurative beautiful place.
+9634,patrónka,11017,11019,4,0.57,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents: institutional namesake vs baptismal patron saint.
+10104,pielgrzimka,11569,46597,4,0.60,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Same referent (pilgrimage to holy places); s1 is cleaner and non-circular.
+10227,pierszi,11704,11705,4,0.57,KEEP,—,CONFIRMED KEEP — distinct referents,First in order/enumeration vs first in time.
+10493,pisowac,12002,12003,4,0.57,KEEP,—,CONFIRMED KEEP — distinct referents,Creating written works occasionally vs corresponding/communicating occasionally.
+11680,sôrbac,41059,41060,3,0.50,KEEP,—,"CONFIRMED KEEP — distinct referents; NOTE: already self-resolved, already separated by V1_0_82 (09d: the two sadrić senses now gloss apart)",Literal (slurp air) vs figurative (worry/tremble for someone's fate).
+11883,pòdostac,13595,13596,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Receiving many items vs of many people: contracting/catching something.
+12025,slôd,13755,37647,4,1.00,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Exact subsumption: s2 is verbatim the second sentence of s1.
+12087,skrócëc,13819,36147,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Spatial length vs temporal duration.
+12489,dzénnik,14297,14298,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Official register/gazette vs personal diary.
+12572,zôpôd,14401,14402,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,Sunset (moment in time) vs west (compass direction).
+12638,casto,14479,44770,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Culinary baking dough vs general paste of dry material and liquid.
+12813,pòganiac,14670,14671,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Driving someone to a destination vs urging faster action/pace.
+12944,pògrac,14816,14817,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Playing a sport/game vs playing a musical instrument.
+12957,pògùbic sã,14834,14835,4,0.63,KEEP,—,CONFIRMED KEEP — distinct referents,Losing the way vs losing sight of each other.
+12967,pòjadowic sã,14849,14850,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,One-sided resentment vs mutual falling out.
+13008,broda,14904,14905,4,1.00,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents: chin vs beard.
+13016,bronic sã,14916,14917,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical/armed defense vs defending against accusations.
+13206,chlëchac,40400,40401,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Sobbing during crying vs making sad/plaintive sounds.
+13893,ekònomiô,15871,16036,4,0.71,KEEP,—,CONFIRMED KEEP — distinct referents,Academic discipline vs university department/major.
+14270,donaszac,16277,27411,4,1.00,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Exact subsumption: s2 is verbatim the last two clauses of s1.
+15382,liniô,17476,17477,4,0.71,KEEP,—,CONFIRMED KEEP — distinct referents,Abstract geometric object vs graphic mark/stroke.
+16105,cëskanié,42985,42987,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical hurling vs figurative overwhelming by emotions.
+16356,historiô,18673,18674,4,0.63,KEEP,—,CONFIRMED KEEP — distinct referents,Historical events/past vs academic discipline/department.
+17305,przez,19719,19721,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Spatial movement through obstacle vs experiencing/participating in states.
+17377,przéczi,19799,19800,7,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Prepositional vs adverbial sense.
+18199,adresat,20667,22729,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Postal recipient vs intended audience of speech/book.
+18355,sekùnda,20828,26869,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Unit of time vs unit of angle / musical interval.
+18363,akòrdowi,20836,27542,4,0.71,KEEP,—,CONFIRMED KEEP — distinct referents,Musical chord vs piecework pay system.
+18556,czëc sã,21038,29602,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Feeling in a state vs having courage.
+19439,wãder,21993,21994,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,"Same referent (wandering/hiking on foot, roaming here and there) written twice."
+22249,bagnô,25187,25188,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct referents: pregnant sheep vs pregnant goat. Answer-quality note: answers say „pregnant woman“.
+23163,depresyjny,26214,44792,4,0.71,KEEP,—,CONFIRMED KEEP — distinct referents,Geographical depression vs psychological depression.
+23489,jãzëkòwi,26596,26597,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Language as linguistic system vs language as school subject.
+24149,bąbel,27805,27806,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Skin blister vs bubble on wallpaper.
+24414,cyck,27951,27953,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Human breast vs animal teat.
+24661,kaszëbskòsc,28343,28344,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Traits of Kashubia (region) vs traits of Kashubians (people/culture).
+25183,dzejopis,38923,38925,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Chronicler (person) vs chronicle/historiography (work).
+26057,figa,30175,38870,4,0.67,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,s2 („Potocznie: nic a nic“) duplicates the final clause of s1 („nic z tego“).
+26077,pszczeli,30205,30206,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Produced by bees vs inhabited by bees.
+26087,bùtnowi,30219,30220,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,On the surface/outside bounds vs existing externally.
+26221,fleksjô,30398,30404,4,0.90,KEEP,—,CONFIRMED KEEP — distinct referents,Branch of grammar vs the phenomenon of inflection itself.
+27141,kùńczëc sã,31651,31652,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Coming to an end in time/space vs running out/being used up.
+27386,hartowac,31969,35887,4,1.00,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Exact subsumption: s2 is verbatim the middle clause of s1.
+28426,przëzwãk,19896,44182,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Linguistic stress/accent vs musical accent.
+28738,dolemónowati,7096,33664,4,0.57,KEEP,—,CONFIRMED KEEP — distinct referents,Inept at tasks/duties vs lacking physical fitness.
+29534,klasnąc,43118,43119,4,0.57,KEEP,—,CONFIRMED KEEP — distinct referents,Smacking lips vs squelching of semi-liquid substances.
+29947,nôrodnosc,35190,35191,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Same referent (nationality); two dictionary definitions pasted as separate senses.
+30232,niewôrt,35602,35603,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Worthless vs unworthy of someone/something.
+30366,pòsmiéwiskò,35794,35795,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Act of mockery vs person/thing mocked.
+30370,bidlôrz,35800,35801,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Cattle herder vs herding dog. Answer-quality note: answers say „cattle dealer“.
+30674,kònwencjonalny,36205,36206,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Of things (conforming to convention) vs of people (acting conventionally).
+30735,górkòwati,36325,36326,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,"s2 („Pokryty pagórkami“) is completely subsumed by s1 („...pokryty kopcami, pagórkowaty“)."
+30908,kòsmeticzno,36667,36668,4,0.73,KEEP,—,CONFIRMED KEEP — distinct referents,Body/health beauty care vs superficial appearance of an object/plan.
+30911,kòsmetika,36675,36676,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Same referent (cosmetics/beauty care) written twice.
+30928,kòsmònauticzny,36698,36699,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Related to cosmonautics vs related to a cosmonaut.
+30952,ùbrzég,36742,36744,3,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Edge of road/forest/meadow vs edge of a table.
+31180,sztrichóny,37175,37177,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Same referent („Pokryty kreskami“ vs „Opatrzony kreskami“).
+31264,zeżréc,37316,37317,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Of animals (eat) vs coarse of people (devour greedily).
+31287,kropnąc,37357,37359,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Doing/saying energetically vs saying something inappropriate.
+31348,krëchtowi,37471,37474,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Church porch vs pejorative institutional Church.
+31367,ùcążac,37503,37505,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical loading vs legal/moral incrimination.
+31379,krëchnienié,37530,37531,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Becoming brittle vs of meat: becoming tender.
+31394,krwiobiég,37552,37553,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Literal circulatory system vs figurative system.
+31426,krwisto,37597,37598,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,General (containing blood) vs culinary (rare meat).
+31426,krwisto,37597,37600,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Containing blood vs depicting gory/bloody scenes.
+31440,kriminalno,37618,37619,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Prosecuting crime vs committing crime.
+31458,kriptografiô,37650,37651,4,1.00,KEEP,—,CONFIRMED KEEP — distinct referents,Art of encryption vs encrypted text itself.
+31477,kristalizowanié,37679,37680,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Undergoing crystallization vs causing crystallization.
+31538,krziklëwòsc,37799,37801,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Acoustic loudness vs flamboyant/attention-seeking quality.
+31538,krziklëwòsc,37799,37802,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,Acoustic loudness vs garish/loud colors.
+31564,ùtulenié,37846,37847,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Lulling a child to sleep vs comforting someone.
+31617,sztôłcëc,37924,37925,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Direct teaching vs arranging/supporting someone's education.
+31621,bezkùńc,37931,37932,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Infinite space/time vs infinite growth/quantity.
+31945,kwiacëstosc,38576,38577,4,0.70,KEEP,—,CONFIRMED KEEP — distinct referents,Abundance of real flowers vs floral pattern on clothing.
+31970,klukniãcé,38620,38621,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Sound of a hen vs sound of a black grouse.
+31987,labòrant,38663,38664,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Laboratory technician vs pharmacy assistant.
+31988,labòrantka,38665,44016,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,Female laboratory technician vs female pharmacy assistant.
+32001,lakòwac,38690,38691,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Sealing airtight with wax vs stamping/sealing with wax.
+32005,pùpkôrz,38697,38699,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Dollmaker vs puppeteer.
+32031,landrôt,38739,38740,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,District head vs provincial counselor/assessor.
+32116,plama,38902,38906,4,0.63,KEEP,—,CONFIRMED KEEP — distinct referents,Unsightly stain vs neutral colored patch.
+32181,legión,39019,39021,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Volunteer military unit vs ancient Roman legion.
+32191,legitimizm,39033,39034,4,0.57,KEEP,—,CONFIRMED KEEP — distinct referents,19th-century political doctrine vs general right to rule.
+32242,lepienié,39126,39127,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Molding plastic material vs gluing.
+32276,lewacczi,39187,39188,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Pejorative (any non-right-wing views) vs far-left views.
+32342,licencjat,39307,39308,4,0.83,KEEP,—,CONFIRMED KEEP — distinct referents,Academic title/degree vs person holding the degree.
+32439,Lipsk,39476,39477,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Town in Poland vs city in Germany. Answer-quality note: answers say „Leipzig“ for both.
+32529,lodowniô,39612,39613,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Ice storage room vs ice-cooled food storage room.
+32562,logòs,39655,39658,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Heraclitus's concept vs Hegel's concept.
+32562,logòs,39656,39658,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Aristotle's concept vs Hegel's concept.
+32566,lojalno,39668,39669,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Personal faithfulness/honesty vs political obedience to authority.
+32570,lokacyjny,39678,39679,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Historical town charter vs capital investment.
+32588,lokòwac sã,39710,39711,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Settling in a physical place vs placing in a ranking.
+32590,lokòwanié sã,39715,39716,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Settling in a physical place vs placing in a ranking.
+32605,lordoza,39740,39741,4,0.70,KEEP,—,CONFIRMED KEEP — distinct referents,Natural physiological curvature vs pathological excessive curvature.
+32743,rekrutacjô,40033,40035,4,0.71,MERGE,ADOPT s2,CONFIRMED MERGE (ADOPT s2) — one referent; rows carried/dropped as measured at 1.0.87,Same referent (recruitment/admissions); s2 is non-circular and fuller.
+32792,łamigłówka,40146,40147,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Literal puzzle/riddle vs figurative difficult problem.
+32840,kąpielowi,40230,40231,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Bathhouse owner vs bathhouse attendant.
+32923,trzepòtac,40440,40441,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Agentive flapping vs passive fluttering in the wind.
+32963,łëgòwóny,40502,40503,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Boiled in lye vs dissolved/bleached with lye.
+32975,łupkòwati,40530,40531,4,1.00,MERGE,ADOPT s2,CONFIRMED MERGE (ADOPT s2) — one referent; rows carried/dropped as measured at 1.0.87,Exact subsumption: s2 contains s1 verbatim and adds the fuller description.
+33008,wiôlgô łëżka,40591,40592,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Same referent (augmentative of spoon = big spoon).
+33029,łzawò,40634,40635,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Tearful/sad vs overly sentimental/mawkish.
+33030,łzawòsc,40636,45040,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Tearfulness vs pejorative mawkishness.
+33054,Macedoniô,40686,40687,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Modern state vs historical region.
+33055,Macedónka,40688,40689,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Citizen of state vs inhabitant of historical region.
+33056,Macedończik,40690,40691,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Citizen of state vs inhabitant of historical region.
+33101,magisterium,40769,40770,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Degree title vs master's exam.
+33101,magisterium,40769,40771,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Degree title vs master's studies.
+33101,magisterium,40769,40772,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Degree title vs master's thesis.
+33101,magisterium,40770,40771,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Master's exam vs master's studies.
+33153,majestaticzno,40866,40867,4,0.55,KEEP,—,CONFIRMED KEEP — distinct referents,Calm/stately pace vs impressive size/appearance.
+33242,małostkòwòsc,41017,41018,4,0.92,KEEP,—,CONFIRMED KEEP — distinct referents,Trait of a person vs trait of something evidencing pettiness.
+33242,małostkòwòsc,41017,41019,4,0.88,KEEP,—,CONFIRMED KEEP — distinct referents,Trait of a person vs petty words/actions.
+33242,małostkòwòsc,41018,41019,4,0.86,KEEP,—,CONFIRMED KEEP — distinct referents,Trait of something vs petty words/actions.
+33242,małostkòwòsc,41018,41020,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Pettiness vs triviality.
+33327,maniérizm,41193,41194,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Historical art style vs general artistic imitation.
+33369,maratońsczi,41283,41284,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Athletic race vs Greek city of Marathon.
+33468,Martinika,41459,41460,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Geographic island vs French overseas department.
+33494,czwiczenié,15247,41524,4,0.67,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Same referent (exercise/practicing a skill); s2 is a verbal-noun restatement with a typo („jakieś“).
+33508,maskùlinizacjô,41559,41560,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,General imparting of male traits vs biological male sex traits in females.
+33521,masowòsc,41580,41581,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Encompassing many units vs intended for many people.
+33539,maszinista,41617,41619,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Train driver vs theater stagehand.
+33540,maszinistka,41620,41622,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Typist vs sewing-machine operator.
+33585,matowòsc,41708,41709,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Lack of gloss vs lack of transparency in glass.
+33585,matowòsc,41708,41710,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Lack of gloss vs lack of acoustic resonance.
+33585,matowòsc,41709,41710,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Lack of transparency in glass vs lack of acoustic resonance.
+33599,Mauretaniô,41729,41730,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Modern African state vs ancient African country.
+33605,mazac sã,41736,41737,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Getting dirty accidentally vs smearing oneself intentionally.
+33608,mazanié sã,41745,41746,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Getting dirty vs smearing oneself. Answer-quality note: answers mean „crying/snivelling“.
+33638,mglenié,41799,41800,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Losing consciousness vs losing strength.
+33662,mechanika,41840,41841,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Branch of physics vs branch of engineering.
+33838,merostwò,42113,42114,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Office/dignity of mayor vs mayor's bureau.
+33838,merostwò,42114,42115,4,1.00,KEEP,—,CONFIRMED KEEP — distinct referents,Mayor's office/bureau vs building housing it.
+33838,merostwò,42114,42116,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Mayor's office/bureau vs administrative district.
+33860,metabòliczny,42156,42157,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Related to metabolism vs related to metabole.
+33877,metalicznosc,42181,42183,4,0.63,KEEP,—,CONFIRMED KEEP — distinct referents,Metallic sound vs containing/being metal.
+33877,metalicznosc,42182,42183,4,0.63,KEEP,—,CONFIRMED KEEP — distinct referents,Metallic appearance/smell/taste vs containing/being metal.
+33878,metaliczny,42185,42186,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Made of/containing metal vs resembling metal.
+33903,metamòrfizacjô,42220,42221,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Rock metamorphism vs water composition change.
+33903,metamòrfizacjô,42220,42222,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Rock metamorphism vs snow structure transformation.
+33969,mezalians,42302,42303,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Historical unequal social-class marriage vs modern unsuitable match.
+33984,mãtno,42328,42332,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Chaotic/incomprehensible vs vague/unclear.
+33984,mãtno,42330,42332,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Dim/low-intensity vs vague/unclear.
+33984,mãtno,42331,42332,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Looking as if barely seeing vs vague/unclear.
+33984,mãtno,42332,42334,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Vague/unclear vs legally or morally dubious.
+33985,mãtniec,42335,42336,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Becoming turbid/opaque vs becoming indistinct/faint.
+34002,mianowanié sã,42386,42387,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Giving oneself a name vs giving oneself a title.
+34005,nazéwôcz,42390,42391,4,0.56,KEEP,—,CONFIRMED KEEP — distinct referents,Grammatical case vs word form in that case.
+34095,pléwka,42578,42579,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Mediocre person vs mediocre thing.
+34135,midzëzbiór,42653,42654,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,The crop/plants vs the cultivation process.
+34183,migracjô,42723,42724,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Animal migration vs human migration.
+34280,minimalistyczno,42896,42897,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,Using minimal resources vs related to Minimalism (art/style).
+34286,minimalnie,42909,42910,4,0.64,KEEP,—,CONFIRMED KEEP — distinct referents,Distinct WSJP senses: degree of a quality vs magnitude/quantity on a scale.
+34305,minorowi,43439,43440,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Chemistry (molar) vs music (minor).
+34312,minus,42945,42946,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Subtraction operator vs negative number sign.
+34312,minus,42945,42947,4,0.56,KEEP,—,CONFIRMED KEEP — distinct referents,Subtraction operator vs school grade modifier.
+34356,misjónôrz,43017,43018,4,0.56,KEEP,—,CONFIRMED KEEP — distinct referents,Missionary among non-believers vs priest preaching parish missions.
+34373,misticznosc,43058,43059,4,0.86,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,"Same referent, differing only in „czegoś“ vs „tego“."
+34486,mòcodôwca,43284,43285,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Backer/sponsor vs legal principal granting power of attorney.
+34488,mòcowanié sã,43288,43289,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical wrestling vs figurative struggling with adversity.
+34627,mònopòl,43538,43539,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Economic/commercial monopoly vs general exclusive right.
+34699,filsz,43665,43666,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,The parasite vs the disease it causes.
+34709,Mòzambik,43681,43682,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Country vs city.
+34775,mùrzink,43800,43801,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Boy vs expressive: man. Answer-quality note: answers lead with chocolate cake.
+34815,mëdelniczka,43862,43863,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Soap travel box vs shaving-soap bowl.
+34910,rënowi,44077,44078,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Pertaining to a gutter vs shaped like a gutter.
+34949,jakòsëna,44168,44169,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,The feeling of embarrassment vs something that causes it.
+34957,akcent,19896,44182,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 28426 (`przëzwãk`).
+34980,napiersnik,45858,45860,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Apron bib vs armor breastplate.
+34994,plus,44273,44274,4,0.63,KEEP,—,CONFIRMED KEEP — distinct referents,Addition operator vs positive number sign.
+35016,amplituda,44311,44312,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,General physics/math amplitude vs meteorological weather parameter range.
+35156,òrbita,44501,44502,4,0.56,KEEP,—,CONFIRMED KEEP — distinct referents,Celestial orbit vs electron orbital.
+35217,prostô fùnkcjô,44578,44579,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,General simple function vs non-negative measurable simple function. Data note: s2 cross-references s1 („oprócz tego“).
+35235,przekrój,44602,44604,4,0.56,KEEP,—,CONFIRMED KEEP — distinct referents,Visual view/drawing at cut vs geometric plane figure.
+35335,zôchòwa,44754,44756,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Physical storage/preservation vs preservation from oblivion.
+35378,naczapac,44852,44853,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Sloppily painting a surface (wall/floor) vs sloppily painting a picture.
+35442,nachilony,45018,45019,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Of a person (bent over) vs of an object (tilted/inclined).
+35445,nacyganié,45033,45035,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Stretching vs absorbing.
+35445,nacyganié,45033,45036,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Stretching vs scamming/exploiting.
+35445,nacyganié,45035,45036,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Absorbing vs scamming/exploiting.
+35452,nacãcé,45051,45052,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Making a notch/mark vs cutting plant stems.
+35567,nadrëk,45228,45229,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Printed text/inscription vs printed colored pattern.
+35607,nadwiãdłi,45291,45292,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Of plants (wilted) vs of skin (lost firmness).
+35607,nadwiãdłi,45291,45293,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Of plants (wilted) vs of people (aged).
+35607,nadwiãdłi,45292,45293,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Of skin vs of people.
+35632,nadzwëczajnosc,45335,45336,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Abstract quality vs concrete thing exceeding norm.
+35632,nadzwëczajnosc,45336,45338,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Exceeding norm vs unplanned/exceptional event.
+35632,nadzwëczajnosc,45337,45338,4,0.90,KEEP,—,CONFIRMED KEEP — distinct referents,Abstract quality vs concrete unplanned thing.
+35688,nagrzewac,45424,45425,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Raising temperature vs preparing a quantity of something hot.
+35690,nagrzéwnica,45429,45430,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Diesel intake air heater vs vehicle cabin heater.
+35808,nakłasc,45694,45696,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Placing on vs spreading a thin layer.
+35828,nalatëwac,45650,45651,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Of airborne substances/objects vs of liquids.
+35868,nômiestnictwò,45725,45726,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Office/dignity vs bureau.
+35868,nômiestnictwò,45726,45727,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Bureau vs governed province.
+35872,namiãtno,45733,45734,4,0.80,KEEP,—,CONFIRMED KEEP — distinct referents,Engaged in a current activity vs engaged in a habitual/repeated activity.
+35965,nôpłiw,45902,45903,4,0.86,KEEP,—,CONFIRMED KEEP — distinct referents,General influx of many things vs influx of a volatile/airborne mass.
+35971,na sztôłt,45911,45912,4,0.69,KEEP,—,CONFIRMED KEEP — distinct referents,Resembling an object vs occurring in a manner characteristic of objects.
+35996,wiodrowi,45967,45968,4,0.83,KEEP,—,CONFIRMED KEEP — distinct referents,Located/intended to operate in the air vs taking place in the air.
+36059,narodzëc,46078,46079,4,1.00,KEEP,—,CONFIRMED KEEP — distinct referents,Distributive (give birth to many children) vs general (give birth).
+36060,narosłi,46080,46081,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Biological growth vs figurative intensification/accumulation.
+36089,narzucanié,46152,46153,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Throwing a large quantity vs throwing on top of something.
+36099,namiknąc,46174,46175,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Saturated with liquid vs saturated with a scent.
+36102,nasedzec sã,46185,46186,4,0.60,KEEP,—,CONFIRMED KEEP — distinct referents,Staying somewhere long vs spending a long time doing something.
+36166,naszpikòwac sã,46299,46300,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Swallowing a lot vs absorbing/assimilating a lot.
+36193,zwidniac,46347,46348,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Physical light exposure vs figurative explaining/shedding light on.
+36197,pòdskacony,46355,46356,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Of a person (inspired) vs of a work (created under inspiration).
+36249,biustonosz,45858,45860,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 34980 (`napiersnik`). Answer-quality note: armor senses/answers on `biustonosz`.
+36371,is,10831,10833,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 9482 (`paradiz`).
+36469,łëszka,40591,40592,4,0.50,MERGE,KEEP s1,CONFIRMED MERGE (KEEP s1) — one referent; rows carried/dropped as measured at 1.0.87,Multi-article duplicate of 33008 (`wiôlgô łëżka`).
+36545,naklaksac,44852,44853,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 35378 (`naczapac`).
+36560,nieòbszczãdny,7470,41446,4,0.50,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 6635 (`niszczotny`).
+36665,przechòwa,44754,44756,4,0.75,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 35335 (`zôchòwa`).
+36689,pszczołowi,30205,30206,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 26077 (`pszczeli`).
+36893,wioderny,45967,45968,4,0.83,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 35996 (`wiodrowi`).
+36940,żenada,44168,44169,4,0.67,KEEP,—,CONFIRMED KEEP — distinct referents,Multi-article duplicate of 34949 (`jakòsëna`).
