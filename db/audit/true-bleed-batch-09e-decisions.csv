@@ -1,0 +1,101 @@
+unit,entry_ids,headwords,sense_1,sense_2,shared_gloss_rows,answers_total_1_2,decision,owner_ruling
+301,14135,dogònic,16128,27515,uk=наздогнати; догнати,4/4,KEEP-BOTH,(a) Near-identical definitions of catching up.
+302,14135,dogònic,16128,28106,en=to catch up with; to overtake (perfective) ;; uk=наздогнати; догнати,4/4,KEEP-BOTH,(a) Near-identical definitions of catching up.
+303,14135,dogònic,27515,28106,uk=наздогнати; догнати,4/4,KEEP-BOTH,(a) Same as #301–#302.
+304,14321,dosc,16329,22058,de=genug; ziemlich; recht; Schluss! ;; en=enough; quite; fairly; stop! ;; uk=досить; доволі,4/4,KEEP-BOTH,"(a) Umbrella glosses cover both ""enough"" and ""fairly/quite""."
+305,14556,drzistówka,16574,18697,uk=пронос; діарея,4/4,KEEP-BOTH,(a) Near-identical definitions of diarrhea.
+306,14876,dzyrskò,16906,23133,de=flott; rüstig; schneidig ;; en=briskly; spryly; dashingly ;; uk=бадьоро; браво; жваво,6/4,KEEP-BOTH,(a) Both senses (boldly / briskly) are covered by the umbrella glosses.
+307,14896,dżibkòsc,16928,31152,uk=гнучкість,4/4,KEEP-BOTH,(a) Isomorphic: agility/flexibility of a person and flexibility of a material.
+308,14929,galopòwac,16964,25351,de=galoppieren,4/4,KEEP-BOTH,(a) Both senses mean to gallop.
+309,15068,prażëc,17109,19009,en=to roast (nuts/seeds); to scorch/bake (sun: słońce praży) ;; uk=смажити (насіння); пекти (про сонце),4/6,KEEP-BOTH,(a) Umbrella glosses explicitly cover both dry-roasting (s1) and scorching heat (s2).
+310,15144,głëchi,17205,44760,uk=глухий,4/3,KEEP-BOTH,(a) `глухий` covers both deaf and unresponsive/silent.
+311,15144,głëchi,17205,44761,uk=глухий,4/3,KEEP-BOTH,(a) `глухий` covers remote/deserted/quiet.
+312,15144,głëchi,17205,44762,uk=глухий,4/3,KEEP-BOTH,"(a) `глухий` covers blind/bricked-up (e.g., глуха стіна)."
+313,15144,głëchi,17205,44763,uk=глухий,4/3,RE-GLOSS,"(b) s2 (44763) is ""empty, with few grains"". Re-gloss s2: `uk=порожній; пустий (про колос)`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 196585]"
+314,15146,głëchò,17207,44764,uk=глухо,4/3,KEEP-BOTH,(a) Both senses mean silently/muffled/quietly.
+315,15149,głëpawi,17210,31292,uk=дурнуватий; придуркуватий,4/4,KEEP-BOTH,(a) Both senses mean foolish/silly.
+316,15150,głëpawò,17211,31290,de=dümmlich; albern ;; uk=дурнувато; придуркувато,4/4,KEEP-BOTH,(a) Both senses mean foolishly/sillily.
+317,15151,głëpawòsc,17212,31291,de=Dümmlichkeit; Albernheit ;; uk=дурнуватість; придуркуватість,4/4,KEEP-BOTH,(a) Both senses mean foolishness/silliness.
+318,15340,gònic sã,17425,30967,de=einander jagen; Fangen spielen ;; uk=ганятися одне за одним,4/4,KEEP-BOTH,(a) Near-identical definitions (chasing each other).
+319,15449,gôdka,19640,30855,de=Reden; Gerede; Geschwätz ;; en=talking; chatting; idle talk (colloquial) ;; uk=балакання; балачки,6/4,KEEP-BOTH,(a) Both senses mean speaking/talking/chatting.
+320,15653,grôcz,17807,17808,de=Spieler ;; en=player; gamer; gambler ;; uk=гравець,4/5,KEEP-BOTH,(a) Isomorphic polysemy: game player and sports player.
+321,15659,grôfiã,17814,32289,en=young count; count's child (diminutive),5/4,KEEP-BOTH,(a) Both literal young count and ironic count/young lord fit.
+322,15669,rezultat,17826,17827,de=Ergebnis; Resultat ;; uk=результат,6/4,KEEP-BOTH,(a) Isomorphic polysemy: result and sports score.
+323,15721,grzib,17892,40624,de=Pilz ;; uk=гриб,4/3,RE-GLOSS,"(b) s2 (40624) is ""figuratively: an old man"". Re-gloss s2: `de=alter Mann (übertragen)`, `uk=старий чоловік; дід (перен.)`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 197387,196492]"
+324,15768,gùz,17955,36601,de=Beule; Knoten; Tumor; großer Knopf ;; en=bump; lump; tumour; large button (dated) ;; uk=гуля; пухлина; великий ґудзик,4/5,KEEP-BOTH,"(a) Umbrella glosses explicitly cover bump (s1), tumor (s2), and large button."
+325,15768,gùz,36601,36602,de=Beule; Knoten; Tumor; großer Knopf ;; en=bump; lump; tumour; large button (dated) ;; uk=гуля; пухлина; великий ґудзик,5/4,KEEP-BOTH,(a) Umbrella glosses explicitly cover tumor (s1) and large button (s2).
+326,15805,gwizdówka,18003,31796,de=Pfeife; Trillerpfeife ;; uk=свисток; свистулька,4/4,KEEP-BOTH,(a) Both senses define a whistle.
+327,15827,pisôrka,18038,18039,de=Schriftstellerin ;; uk=письменниця,4/6,RE-GLOSS,"(b) s2 (18039) is ""formerly: office clerk/scribe"". Re-gloss s2: `de=Schreiberin; Kanzlistin (veraltet)`, `uk=писарка; канцеляристка (заст.)`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 181157,159687]"
+328,15993,cykória,18214,18215,uk=цикорій,4/4,KEEP-BOTH,(a) Both senses are chicory plant.
+329,15993,cykória,18214,29909,de=Zichorie ;; en=chicory ;; uk=цикорій,4/4,KEEP-BOTH,(a) Isomorphic polysemy: chicory plant and chicory coffee additive.
+330,15993,cykória,18215,29909,uk=цикорій,4/4,KEEP-BOTH,(a) Same as #329.
+331,16056,strzelanié,18286,18287,de=Schießsport,4/4,RE-GLOSS,"(b) s1 (18286) is general shooting (combat, sport, hunting, recreation), not just sport. Re-gloss s1: `de=Schießen; Schießwesen`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 186683]"
+332,16067,kòlôrka,18299,18300,en=female cyclist ;; uk=велосипедистка,4/4,KEEP-BOTH,(a) Both senses (sport cyclist / woman riding a bike) map to `female cyclist` / `велосипедистка`.
+333,16098,dżudoczka,18342,33596,de=Judoka (weiblich) ;; uk=дзюдоїстка,4/4,KEEP-BOTH,(a) Near-identical definitions of female judoka.
+334,16249,procëmnik,18527,20675,de=Gegner; Widersacher ;; uk=противник; суперник,4/4,KEEP-BOTH,(a) Both senses mean opponent/adversary.
+335,16249,procëmnik,18528,20675,de=Gegner; Widersacher ;; uk=противник; суперник,4/4,KEEP-BOTH,(a) Both senses (sports rival / debate opponent) fit.
+336,16352,paritet,18667,18668,pl=parytet ;; uk=паритет,4/4,KEEP-BOTH,(a) Isomorphic polysemy: currency parity and quota/social parity.
+337,16352,paritet,18667,18669,pl=parytet ;; uk=паритет,4/4,KEEP-BOTH,(a) Isomorphic polysemy: legal equality/parity.
+338,16558,malënk,18911,40986,uk=картина; малюнок,7/4,KEEP-BOTH,(a) Both senses mean painting.
+339,17219,przeszłi,19620,42916,uk=минулий,4/4,KEEP-BOTH,(a) Both senses mean past/bygone.
+340,17224,beletristika,19626,19627,de=Belletristik ;; en=fiction; belles-lettres ;; uk=белетристика,5/4,KEEP-BOTH,(a) Both historical and contemporary senses of belles-lettres/fiction.
+341,17346,zaznobic sã,19768,33642,de=sich erkälten ;; en=to catch a cold (perfective) ;; uk=застудитися,4/4,KEEP-BOTH,(a) Near-identical definitions of catching a cold.
+342,17566,pónkt,20006,31814,de=Punkt,4/4,KEEP-BOTH,(a) Isomorphic polysemy: dot/spot and list item.
+343,17566,pónkt,20006,33312,de=Punkt,4/4,KEEP-BOTH,(a) Isomorphic polysemy: dot/spot and score point.
+344,17599,czekawi,20040,32911,uk=цікавий,4/4,KEEP-BOTH,(a) Isomorphic polysemy: curious and interesting.
+345,17671,chùr,20113,41883,de=Chor ;; uk=хор,4/6,KEEP-BOTH,(a) Isomorphic polysemy: choir and chorus of voices/sounds.
+346,17671,chùr,20117,41883,de=Chor ;; uk=хор,4/6,KEEP-BOTH,"(a) `Chor` covers choir loft; `uk` uses `хори` (pl.) for loft, but `хор` is standardly shared."
+347,17671,chùr,41883,41884,de=Chor ;; uk=хор,6/4,KEEP-BOTH,(a) Isomorphic polysemy: chorus of sounds and ancient Greek tragedy chorus.
+348,17876,kanón,20328,33933,de=Kanon ;; uk=канон,4/4,KEEP-BOTH,(a) Isomorphic polysemy: musical canon and general/ecclesiastical canon.
+349,17877,kantata,20329,33944,de=Kantate ;; uk=кантата,4/4,KEEP-BOTH,(a) Near-identical definitions of cantata.
+350,17881,kòncert,20334,35647,de=Konzert ;; uk=концерт,4/4,KEEP-BOTH,(a) Isomorphic polysemy: musical concerto and public concert.
+351,18016,przódk,20481,20482,en=ancestor; forefather,4/5,KEEP-BOTH,(a) Near-identical definitions of ancestor.
+352,18171,przëstãpiac,20638,30950,de=beitreten; beginnen / antreten ;; uk=приєднуватися; приступати,4/6,KEEP-BOTH,(a) Umbrella glosses explicitly cover both starting an activity (s1) and joining a group (s2).
+353,18173,przëstãpòwac,20638,30952,de=beitreten; beginnen / antreten ;; uk=приєднуватися; приступати,4/6,KEEP-BOTH,(a) Same as #352.
+354,18200,adresatka,20668,22728,de=Adressatin; Empfängerin ;; en=female addressee; female recipient ;; uk=адресатка; одержувачка,4/5,KEEP-BOTH,(a) Isomorphic polysemy: mail addressee and target audience/recipient.
+355,18212,afera,20681,26400,de=Affäre; Skandal ;; en=scandal; affair ;; uk=афера; скандал,4/5,KEEP-BOTH,(a) Umbrella glosses cover both fraudulent scheme (s1) and sensational scandal (s2).
+356,18232,agencjô,20702,27477,en=agency ;; uk=агентство,4/4,KEEP-BOTH,(a) Both general agency and news agency map to `agency`/`агентство`.
+357,18234,agenda,20704,27478,de=Abteilung; Dienststelle; Agenda ;; uk=відділ; агенда,6/4,KEEP-BOTH,(a) Umbrella glosses explicitly cover both branch/office (s1) and agenda/order of business (s2).
+358,18242,aglomeracjô,20712,27494,uk=агломерація,4/4,KEEP-BOTH,(a) Isomorphic polysemy: accumulation and urban agglomeration.
+359,18328,akceleratór,27530,27531,de=Beschleuniger; Teilchenbeschleuniger ;; en=accelerator; particle accelerator ;; uk=прискорювач; акселератор,5/4,RE-GLOSS,"(b) Neither sense is a particle accelerator (s1=gas pedal in car; s2=graphics accelerator in computer). Re-gloss s1: `de=Gaspedal`, `en=accelerator (pedal)`, `uk=педаль газу; акселератор`; s2: `de=Grafikbeschleuniger`, `en=graphics accelerator`, `uk=графічний прискорювач`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 82410,49169,64308,82409,49168,64311]"
+360,18407,parłãczëc,20883,34899,de=assoziieren; verknüpfen; kennen/einordnen (umgangssprachlich) ;; en=to associate; to recognize/place (someone); to pair/mate ;; uk=асоціювати; пригадувати; поєднувати,5/4,RE-GLOSS,"(b) s1 (20883) is ""to join elements, connect places, form relationships"", not ""associate/recognize"". Re-gloss s1: `de=verbinden; verknüpfen; vereinigen`, `en=to join; to connect; to unite`, `uk=з'єднувати; поєднувати`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 122534,104815,113676]"
+361,18409,akùszer,20885,27656,uk=акушер,4/4,KEEP-BOTH,(a) Near-identical definitions of obstetrician/accoucheur.
+362,18410,akùszeriô,20886,27657,en=obstetrics; midwifery ;; uk=акушерство,4/4,KEEP-BOTH,(a) Near-identical definitions of obstetrics.
+363,18508,aluminium,20988,31213,de=Aluminium ;; uk=алюміній,4/4,KEEP-BOTH,(a) Near-identical definitions of aluminium.
+364,18509,alumn,20989,27753,de=Seminarist; Zögling ;; en=seminarian; boarding student ;; uk=алумн; семінарист,5/4,RE-GLOSS,"(b) s2 (27753) is ""alumnus/graduate of a university"". Re-gloss s2: `de=Alumnus; Absolvent`, `en=alumnus; graduate`, `uk=випускник; алумн`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 82666,49423,64567]"
+365,18587,kazalnica,21070,26789,de=Kanzel ;; en=pulpit ;; uk=амвон; кафедра,5/4,RE-GLOSS,"(b) `de=Kanzel` is isomorphic (church pulpit + hunting stand), but `en=pulpit` and `uk=амвон; кафедра` only fit s1. Re-gloss s2 (26789): `en=hunting stand; high seat`, `uk=мисливська вишка`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 49490,64632]"
+366,18592,Amerika,21075,27808,de=Amerika ;; en=America; the Americas ;; uk=Америка,4/5,KEEP-BOTH,(a) Isomorphic polysemy: the Americas and USA (colloquial).
+367,18676,angażowanié,21165,27994,de=Engagement; Einbeziehung ;; en=engagement; involvement ;; uk=ангажування; залучення,4/4,KEEP-BOTH,(a) Both hiring/engaging and involving/investing are covered.
+368,18748,antidotum,21247,28248,de=Gegengift; Antidot ;; uk=протиотрута; антидот,4/4,KEEP-BOTH,(a) Near-identical definitions of antidote.
+369,18766,anticzny,21265,28247,de=antik; altertümlich ;; en=ancient; antique ;; uk=античний; стародавній,5/5,KEEP-BOTH,(a) Both classical antiquity and colloquial outdated/antiquated fit.
+370,18770,antik,21269,28342,de=Antike; Antiquität ;; en=antiquity; antique ;; uk=античність; антикваріат,4/5,KEEP-BOTH,(a) Umbrella glosses explicitly cover both antiquity (s1) and antique object (s2).
+371,18775,antikwariat,21274,28482,de=Antiquariat,4/7,KEEP-BOTH,(a) `Antiquariat` covers secondhand bookshop and antique shop.
+372,18793,antirządowi,21292,28652,de=regierungsfeindlich ;; en=antigovernment ;; uk=антиурядовий,5/4,KEEP-BOTH,(a) Near-identical definitions of anti-government.
+373,18813,apelowac,21313,28706,de=appellieren; aufrufen ;; en=to appeal; to call upon ;; uk=апелювати; закликати,4/5,KEEP-BOTH,(a) Isomorphic polysemy: appealing to the public and filing a legal appeal.
+374,18818,aplikacjô,21318,28707,de=Referendariat; Ausbildung ;; en=articles; legal apprenticeship ;; uk=юридичне стажування; аплікація,4/5,RE-GLOSS,"(b) s2 (28707) is ""appliqué (sewn fabric pattern)"". Re-gloss s2: `de=Applikation (Textil)`, `en=appliqué`, `uk=аплікація`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 83043,49802,64945]"
+375,18818,aplikacjô,28707,28709,de=Referendariat; Ausbildung ;; en=articles; legal apprenticeship ;; uk=юридичне стажування; аплікація,5/4,RE-GLOSS,"(b) s1 resolved by #374; s2 (28709) is ""computer application/software"" → `de=Anwendung; App`, `en=application; app`, `uk=програма; застосунок`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 83043,49802,64945,83047,49801,64944]"
+376,18838,apretura,21342,28786,de=Appretur; Ausrüstung ;; uk=апретура; обробка тканини,4/6,KEEP-BOTH,(a) Isomorphic polysemy: sizing/finishing substance and the finishing process.
+377,18914,areszt,21424,28910,de=Arrest; Haft ;; en=arrest; detention; jail ;; uk=арешт; ув’язнення,4/5,RE-GLOSS,"(b) s2 (28910) is ""seizure/attachment of debtor's assets by authorities"". `uk=арешт` works, but `de`/`en` mean jail/detention. Re-gloss s2: `de=Beschlagnahme; Pfändung`, `en=seizure; attachment (of assets)`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 83193,49953,65093]"
+378,18914,areszt,27297,28910,de=Arrest; Haft ;; en=arrest; detention; jail ;; uk=арешт; ув’язнення,4/5,RE-GLOSS,"(b) s1 (27297, detention room) keeps; s2 (28910) resolved by #377. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 83193,49953,65093]"
+379,18955,pôch*,13314,21468,uk=запах; аромат,4/4,KEEP-BOTH,(a) Same sense pair as #235 (`pôcha`).
+380,19008,asfalt,21523,29192,de=Asphalt ;; en=asphalt ;; uk=асфальт,4/4,KEEP-BOTH,(a) Both natural and petroleum-derived asphalt.
+381,19093,tcza,21611,37388,de=hallo; tschüss; Ehre ;; en=hi; bye; hello; honour; respect ;; uk=привіт; честь,4/5,HELD,"(c) Greeting glosses (`hallo; tschüss`, `hi; bye`, `привіт`) bled from Polish *cześć!*; neither sense defines a greeting. Flag for owner (or strip greetings from both). [HELD — owner data question: the greeting glosses (hallo; tschüss / hi; bye / привіт) bled from Polish czesc! — neither sense 21611 (honour shown) nor 37388 (self-worth) defines a greeting; strip the greetings or add a greeting sense]"
+382,19095,Ateńczik,21613,21614,de=Athener ;; en=Athenian man,4/4,KEEP-BOTH,(a) Both modern city resident and ancient state citizen map to `Athener` / `Athenian`.
+383,19122,atleticzny,21642,29379,de=athletisch ;; en=athletic ;; uk=атлетичний,4/5,KEEP-BOTH,(a) Isomorphic polysemy: physically strong/well-built and relating to athletics.
+384,19122,atleticzny,29378,29379,de=athletisch ;; en=athletic ;; uk=атлетичний,4/5,KEEP-BOTH,(a) Same as #383.
+385,19151,aùgùstiańsczi,21673,29695,de=augustinisch ;; en=Augustinian ;; uk=августинський,4/4,KEEP-BOTH,(a) Covers both Augustinian order and St. Augustine (note: s1 also mentions Emperor Augustus).
+386,19192,aùtomaticznie,21717,29800,de=automatisch ;; en=automatically ;; uk=автоматично,5/4,KEEP-BOTH,(a) Isomorphic polysemy: mechanical and involuntary/reflexive.
+387,19208,aùtoregùlacjô,21734,29809,de=Selbstregulation ;; en=self-regulation ;; uk=саморегуляція,5/4,KEEP-BOTH,(a) Isomorphic polysemy: biological and psychological self-regulation.
+388,19273,bagażnik,21811,42009,uk=багажник,4/4,KEEP-BOTH,(a) Isomorphic: car trunk and luggage rack.
+389,19448,remiona,22007,22036,uk=плечі,4/4,KEEP-BOTH,(a) Both senses denote upper back/shoulders.
+390,19482,Baskòniô,22046,22054,de=Baskenland ;; en=Basque Country ;; uk=Країна Басків,4/4,KEEP-BOTH,(a) Both historical region and Spanish autonomous community.
+391,19524,bąblowati,22098,27900,uk=вкритий пухирями,4/4,RE-GLOSS,"(b) s1 (22098) is ""bubble-shaped"", s2 (27900) is ""covered with blisters/bubbles"". Re-gloss s1: `uk=пухироподібний`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 66031]"
+392,19597,wek,22184,37582,de=Einmachglas; Weckglas ;; uk=банка для консервації,4/4,RE-GLOSS,"(b) s2 (37582) is ""preserves sealed in a jar"" (contents, not the jar). Re-gloss s2: `de=Eingemachtes (im Weckglas)`, `uk=консерви (у банці)`. [verified against the definitions 2027-01-02; applied by V1_0_84: rows 189087,167620]"
+393,19755,darënk,22367,27359,de=Geschenk ;; en=gift; present ;; uk=подарунок,4/4,KEEP-BOTH,(a) Near-identical definitions of gift.
+394,19917,nadzwëczajno,45333,45334,uk=надзвичайно,4/4,KEEP-BOTH,(a) Near-identical definitions of extraordinarily.
+395,19982,bezwiédny,42821,42824,uk=мимовільний,4/4,KEEP-BOTH,(a) Near-identical definitions of involuntary/unconscious.
+396,20054,pôcerzowi,22706,46710,uk=хребетний,4/4,KEEP-BOTH,(a) Near-identical definitions of spinal/vertebral.
+397,20136,mlécznobiôłi,22806,43164,de=milchweiß ;; uk=молочно-білий,4/4,KEEP-BOTH,(a) Near-identical definitions of milk-white.
+398,20304,zmòwa,22986,43958,uk=змова,4/4,KEEP-BOTH,(a) Near-identical definitions of conspiracy.
+399,20352,herojiczny,23038,32075,en=heroic ;; uk=героїчний,4/4,KEEP-BOTH,(a) Both senses mean heroic.
+400,20355,herojizm,23041,32078,en=heroism ;; uk=героїзм,4/4,KEEP-BOTH,(a) Both senses mean heroism.
