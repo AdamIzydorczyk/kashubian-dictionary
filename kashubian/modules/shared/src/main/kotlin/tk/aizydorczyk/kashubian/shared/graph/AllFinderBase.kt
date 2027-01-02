@@ -263,6 +263,10 @@ abstract class AllFinderBase<out GraphQLModel>(open val dsl: DSLContext, open va
                                  field: Field<Any>,
                                  instance: Any) = when {
         fieldPath.endsWith(".EQ") -> field.eq(instance)
+        // D10 of HOMOGRAPH_PLAN.md: the word compared whatever the case of its letters — the
+        // same expression the case-folded homograph index and counts use, so it is indexed
+        fieldPath.endsWith(".EQ_IGNORE_CASE") && instance is String ->
+            lower(field.cast(String::class.java)).eq(instance.lowercase())
         fieldPath.endsWith("._LIKE") -> field.likeIgnoreCase("%$instance%")
         fieldPath.endsWith(".LIKE") -> field.like("%$instance%")
         fieldPath.endsWith(".BY_NORMALIZED") -> field.like("${instance.toString().normalize()}%")

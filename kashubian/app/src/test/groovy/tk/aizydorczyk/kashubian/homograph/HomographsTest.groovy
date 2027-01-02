@@ -37,7 +37,9 @@ import static tk.aizydorczyk.kashubian.shared.AnnotationConstants.ENTRY_ID_PATH
  * while its word is, and a rename takes the next free one (D6); the replay restores recorded
  * numbers instead of re-deriving them (D5); and the read model answers `homographTotal` and
  * `wordMeaningsCount` as correlated counts — senses of the word, not of one entry (D9) — with
- * paging still counting entries (the F6 trap).
+ * paging still counting entries (the F6 trap). Since D10 (owner ruling 2027-01-02) the word a
+ * group shares is that string ignoring case: the numbers and counts fold `a` and `A` together,
+ * while the headwords stay exactly as written.
  */
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes = [TestConfig.class])
@@ -131,6 +133,44 @@ class HomographsTest extends BaseTest {
             @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
             @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
     ])
+    def "a word is that string ignoring case: `A` joins `a` as its next article (D10)"() {
+        when: "an article of `a` with one meaning is created, then one of `A` with two"
+        def lower = createEntry(entryBody("a"))
+        def upper = createEntry(entryBody("A", 2))
+
+        then: "the case-folded group numbers densely, and no headword changed its spelling (D1, D10)"
+        numbersOf(lower, upper) == [1, 2]
+        jdbc.queryForList("select word from kashubian_entry order by id", String) == ["a", "A"]
+
+        when: "a reader asks either spelling"
+        def asLower = entriesForWord("a").select
+        def asUpper = entriesForWord("A").select
+
+        then: "every row counts the whole word — the article answering only tells its own spelling (D7, D9, D10)"
+        asLower.find { it.id == lower }.homographTotal == 2
+        asLower.find { it.id == lower }.wordMeaningsCount == 3
+        asUpper.find { it.id == upper }.homographNumber == 2
+        asUpper.find { it.id == upper }.homographTotal == 2
+        asUpper.find { it.id == upper }.wordMeaningsCount == 3
+
+        when: "a read that names the word — a sense panel, an editor's same-word check — asks it"
+        def folded = entriesForWordFolded("a")
+
+        then: "the whole group answers, whatever case its articles are spelled in (D10)"
+        folded.total == 2
+        folded.select.id.sort() == [lower, upper].sort()
+
+        when: "an editor edits only the case of the first article"
+        updateEntry(lower, entryBody("A"))
+        then: "the article keeps its number — the word it belongs to did not change (D6, D10)"
+        numberOf(lower) == 1
+        numberOf(upper) == 2
+    }
+
+    @SqlGroup([
+            @Sql(scripts = "/sql/clear.sql", executionPhase = BEFORE_TEST_METHOD),
+            @Sql(scripts = "/sql/clear.sql", executionPhase = AFTER_TEST_METHOD)
+    ])
     def "a replay restores the recorded numbers, in their recorded order (D5)"() {
         given: "three articles of one word, and the numbers their writes were assigned"
         def first = createEntry(entryBody(WORD))
@@ -201,8 +241,17 @@ class HomographsTest extends BaseTest {
     }
 
     private Map entriesForWord(String word) {
+        return entriesWordQuery('''{ word: { EQ: "WORD" } }''', word)
+    }
+
+    /** The same page asked with the case-folded word operator (D10). */
+    private Map entriesForWordFolded(String word) {
+        return entriesWordQuery('''{ word: { EQ_IGNORE_CASE: "WORD" } }''', word)
+    }
+
+    private Map entriesWordQuery(String whereJson, String word) {
         def query = '''
-            { findAllKashubianEntries(page: {start: 0, limit: 10}, where: { word: { EQ: "WORD" } }) {
+            { findAllKashubianEntries(page: {start: 0, limit: 10}, where: WHERE) {
                 total
                 select {
                     id
@@ -213,7 +262,7 @@ class HomographsTest extends BaseTest {
                     meaningsCount
                 }
             } }
-        '''.replaceAll(/\s+/, " ").replace("WORD", word)
+        '''.replaceAll(/\s+/, " ").replace("WHERE", whereJson.replace("WORD", word))
         def result = mockMvc.perform(post(GRAPH_QL_PATH)
                 .content(JsonOutput.toJson([query: query]))
                 .header("Authorization", authToken)

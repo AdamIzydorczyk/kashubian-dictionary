@@ -232,11 +232,13 @@ internal class GraphQLColumnsAndTables {
             homographTotalOf(antonymSenseEntryTable().WORD, "antonym_sense_entry")
 
         // the homograph facts of an entry and of its word (D7): the number is a column, the
-        // total is the same correlated count over the exact word — the group is the exact
-        // spelling, never the normalized form (D2)
+        // total is a correlated count over the word — and the word is that string ignoring case
+        // since D10 (owner ruling 2027-01-02, D69 of TRANSLATION_PLAN.md): a reader who searches
+        // a word wants every article of it, `a` and `A` alike; V1_0_89 numbers each case-folded
+        // group densely so the number and the total tell one consistent story
         private fun homographTotalOf(other: Field<String>, alias: String) =
             field(selectCount().from(Tables.KASHUBIAN_ENTRY)
-                    .where(Tables.KASHUBIAN_ENTRY.WORD.eq(other))).`as`("${alias}_homograph_total")
+                    .where(Tables.KASHUBIAN_ENTRY.WORD.lower().eq(other.lower()))).`as`("${alias}_homograph_total")
 
         fun soundFileFileName() = soundFileTable().FILE_NAME.`as`("sound_file_file_name")
         fun soundFileType() = soundFileTable().TYPE.`as`("sound_file_type")
@@ -256,8 +258,10 @@ internal class GraphQLColumnsAndTables {
             .where(Tables.MEANING.ENTRY_ID.eq(entryTable().ID))).`as`("meanings_count")
 
         /**
-         * The senses a *word* has: every `meaning` link of every entry sharing this exact `word`
-         * (`wordMeaningsCount`, D9 of HOMOGRAPH_PLAN.md). A correlated count in the style of
+         * The senses a *word* has: every `meaning` link of every entry sharing this word,
+         * the word compared ignoring case (D10 of HOMOGRAPH_PLAN.md, the owner ruling of
+         * 2027-01-02 — `a` the conjunction and `A` the note are one word to the reader who
+         * searched it). A correlated count in the style of
          * [localizedText] — never a join, which would multiply the page being paged (F6 of
          * VARIATION_PLAN.md) — and never a client-side sum, because a word's entries can
          * straddle a page boundary: only the database sees all of them.
@@ -265,7 +269,7 @@ internal class GraphQLColumnsAndTables {
         fun wordMeaningsCount() = field(selectCount().from(Tables.MEANING)
             .join(Tables.KASHUBIAN_ENTRY)
             .on(Tables.MEANING.ENTRY_ID.eq(Tables.KASHUBIAN_ENTRY.ID))
-            .where(Tables.KASHUBIAN_ENTRY.WORD.eq(entryTable().WORD))).`as`("word_meanings_count")
+            .where(Tables.KASHUBIAN_ENTRY.WORD.lower().eq(entryTable().WORD.lower()))).`as`("word_meanings_count")
 
         // --------------------------------------------------------------------------- the tables
 

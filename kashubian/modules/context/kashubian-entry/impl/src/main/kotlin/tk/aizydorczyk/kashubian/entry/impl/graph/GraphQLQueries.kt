@@ -91,7 +91,7 @@ internal class GraphQLQueries(
                                 definition = null,
                                 translation = TranslationCriteriaExpression(
                                         id = null,
-                                        language = StringCriteria(EQ = language, LIKE = null, _LIKE = null),
+                                        language = StringCriteria(EQ = language, EQ_IGNORE_CASE = null, LIKE = null, _LIKE = null),
                                         text = null,
                                         normalizedText = NormalizedCriteria(BY_NORMALIZED = text)),
                                 hyperonym = null,

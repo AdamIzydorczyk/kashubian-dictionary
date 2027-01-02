@@ -170,6 +170,7 @@ input BooleanCriteria{
 
 input StringCriteria{
     EQ: String
+    EQ_IGNORE_CASE: String
     LIKE: String
     _LIKE: String
 }

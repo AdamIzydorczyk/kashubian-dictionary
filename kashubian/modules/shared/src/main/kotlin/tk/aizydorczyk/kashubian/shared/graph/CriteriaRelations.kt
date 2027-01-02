@@ -7,8 +7,11 @@ import tk.aizydorczyk.kashubian.shared.fieldWithJoins
 /** The operators a criteria expression can name for a field, in the order `prepareCondition` reads
  *  them. A criteria expression states its fields as classes, so this is the only place the
  *  operators are written: what a query is allowed to ask is the same list twice over — once to
- *  bind each declared field to a column, once to turn a named operator into a condition. */
-val CRITERIA_OPERATORS = listOf(".EQ", "._LIKE", ".LIKE", ".BY_NORMALIZED", ".BY_JSON")
+ *  bind each declared field to a column, once to turn a named operator into a condition.
+ *  `.EQ_IGNORE_CASE` is D10 of HOMOGRAPH_PLAN.md: the word a group shares is that string
+ *  ignoring case, so the reads that name a word — the sense panel, the editor's check — ask it
+ *  case-insensitively, while plain `.EQ` keeps its exact meaning everywhere else. */
+val CRITERIA_OPERATORS = listOf(".EQ", ".EQ_IGNORE_CASE", "._LIKE", ".LIKE", ".BY_NORMALIZED", ".BY_JSON")
 
 /**
  * The table a query's `where` walks: each field a criteria expression declares, with every operator

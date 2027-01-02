@@ -113,7 +113,8 @@ import tk.aizydorczyk.kashubian.shared.AuditingInformation
  *
  * And a spelled-alike word is not a suffixed string either: the sense number of a new article is
  * taken here, beside the ids, and kept across updates while its word is (D4 of HOMOGRAPH_PLAN.md);
- * the unique index on `(word, homograph_number)` is the guard a race falls into.
+ * the unique index on `(lower(word), homograph_number)` — the case-folded word, D10 — is the guard
+ * a race falls into.
  */
 @Repository
 @Transactional(propagation = SUPPORTS)
@@ -143,10 +144,11 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
         meaningIdAt: (Int) -> Field<Long>, senseIdAt: (Int) -> Field<Long>): EntryIds {
         // the sense number is taken here, beside the ids (HOMOGRAPH_PLAN.md D4): it is a fact
         // about the rows that exist, not a transformation of text. A draft that names none —
-        // every REST create — gets the next free one for its word; a recovery hands the recorded
-        // number in, because re-deriving would restore the renumbered groups in the wrong order
-        // (D5). A race — two concurrent creates of one word — is caught by the unique index on
-        // (word, homograph_number), which is the honest guard; the REST path is single-writer.
+        // every REST create — gets the next free one for its word, the word folded by case (D10);
+        // a recovery hands the recorded number in, because re-deriving would restore the
+        // renumbered groups in the wrong order (D5). A race — two concurrent creates of one
+        // word — is caught by the unique index on (lower(word), homograph_number), which is the
+        // honest guard; the REST path is single-writer.
         val homographNumber = draft.homographNumber ?: nextFreeHomographNumber(draft.word, null)
         val createdEntryId = dsl.insertInto(KASHUBIAN_ENTRY)
                 .set(KASHUBIAN_ENTRY.ID, entryId)
@@ -431,24 +433,29 @@ internal class KashubianEntryStoreImpl(private val dsl: DSLContext) : KashubianE
 
     /**
      * The number this entry keeps: its stored one, as long as the draft carries the same word
-     * it was stored under (an entry's sense number is stable while its word is). `null` says
-     * this is a rename — or a first write — and the caller takes the next free number instead.
+     * it was stored under (an entry's sense number is stable while its word is). The word is
+     * that string ignoring case (D10): editing `A` to `a` edits the spelling of one word, it
+     * does not move the article to another group. `null` says this is a rename — or a first
+     * write — and the caller takes the next free number instead.
      */
     private fun storedHomographNumberIfWordUnchanged(entryId: Long, word: String?): Int? =
             dsl.select(KASHUBIAN_ENTRY.HOMOGRAPH_NUMBER)
                     .from(KASHUBIAN_ENTRY)
                     .where(KASHUBIAN_ENTRY.ID.eq(entryId))
-                    .and(KASHUBIAN_ENTRY.WORD.isNotDistinctFrom(word))
+                    .and(KASHUBIAN_ENTRY.WORD.lower().isNotDistinctFrom(word?.lowercase()))
                     .fetchOne(0, Int::class.java)
 
-    /** One past the highest number this exact word already has (D2: the exact string, never the
-     *  normalized form). `exclude` is the entry being renamed — its own number is not the next
-     *  free one for the word it is already in. */
+    /** One past the highest number this word already has — the word compared ignoring case
+     *  (D10 of HOMOGRAPH_PLAN.md, the owner ruling of 2027-01-02): the sense number a reader is
+     *  shown is a fact about the word they searched, and `a` the conjunction and `A` the note are
+     *  one such word. Never the normalized form: that erases diacritics and folds distinct words
+     *  (`czë`/`cze`) together. `exclude` is the entry being renamed — its own number is not the
+     *  next free one for the word it is already in. */
     private fun nextFreeHomographNumber(word: String?, exclude: Long?): Int {
         word ?: return 1
         val wordCondition = exclude?.let {
-            KASHUBIAN_ENTRY.WORD.eq(word).and(KASHUBIAN_ENTRY.ID.ne(it))
-        } ?: KASHUBIAN_ENTRY.WORD.eq(word)
+            KASHUBIAN_ENTRY.WORD.lower().eq(word.lowercase()).and(KASHUBIAN_ENTRY.ID.ne(it))
+        } ?: KASHUBIAN_ENTRY.WORD.lower().eq(word.lowercase())
         val highest = dsl.select(DSL.max(KASHUBIAN_ENTRY.HOMOGRAPH_NUMBER))
                 .from(KASHUBIAN_ENTRY)
                 .where(wordCondition)

@@ -169,6 +169,34 @@ the answer"*. The only thing distinguishing those rows is the suffix.
   API and every stored event payload to buy a word nobody reads. What the panel does with that text
   — showing it as the article's own words — is the whole of the change.
 
+* **D10 — the group is the `word` string ignoring case (owner ruling, 2027-01-02).** The reader
+  reported two words in the list where one word with two meanings should be: the conjunction `a`
+  (entry 61) and the note `A` (entry 34878) as separate rows. Asked which to rule — renaming the
+  note headwords, or the mechanism — the owner ruled the mechanism, for every word: „or not change
+  case size only modyfy mehanism to be case insensitive in that case”, „for all real pairs should
+  be insensitive”. What folds is the GROUP and everything computed over it — numbering, totals,
+  the sense picker, the suggestion fold, the editor's same-word check. What does not fold is the
+  spelling: headwords, cards and plates say `A` exactly as written (D1 stands), and the normalized
+  form is still never the group (D2 stands: `czë` is not `cze`). The line drawn is measured, not
+  liked: case is meaning-bearing in words — the corpus holds 75 pairs that differ only in case and
+  are different lexemes (`Arab`/`arab`, `Kanadyjka`/`kanadyjka`) — but it is not meaning-bearing
+  in a reader's search: one who searched a word wants every article of it, and a sense number is
+  a fact about that word, not about one spelling of it.
+  Applied by `V1_0_89`: every case-folded group is renumbered densely from 1 (measured: 75 groups,
+  151 articles, 75 articles change number, no word moves; the reported `a`/`A` pair becomes 1 and
+  2, the earlier spelling first), and the guard index `(word, homograph_number)` is replaced by
+  `(lower(word), homograph_number)` — the honest guard, because a numbering race now falls into
+  the fold too; a plain `(word)` index keeps the exact-word lookups served. In the read model the
+  homograph counts compare `lower()` (D10 comment in `GraphQLColumnsAndTables.kt`); the store's
+  `nextFreeHomographNumber` numbers the case-folded word and a case-only edit keeps the entry's
+  number (the word did not change); `find_word_of_the_day` counts the same way; and the criteria
+  layer gains `.EQ_IGNORE_CASE` — a string operator matching with the case erased, used for every
+  read that names a word (the sense panel `wordSenses`, the sense search's same-word filter),
+  while `.EQ` keeps its exact meaning everywhere else. The frontend folds rows and suggestions by
+  the lower-cased string and titles a folded row by the spelling of its first article. No collation
+  change and no change to `normalize()` — that is a search device (D2), and identity must not move
+  when a search rule changes.
+
 ## 3. Phases
 
 * **P1 — schema and data (`V1_0_17__homograph_number.sql`).** *(done; steps 2–3 became one statement
